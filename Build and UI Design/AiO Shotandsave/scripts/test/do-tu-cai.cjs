@@ -234,6 +234,25 @@ async function chay(cong) {
     const kq3 = cu.tc.donDep()
     kiem('link http trong moc bi bo', kq3 && kq3.link === null, JSON.stringify(kq3))
     kiem('thu muc chua co -> khong nem loi', app({ d: path.join(GOC, 'chua-co') }).tc.donDep() === null)
+
+    // 13/11 (dien tap tren bo cai that bat duoc): luc app mo lai, bo cai CON DANG CHAY giu khoa file -> xoa that bai. Phai hen xoa lai.
+    const dk = thuMucMoi(); const fk = path.join(dk, tenBoCai('0.12.0')); fs.writeFileSync(fk, 'x'); fs.writeFileSync(path.join(dk, tenBoCai('0.13.0')), 'x')
+    let khoa = true; const henDs = []; const logK = []
+    const fsKhoa = Object.assign(Object.create(fs), { unlinkSync: (f) => { if (khoa && f === fk) { const e = new Error('EBUSY: resource busy or locked'); e.code = 'EBUSY'; throw e } return fs.unlinkSync(f) } })
+    const tk = taoTuCai({ fetch, fs: fsKhoa, crypto, thuMuc: dk, phienBan: '0.12.0', layBan: () => null, ghiLog: (m) => logK.push(m), hen: (fn, ms) => { henDs.push({ fn, ms }); return null } })
+    tk.donDep()
+    kiem('bo cai da dung dang bi KHOA: chua xoa duoc, co HEN thu lai sau 15 giay', fs.existsSync(fk) && henDs.length === 1 && henDs[0].ms === 15000, JSON.stringify(henDs.map((h) => h.ms)))
+    henDs[0].fn()
+    kiem('thu lai ma van khoa: van con file, hen tiep sau 60 giay', fs.existsSync(fk) && henDs.length === 2 && henDs[1].ms === 60000, JSON.stringify(henDs.map((h) => h.ms)))
+    khoa = false; henDs[1].fn()
+    kiem('het khoa: thu lai thi XOA duoc, khong hen them, co ghi log, khong dung ban moi hon', !fs.existsSync(fk) && henDs.length === 2 && logK.some((m) => /da xoa bo cai da dung/.test(m)) && fs.existsSync(path.join(dk, tenBoCai('0.13.0'))), conLai(dk).join() + ' | ' + logK.join(' ; '))
+    const dk2 = thuMucMoi(); const fk2 = path.join(dk2, tenBoCai('0.12.0')); fs.writeFileSync(fk2, 'x'); const hen2 = []; const log2 = []
+    const fsMai = Object.assign(Object.create(fs), { unlinkSync: (f) => { if (f === fk2) throw new Error('EBUSY') ; return fs.unlinkSync(f) } })
+    taoTuCai({ fetch, fs: fsMai, crypto, thuMuc: dk2, phienBan: '0.12.0', layBan: () => null, ghiLog: (m) => log2.push(m), hen: (fn, ms) => { hen2.push(ms); fn(); return null } }).donDep()
+    kiem('khoa MAI: thu dung 4 lan (15 giay, 1 phut, 5 phut, 30 phut) roi thoi, khong lap vo han', hen2.join() === '15000,60000,300000,1800000' && log2.some((m) => /KHONG xoa duoc 1 file/.test(m)), hen2.join() + ' | ' + log2.join(' ; '))
+    const dk3 = thuMucMoi(); fs.writeFileSync(path.join(dk3, tenBoCai('0.12.0')), 'x'); const hen3 = []
+    taoTuCai({ fetch, fs, crypto, thuMuc: dk3, phienBan: '0.12.0', layBan: () => null, hen: (fn, ms) => { hen3.push(ms); return null } }).donDep()
+    kiem('DOI CHUNG: file khong bi khoa -> xoa ngay, KHONG hen gi', hen3.length === 0 && conLai(dk3).length === 0)
   }
 
   console.log('\n[8] cap-nhat.js: khoi `win` trong ban-moi.json quyet dinh co tu cai khong')

@@ -24,6 +24,7 @@ const TOI_DA_BYTE = 600 * 1024 * 1024 // bo cai that ~96 MB; qua 600 MB la khong
 const DUNG_IM_MS = 30 * 1000          // 30 giay khong nhan them byte nao -> bo luot tai
 const THAM_SO_CAI = ['--updated', '/S', '--force-run'] // --updated: khong hoi "app dang chay"; /S: im lang; --force-run: cai xong mo lai app
 const TIEN_TO = 'AiO-Shot-and-Save-Setup-'
+const CHO_XOA_LAI_MS = [15 * 1000, 60 * 1000, 5 * 60 * 1000, 30 * 60 * 1000] // thu xoa lai bo cai da dung (xem henXoaLai)
 
 function tenBoCai(v) { return TIEN_TO + v + '.exe' }
 function laSha256(s) { return typeof s === 'string' && /^[0-9a-f]{64}$/i.test(s) }
@@ -252,6 +253,21 @@ function taoTuCai(o) {
     dat({ buoc: 'nghi', phanTram: 0, loi: null })
   }
 
+  /* Xoa bo cai da dung. ☠️ Dien tap tren bo cai that (13/11) bat duoc: luc bo cai MO LAI app thi chinh bo cai CON DANG CHAY
+     va giu khoa file cua no -> xoa ngay luc mo app that bai im lang, ~100 MB nam lai toi lan mo app sau (app khay hiem khi
+     mo lai). Nen: xoa khong duoc thi hen thu lai 15 giay / 1 phut / 5 phut / 30 phut. Bai do gia khong the thay loi nay. */
+  const hen = o.hen || ((fn, ms) => setTimeout(fn, ms))
+  const thuXoa = (f) => { try { fs.unlinkSync(f); return true } catch (e) { return !fs.existsSync(f) } }
+  function henXoaLai(ds, lan) {
+    const h = hen(() => {
+      const con = ds.filter((f) => !thuXoa(f))
+      if (!con.length) return log('da xoa bo cai da dung (thu lai lan ' + (lan + 1) + ')')
+      if (lan + 1 < CHO_XOA_LAI_MS.length) return henXoaLai(con, lan + 1)
+      log('KHONG xoa duoc ' + con.length + ' file bo cai da dung, de lan mo app sau')
+    }, CHO_XOA_LAI_MS[lan])
+    if (h && h.unref) h.unref() // hen gio khong giu app song
+  }
+
   /**
    * Goi MOT lan luc mo app: doc moc lan cap nhat truoc + xoa bo cai da dung / file tai do.
    * Chi dung toi file trong `thuMuc` co ten dung mau cua minh.
@@ -272,13 +288,16 @@ function taoTuCai(o) {
     xoa(fileMoc)
     let ds = []
     try { ds = fs.readdirSync(o.thuMuc) } catch (e) {}
+    const chuaXoa = []
     for (const f of ds) {
       if (!f.startsWith(TIEN_TO)) continue
-      if (f.endsWith('.exe.part')) { xoa(path.join(o.thuMuc, f)); continue }
+      const p = path.join(o.thuMuc, f)
+      if (f.endsWith('.exe.part')) { if (!thuXoa(p)) chuaXoa.push(p); continue }
       if (!f.endsWith('.exe')) continue
       const v = f.slice(TIEN_TO.length, -4)
-      if (!chuanPhienBan(v) || soSanh(v, o.phienBan) <= 0) xoa(path.join(o.thuMuc, f))
+      if ((!chuanPhienBan(v) || soSanh(v, o.phienBan) <= 0) && !thuXoa(p)) chuaXoa.push(p)
     }
+    if (chuaXoa.length) henXoaLai(chuaXoa, 0)
     if (kq) log('lan truoc cap nhat ' + kq.tu + ' -> ' + kq.den + ': ' + (kq.thanhCong ? 'XONG' : 'KHONG THANH (dang chay ' + o.phienBan + ')'))
     return kq
   }
@@ -286,4 +305,4 @@ function taoTuCai(o) {
   return { trangThai, chuanBi, cai, datLai, donDep }
 }
 
-module.exports = { taoTuCai, taiBoCai, goiBoCai, bamFile, tenBoCai, laSha256, laKichThuoc, THAM_SO_CAI, TOI_DA_BYTE, DUNG_IM_MS }
+module.exports = { CHO_XOA_LAI_MS, taoTuCai, taiBoCai, goiBoCai, bamFile, tenBoCai, laSha256, laKichThuoc, THAM_SO_CAI, TOI_DA_BYTE, DUNG_IM_MS }
