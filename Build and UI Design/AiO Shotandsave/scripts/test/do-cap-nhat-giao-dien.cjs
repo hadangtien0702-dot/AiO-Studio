@@ -113,7 +113,12 @@ async function chayTuCai(l) {
       cai: hien('cn-cai'), caiNhan: document.getElementById('cn-cai').textContent, caiTat: document.getElementById('cn-cai').disabled,
       tai: hien('cn-tai'), kiem: hien('cn-kiem'), thanh: hien('cn-tien-do'),
       rong: i.style.width, tiLe: th.getBoundingClientRect().width ? Math.round(100 * i.getBoundingClientRect().width / th.getBoundingClientRect().width) : -1,
-      catDong: cat('cn-dong') }
+      catDong: cat('cn-dong'), ghiDu: (() => { // dong ghi chu: MOI khuc chu phai nam trong hop cua no (khong bi cat dau / duoi / an dong)
+        const e = document.getElementById('cn-ghi-chu'); if (!e.textContent) return { du: true, dong: 0 }
+        const h = e.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(e)
+        const ks = [...r.getClientRects()]
+        return { du: ks.length > 0 && ks.every((k) => k.left >= h.left - 1 && k.right <= h.right + 1 && k.top >= h.top - 1 && k.bottom <= h.bottom + 1) && e.scrollHeight <= e.clientHeight + 1, dong: new Set(ks.map((k) => Math.round(k.top))).size, huong: getComputedStyle(e).direction }
+      })() }
   })()`)
   const day = async (m, tai) => { m.w.webContents.send('capnhat:tien-do', taiMac(tai)); await doi(350) } // 350 ms: qua transition .2s cua thanh
 
@@ -123,6 +128,15 @@ async function chayTuCai(l) {
   kiem(l + ': tu cai duoc -> dong "Co ban moi 0.12.0" + ghi chu', d.dong === (vi ? 'Có bản mới 0.12.0' : 'New version 0.12.0 available') && d.ghi === (vi ? 'Them tu cap nhat' : 'Adds in-app update'), JSON.stringify(d))
   kiem(l + ': hien nut "' + (vi ? 'Cập nhật' : 'Update') + '", AN nut Tai ve, con nut Kiem tra ngay, khong thanh %', d.cai && d.caiNhan === (vi ? 'Cập nhật' : 'Update') && !d.tai && d.kiem && !d.thanh, JSON.stringify(d))
   kiem(l + ': dong "Co ban moi" khong bi cat khi co 2 nut ben phai', d.catDong.chu <= d.catDong.cho, JSON.stringify(d.catDong))
+  kiem(l + ': ghi chu ngan hien du chu, 1 dong, doc tu trai', d.ghiDu.du && d.ghiDu.dong === 1 && d.ghiDu.huong === 'ltr', JSON.stringify(d.ghiDu))
+  { // ghi chu DAI nhu that (13/11: nhin anh chup thay bi cat mat dau cau) -> phai xuong dong, hien du
+    const dai = vi ? 'Cập nhật ngay trong app, sửa lỗi khay ảnh không nhận ảnh khi chụp nhiều.' : 'Update right inside the app, and fix the shelf missing shots when capturing fast.'
+    tt = coTuCai({ buoc: 'san-sang', phanTram: 100 }, { ghiChu: { vi: dai, en: dai } })
+    const m2 = await mo(); const d2 = await doc2(m2)
+    kiem(l + ': ghi chu dai ' + dai.length + ' ky tu -> xuong ' + d2.ghiDu.dong + ' dong, hien DU chu (khong cat dau / duoi)', d2.ghi === dai && d2.ghiDu.du && d2.ghiDu.dong >= 2 && d2.ghiDu.dong <= 3, JSON.stringify(d2.ghiDu))
+    m2.w.destroy(); await doi(300)
+    tt = coTuCai({ buoc: 'san-sang', phanTram: 100 })
+  }
   // tai NEN dang chay (nguoi dung chua bam): giao dien khong doi
   await day(m, { buoc: 'dang-tai', phanTram: 50, nguoiBam: false }); d = await doc2(m)
   kiem(l + ': tai NEN 50% -> van "Co ban moi" + nut Cap nhat, KHONG hien %', /0\.12\.0/.test(d.dong) && d.cai && !d.thanh && !/50/.test(d.dong), JSON.stringify(d))
@@ -149,6 +163,7 @@ async function chayTuCai(l) {
   tha({ ok: false, loi: 'sai-ma-kiem' }); await doi(250); d = await doc2(m)
   kiem(l + ': hong -> "' + (vi ? 'Chưa cập nhật được.' : 'Could not update.') + '" + goi y, KHONG lo ma loi', d.dong === (vi ? 'Chưa cập nhật được.' : 'Could not update.') && d.ghi.length > 10 && !/sai-ma|http-|ENOENT/.test(d.dong + d.ghi), JSON.stringify(d))
   kiem(l + ': hong -> hien nut Tai ve + Kiem tra ngay, an nut Cap nhat, an thanh %', d.tai && d.kiem && !d.cai && !d.thanh, JSON.stringify(d))
+  kiem(l + ': hong -> cau goi y hien DU chu', d.ghiDu.du && d.ghiDu.dong >= 1, JSON.stringify(d.ghiDu))
   const mo0 = daMoLink
   await m.js(`document.getElementById('cn-tai').click()`); await doi(100)
   kiem(l + ': hong roi bam Tai ve -> mo trang tai (cai tay)', daMoLink === mo0 + 1)

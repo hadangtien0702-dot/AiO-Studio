@@ -92,7 +92,15 @@ async function taiBoCai(o) {
       n += value.length
       if (n > o.kichThuoc) throw new Error('sai-kich-thuoc')
       h.update(value)
-      if (!ra.write(value)) await new Promise((r) => { ra.once('drain', r); ra.once('error', r) })
+      if (!ra.write(value)) {
+        // Dia ghi cham hon mang: cho 'drain'. Go CA HAI tai nghe khi xong, khong thi moi lan cho de lai mot tai nghe
+        // 'error' (bo cai 96 MB cho hang nghin lan -> Node canh bao ro ri, bai do bat duoc 13/11).
+        const dang = ra
+        await new Promise((r) => {
+          const xong = () => { dang.removeListener('drain', xong); dang.removeListener('error', xong); r() }
+          dang.once('drain', xong); dang.once('error', xong)
+        })
+      }
       if (loiGhi) throw loiGhi
       const p = Math.floor(n * 100 / o.kichThuoc)
       if (p !== pCu) { pCu = p; try { o.onTienDo && o.onTienDo(p, n) } catch (e) {} }

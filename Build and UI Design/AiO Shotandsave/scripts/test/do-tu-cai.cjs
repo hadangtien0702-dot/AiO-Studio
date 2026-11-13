@@ -21,6 +21,8 @@ function kiem(ten, dung, chiTiet) {
 }
 let khongBatDuoc = 0
 process.on('unhandledRejection', () => { khongBatDuoc++ })
+const canhBao = [] // canh bao cua Node (vd ro ri tai nghe su kien) trong luc chay ma that: phai la 0
+process.on('warning', (w) => { canhBao.push(w.name + ': ' + String(w.message).slice(0, 90)) })
 const doi = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const GOC = path.join(os.tmpdir(), 'aio-thu-tu-cai-' + process.pid)
@@ -299,6 +301,8 @@ async function chay(cong) {
   }
 
   kiem('khong co unhandledRejection nao', khongBatDuoc === 0, String(khongBatDuoc))
+  await doi(50)
+  kiem('Node khong canh bao gi trong ca bai (ro ri tai nghe su kien...)', canhBao.length === 0, canhBao.length + ' canh bao, vd: ' + canhBao[0])
 }
 
 maychu.listen(0, '127.0.0.1', async () => {

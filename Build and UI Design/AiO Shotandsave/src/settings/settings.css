@@ -222,6 +222,9 @@ main::-webkit-scrollbar-thumb:hover { background-color: rgb(255 255 255 / 24%); 
 .tien-do { height: 4px; margin-top: var(--sp-3); background: var(--bg-0); border-radius: var(--r-pill); overflow: hidden; }
 .tien-do[hidden] { display: none; }
 #the-cn .nut[hidden] { display: none; } /* 13/11: nut Cap nhat / Tai ve / Kiem tra an hien theo buoc cap nhat */
+/* 13/11: ghi chu ban moi la CAU VAN, khong phai duong dan: .tm-duong cat DAU chu (rtl + ellipsis) lam mat nua cau -> cho xuong dong, toi da 3 dong */
+#cn-ghi-chu { direction: ltr; white-space: normal; text-overflow: clip; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+#cn-ghi-chu:empty { display: none; }
 #cn-tien-do i { width: 0; } /* khong transition: thanh nhay theo tung 1%, va transition dung yen khi cua so an (bai do) */
 .tien-do i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: var(--r-pill); }
 #bq-mo-ta { margin-top: var(--sp-1); }
