@@ -98,7 +98,7 @@ async function chay(cong) {
     const tt = x.cn.trangThai()
     kiem('trangThai: coBanMoi + 0.11.0 + link Windows', tt.coBanMoi && tt.phienBan === '0.11.0' && /win-0\.11\.0\.exe$/.test(tt.link), JSON.stringify(tt))
     kiem('ghi chu VI + EN', tt.ghiChu.vi === 'Sua loi 0.11.0' && tt.ghiChu.en === 'Fixes 0.11.0')
-    kiem('chua tu cai (Windows: de sau)', tt.tuCai === false)
+    kiem('JSON khong co khoi `win` + khong phai ban dong goi -> khong tu cai (phan tu cai: test:tucai)', tt.tuCai === false)
     kiem('thong bao he dieu hanh goi 1 lan', x.bao.length === 1 && x.bao[0] === '0.11.0', JSON.stringify(x.bao))
     kiem('khiDoi goi (ve lai menu khay)', x.doi >= 1)
     const m = M('/moi.json', { nenTang: 'darwin' }); await m.cn.kiemTra()

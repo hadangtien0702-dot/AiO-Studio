@@ -613,13 +613,35 @@ btnOpen.addEventListener('click', () => window.settings.openFolder())
 ;(() => {
   const dong = document.getElementById('cn-dong'), ghiChu = document.getElementById('cn-ghi-chu')
   const nutTai = document.getElementById('cn-tai'), nutKiem = document.getElementById('cn-kiem')
+  const nutCai = document.getElementById('cn-cai'), thanh = document.getElementById('cn-tien-do'), thanhI = document.getElementById('cn-tien-do-i')
   if (!dong || !window.capNhat) return
   const lop = window.i18n.lang === 'en' ? 'en' : 'vi'
+  /* 13/11: Windows tu cap nhat trong app (s.tuCai). s.tai = { buoc, phanTram, nguoiBam } tu main (src/cap-nhat-tai.js).
+     Tai NEN (nguoiBam = false) khong hien gi: van la "Co ban moi" + nut Cap nhat. Chi sau khi nguoi dung bam moi hien
+     "Dang cap nhat… N%" + thanh; khong lo ten buoc. Hong thi roi ve nut Tai ve (cai tay). */
+  let hienTai = null
   const ve = (s, thongBao) => {
-    if (s && s.coBanMoi) {
+    hienTai = s
+    const tai = s && s.coBanMoi && s.tuCai ? s.tai : null
+    const dangLam = !!(tai && tai.nguoiBam && (tai.buoc === 'dang-tai' || tai.buoc === 'san-sang' || tai.buoc === 'dang-cai'))
+    const hong = !!(tai && tai.buoc === 'loi')
+    if (thanh) thanh.hidden = !dangLam
+    if (nutCai) nutCai.hidden = !(s && s.coBanMoi && s.tuCai) || dangLam || hong
+    nutKiem.hidden = dangLam
+    if (dangLam) {
+      const p = Math.max(0, Math.min(100, Number(tai.phanTram) || 0))
+      dong.textContent = tai.buoc === 'dang-cai' ? t('cn.dangCai') : t('cn.dangCapNhat').replace('{p}', String(p))
+      ghiChu.textContent = ''
+      if (thanhI) thanhI.style.width = p + '%'
+      nutTai.hidden = true
+    } else if (hong) {
+      dong.textContent = t('cn.chuaDuoc')
+      ghiChu.textContent = t('cn.chuaDuocGoiY')
+      nutTai.hidden = !s.link
+    } else if (s && s.coBanMoi) {
       dong.textContent = t('cn.coBanMoi').replace('{v}', s.phienBan)
       ghiChu.textContent = (s.ghiChu && (s.ghiChu[lop] || s.ghiChu[lop === 'en' ? 'vi' : 'en'])) || ''
-      nutTai.hidden = !s.link
+      nutTai.hidden = !s.link || !!s.tuCai // tu cai duoc thi chi mot nut chinh: Cap nhat
     } else {
       dong.textContent = thongBao || t('cn.dangDung').replace('{v}', s ? s.hienTai : '')
       ghiChu.textContent = ''
@@ -627,7 +649,19 @@ btnOpen.addEventListener('click', () => window.settings.openFolder())
     }
   }
   window.capNhat.get().then((s) => ve(s))
+  if (window.capNhat.onTienDo) window.capNhat.onTienDo((tai) => { if (hienTai) ve(Object.assign({}, hienTai, { tai })) })
   nutTai.addEventListener('click', () => window.capNhat.taiVe())
+  if (nutCai) nutCai.addEventListener('click', async () => {
+    nutCai.disabled = true
+    try {
+      const r = await window.capNhat.cai() // xong thi app tu thoat roi mo lai; chi quay ve day khi KHONG cai duoc
+      if (r && !r.ok) {
+        ve(await window.capNhat.get())
+        if (r.loi === 'ban') ghiChu.textContent = t('cn.dangBan')
+      }
+    } catch (e) {}
+    nutCai.disabled = false
+  })
   nutKiem.addEventListener('click', async () => {
     nutKiem.disabled = true; dong.textContent = t('cn.dangKiem'); ghiChu.textContent = ''; nutTai.hidden = true
     try {

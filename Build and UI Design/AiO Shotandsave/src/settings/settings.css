@@ -221,6 +221,8 @@ main::-webkit-scrollbar-thumb:hover { background-color: rgb(255 255 255 / 24%); 
 .bq-ngay:empty { display: none; }
 .tien-do { height: 4px; margin-top: var(--sp-3); background: var(--bg-0); border-radius: var(--r-pill); overflow: hidden; }
 .tien-do[hidden] { display: none; }
+#the-cn .nut[hidden] { display: none; } /* 13/11: nut Cap nhat / Tai ve / Kiem tra an hien theo buoc cap nhat */
+#cn-tien-do i { width: 0; } /* khong transition: thanh nhay theo tung 1%, va transition dung yen khi cua so an (bai do) */
 .tien-do i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: var(--r-pill); }
 #bq-mo-ta { margin-top: var(--sp-1); }
 #bq-nhap { margin-top: var(--sp-4); }

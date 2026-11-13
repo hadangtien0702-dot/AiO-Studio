@@ -49,6 +49,7 @@ const tuDatTenMod = require('./tu-dat-ten') // 06/11: tu dat ten file theo noi d
 const taiLieuMod = require('./tai-lieu-main') // 06/11: xuat tai lieu tung buoc tu anh trong khay
 const os = require('os')
 const { taoCapNhat } = require('./cap-nhat') // 05/11: bao co ban moi (xem dau src/cap-nhat.js)
+const { taoTuCai, goiBoCai } = require('./cap-nhat-tai') // 13/11: Windows tu tai + tu cai ban moi ngay trong app (xem dau src/cap-nhat-tai.js)
 const { taoKiemQuyen } = require('./quyen-man-hinh') // 04/10: macOS thieu quyen Ghi man hinh -> hop thoai ro rang
 const { taoLopSua } = require('./lop-sua') // 06/11: lop sua cua anh (cac net da ve + anh sach) trong userData
 const { ganHoiPhuc } = require('./khay-hoi-phuc') // 06/11: trang khay chet / treo thi tu nap lai
@@ -255,28 +256,66 @@ function khoiTaoBanQuyen() {
   const s = bq.trangThai()
   ghiLog('ban-quyen: ' + s.loai + (s.loai === 'da-kich-hoat' ? ' ' + s.maHienThi + (s.hetQuyenCapNhat ? ' het-cap-nhat' : '') : ' con ' + s.ngayConLai + ' ngay'))
 }
-/* ── Cap nhat phan mem (05/11, gop y #10): hoi file JSON cong khai moi 24 gio, CHI BAO + nut Tai ve ── */
+/* ── Cap nhat phan mem (05/11, gop y #10): hoi file JSON cong khai moi 24 gio.
+   13/11 (anh: "giong Adobe, update truc tiep o trong app"): Windows ban dong goi TU TAI NEN bo cai, nguoi dung bam
+   MOT nut "Cap nhat" -> cai im lang -> app tu mo lai (src/cap-nhat-tai.js). Mac + ban chay tu ma nguon: nut Tai ve nhu cu. ── */
 let capNhat = null
+let tuCai = null
+const TAI_NEN_SAU_MS = 45 * 1000 // mo app 45 giay moi tai nen (sau luot hoi JSON 30 giay, khong tranh luc khoi dong)
 function khoiTaoCapNhat() {
   const file = path.join(app.getPath('userData'), 'cap-nhat.json')
+  // chup / quay Storyboard / quay video / chup cuon / xuat video da sua / xuat GIF (13/11: them GIF, vi cap nhat la THOAT app)
+  const dangBan = () => overlayWins.length > 0 || dangQuay || !!ghiHinh || !!cuon || suaVideo.dangBan() || xuatGif.dangBan()
+  const thatSu = !IS_SELFTEST && !IS_DRAGTEST && !IS_SHELFTEST
   capNhat = taoCapNhat({
     fetch: (url, opt) => net.fetch(url, opt),
     phienBan: app.getVersion(), nenTang: process.platform, ghiLog,
+    choTuCai: process.platform === 'win32' && app.isPackaged,
     doc: () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch (e) { return null } },
     ghi: (st) => { fs.writeFileSync(file + '.tmp', JSON.stringify(st, null, 2)); fs.renameSync(file + '.tmp', file) },
-    dangBan: () => overlayWins.length > 0 || dangQuay || !!ghiHinh || !!cuon || suaVideo.dangBan(), // chup / quay Storyboard / quay video / chup cuon / xuat video da sua
-    khiDoi: () => rebuildTrayMenu(),
+    dangBan,
+    khiDoi: () => { rebuildTrayMenu(); if (thatSu && tuCai) tuCai.chuanBi() }, // vua biet co ban moi -> tai nen luon
     baoMot: (tt) => {
       if (!Notification.isSupported()) return
-      const n = new Notification({ title: 'AiO Shot & Save', body: T('cn.baoMoi').replace('{v}', tt.phienBan) })
-      n.on('click', () => moTrangTai(tt.link))
+      const n = new Notification({ title: 'AiO Shot & Save', body: T(tt.tuCai ? 'cn.baoMoiTuCai' : 'cn.baoMoi').replace('{v}', tt.phienBan) })
+      n.on('click', () => (tt.tuCai ? capNhatTrongApp() : moTrangTai(tt.link)))
       n.show()
     },
   })
-  if (!IS_SELFTEST && !IS_DRAGTEST && !IS_SHELFTEST) capNhat.batDau()
+  tuCai = taoTuCai({
+    fetch: (url, opt) => net.fetch(url, opt), fs, crypto: require('crypto'),
+    thuMuc: path.join(app.getPath('userData'), 'cap-nhat'),
+    phienBan: app.getVersion(), ghiLog, dangBan,
+    layBan: () => {
+      const tt = capNhat.trangThai()
+      return tt.tuCai ? { phienBan: tt.phienBan, link: tt.link, kichThuoc: tt.win.kichThuoc, sha256: tt.win.sha256 } : null
+    },
+    chay: (exe, thamSo) => goiBoCai(require('child_process').spawn, exe, thamSo), // tach roi: con song sau khi app thoat
+    thoat: () => forceQuit(),
+    khiDoi: (tt, doiBuoc) => {
+      if (doiBuoc) rebuildTrayMenu()
+      if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('capnhat:tien-do', tt)
+    },
+  })
+  if (!thatSu) return
+  const lanTruoc = tuCai.donDep() // xoa bo cai da dung + biet lan cap nhat truoc xong hay hong
+  if (lanTruoc && Notification.isSupported()) {
+    // App vua tu thoat roi mo lai ma khong co cua so nao: bao MOT cau de nguoi dung biet da xong (hoac chua duoc)
+    const n = new Notification({ title: 'AiO Shot & Save', body: T(lanTruoc.thanhCong ? 'cn.daCapNhat' : 'cn.caiHong').replace('{v}', lanTruoc.den) })
+    if (!lanTruoc.thanhCong && lanTruoc.link) n.on('click', () => moTrangTai(lanTruoc.link))
+    n.show()
+  }
+  capNhat.batDau()
+  const h = setTimeout(() => tuCai.chuanBi(), TAI_NEN_SAU_MS) // da biet ban moi tu lan mo truoc -> tai nen
+  if (h.unref) h.unref()
 }
 /** Chi mo link https (da loc trong cap-nhat.js). Khong co link cho he dieu hanh nay thi thoi. */
 function moTrangTai(link) { if (typeof link === 'string' && /^https:/i.test(link)) shell.openExternal(link) }
+/** Bam "Cap nhat" tu menu khay / thong bao: mo Cai dat (noi hien %) roi chay luon. */
+function capNhatTrongApp() {
+  openSettings()
+  if (tuCai) tuCai.cai()
+}
 const BO_QUA_BAN_QUYEN = IS_SELFTEST || IS_DRAGTEST || IS_SHELFTEST
 async function kiemBanQuyenNen() {
   if (!bq) return
@@ -688,6 +727,10 @@ function dongBanQuyenTray() {
 function dongCapNhatTray() {
   const tt = capNhat && capNhat.trangThai()
   if (!tt || !tt.coBanMoi) return []
+  if (tt.tuCai) { // 13/11: Windows tu cai -> mot muc "Cap nhat len ban X"; dang cai thi mo di
+    const dangCai = !!tuCai && tuCai.trangThai().buoc === 'dang-cai'
+    return [{ label: T('cn.trayCapNhat').replace('{v}', tt.phienBan), enabled: !dangCai, click: () => capNhatTrongApp() }, { type: 'separator' }]
+  }
   return [{ label: T('cn.tray').replace('{v}', tt.phienBan), click: () => (tt.link ? moTrangTai(tt.link) : openSettings()) }, { type: 'separator' }]
 }
 
@@ -1190,11 +1233,18 @@ ipcMain.handle('bq:huy', async () => {
   return r
 })
 /* Cap nhat phan mem: trang thai / kiem tra tay / mo trang tai */
-ipcMain.handle('capnhat:get', () => (capNhat ? capNhat.trangThai() : null))
+/** Trang thai cho man Cai dat: ban moi (cap-nhat.js) + buoc tai / cai (cap-nhat-tai.js) trong khoa `tai`. */
+function trangThaiCapNhat() {
+  if (!capNhat) return null
+  return Object.assign(capNhat.trangThai(), { tai: tuCai ? tuCai.trangThai() : null })
+}
+ipcMain.handle('capnhat:get', () => trangThaiCapNhat())
+ipcMain.handle('capnhat:cai', async () => (tuCai ? tuCai.cai() : { ok: false, loi: 'khong-co-ban' }))
 ipcMain.handle('capnhat:kiem-ngay', async () => {
   if (!capNhat) return { ketQua: 'loi', trangThai: null }
+  if (tuCai) tuCai.datLai() // lan truoc cap nhat hong -> bam Kiem tra ngay la duoc thu lai
   const r = await capNhat.kiemTra({ ep: true, imLang: true })
-  return { ketQua: r.ketQua, trangThai: r.trangThai }
+  return { ketQua: r.ketQua, trangThai: trangThaiCapNhat() }
 })
 ipcMain.handle('capnhat:tai', () => { const tt = capNhat && capNhat.trangThai(); if (tt && tt.link) moTrangTai(tt.link) })
 ipcMain.handle('bq:mua', () => shell.openExternal(WEB_MUA))

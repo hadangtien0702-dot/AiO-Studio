@@ -77,6 +77,7 @@
     "thu:canvas": "node scripts/test/thu-dung-canvas.cjs",
     "test:capnhat": "node scripts/test/do-cap-nhat.cjs",
     "test:capnhat-gd": "node scripts/test/do-cap-nhat-giao-dien.cjs",
+    "test:tucai": "node scripts/test/do-tu-cai.cjs",
     "dist:mac": "electron-builder --mac --x64 --arm64 --publish never"
   },
   "optionalDependencies": {

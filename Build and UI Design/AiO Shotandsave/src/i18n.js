@@ -532,6 +532,16 @@ const DICH = {
     'cn.dangBan': 'Đang chụp hoặc quay, thử lại sau.',
     'cn.tray': 'Có bản mới {v} · Tải về',
     'cn.baoMoi': 'Có bản mới {v}. Mở menu ở khay hệ thống hoặc Cài đặt để tải về.',
+    // 13/11: Windows tu cap nhat trong app
+    'cn.capNhat': 'Cập nhật',
+    'cn.dangCapNhat': 'Đang cập nhật… {p}%',
+    'cn.dangCai': 'Đang cài, app sẽ tự mở lại.',
+    'cn.chuaDuoc': 'Chưa cập nhật được.',
+    'cn.chuaDuocGoiY': 'Bấm Tải về để cài bằng tay, hoặc Kiểm tra ngay để thử lại.',
+    'cn.trayCapNhat': 'Cập nhật lên bản {v}',
+    'cn.baoMoiTuCai': 'Có bản mới {v}. Bấm vào đây để cập nhật.',
+    'cn.daCapNhat': 'Đã cập nhật lên bản {v}.',
+    'cn.caiHong': 'Chưa cập nhật được lên bản {v}. Bấm vào đây để tải bộ cài.',
   },
   en: {
     'app.chupLaiKhongCo': 'There is no previous area to capture again (or it lies outside the current screens). Take one capture first.',
@@ -1046,6 +1056,16 @@ const DICH = {
     'cn.dangBan': 'Capturing or recording, try again later.',
     'cn.tray': 'New version {v} · Download',
     'cn.baoMoi': 'New version {v} is available. Open the tray menu or Settings to download it.',
+    // 13/11: in-app update on Windows
+    'cn.capNhat': 'Update',
+    'cn.dangCapNhat': 'Updating… {p}%',
+    'cn.dangCai': 'Installing. The app will reopen by itself.',
+    'cn.chuaDuoc': 'Could not update.',
+    'cn.chuaDuocGoiY': 'Click Download to install manually, or Check now to try again.',
+    'cn.trayCapNhat': 'Update to version {v}',
+    'cn.baoMoiTuCai': 'New version {v} is available. Click here to update.',
+    'cn.daCapNhat': 'Updated to version {v}.',
+    'cn.caiHong': 'Could not update to version {v}. Click here to download the installer.',
   },
 }
 

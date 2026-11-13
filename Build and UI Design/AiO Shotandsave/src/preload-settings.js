@@ -67,4 +67,6 @@ contextBridge.exposeInMainWorld('capNhat', {
   get: () => ipcRenderer.invoke('capnhat:get'),
   kiemNgay: () => ipcRenderer.invoke('capnhat:kiem-ngay'),
   taiVe: () => ipcRenderer.invoke('capnhat:tai'),
+  cai: () => ipcRenderer.invoke('capnhat:cai'), // 13/11: tu cap nhat trong app (Windows)
+  onTienDo: (cb) => ipcRenderer.on('capnhat:tien-do', (_e, tai) => cb(tai)),
 })

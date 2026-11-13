@@ -1,17 +1,20 @@
 'use strict'
 /* Cap nhat phan mem (05/11/2026, gop y #10): app tu hoi mot file JSON cong khai xem co ban moi khong.
    Anh chot: Mac KHONG tu cai (21/09, khong mua Apple Developer), khong mua chung chi ky so (14/08)
-   => CHI bao co ban moi + nut Tai ve mo trinh duyet. Windows: chua tu cai o ban nay (chua co noi dat bo cai
-   cong khai); thiet ke de sau gan duoc: JSON da co `linkWin`, trangThai() tra `tuCai: false` — ve sau chi them
-   mot nhanh o main.js (tai bo cai vao thu muc tam + chay) roi doi co nay.
+   => Mac: CHI bao co ban moi + nut Tai ve mo trinh duyet.
+   Windows (13/11/2026, anh: "giong Adobe, update truc tiep o trong app"): TU CAI TRONG APP khi JSON co khoi `win`
+   (kich thuoc + sha256 cua bo cai) va app la ban dong goi (`choTuCai`). trangThai() tra `tuCai: true` + `win`;
+   phan tai / kiem ma / goi bo cai nam o src/cap-nhat-tai.js. Thieu khoi `win` -> ve cach cu (nut Tai ve).
 
-   ☠️ FILE JSON NAY CHUA CO TREN WEB (05/11/2026). Duong dan du kien `LINK_BAN_MOI` ben duoi: khi chua dang len
+   ☠️ FILE JSON NAY CHUA CO TREN WEB (13/11/2026 goi thu: 404). Duong dan `LINK_BAN_MOI` ben duoi: khi chua dang len
    thi may chu tra 404 => app im lang, chi ghi log (dung y dinh). Dang len = them file `ban-moi.json` vao
-   `Website/AiO ShotSave Web/` roi deploy. Dinh dang:
-     { "phienBan": "0.11.0",
-       "linkWin": "https://.../AiO-Shot-and-Save-Setup-0.11.0.exe",
-       "linkMac": "https://.../AiO-Shot-and-Save-0.11.0.dmg",
+   `Website/AiO ShotSave Web/` roi deploy. Dinh dang (sinh bang `node scripts/tao-ban-moi.cjs <bo cai .exe>`):
+     { "phienBan": "0.12.0",
+       "linkWin": "https://.../AiO-Shot-and-Save-Setup-0.12.0.exe",
+       "win": { "kichThuoc": 96396549, "sha256": "<64 ky tu hex>" },
+       "linkMac": "https://.../AiO-Shot-and-Save-0.12.0.dmg",
        "ghiChu": { "vi": "...", "en": "..." } }
+   Ban 0.11.0 (chua biet khoi `win`) doc file nay van chay: hien nut Tai ve mo `linkWin`.
 
    Luat: viec bao tri tu chay ngam, chi hien khi CO BAN MOI. Khong mang / JSON hong / 404 / het gio => im lang
    (ghi log), khong bao loi, khong treo app. Dang chup / dang quay => bo qua (thu lai sau 5 phut).
@@ -61,10 +64,14 @@ function docBanMoi(text, chapNhanHttp) {
   const v = chuanPhienBan(j.phienBan)
   if (!v) return { ok: false, loi: 'phien-ban-sai' }
   const gc = j.ghiChu && typeof j.ghiChu === 'object' ? j.ghiChu : {}
+  // 13/11: `win` = kich thuoc + sha256 cua bo cai Windows. Thieu / sai dang -> null -> app khong tu cai (chi nut Tai ve).
+  const w = j.win && typeof j.win === 'object' && !Array.isArray(j.win) ? j.win : null
+  const winOk = !!w && Number.isInteger(w.kichThuoc) && w.kichThuoc > 0 && typeof w.sha256 === 'string' && /^[0-9a-f]{64}$/i.test(w.sha256)
   return {
     ok: true,
     ban: {
       phienBan: v.join('.'),
+      win: winOk ? { kichThuoc: w.kichThuoc, sha256: w.sha256.toLowerCase() } : null,
       linkWin: linkHopLe(j.linkWin, chapNhanHttp),
       linkMac: linkHopLe(j.linkMac, chapNhanHttp),
       ghiChu: { vi: chuGhiChu(gc.vi), en: chuGhiChu(gc.en) },
@@ -119,13 +126,16 @@ function taoCapNhat(o) {
 
   function trangThai() {
     const b = banConHieuLuc()
+    // Tu cai trong app: CHI Windows + ban dong goi (o.choTuCai) + JSON co du link va ma kiem. Mac: khong bao gio (21/09).
+    const tuCai = !!(b && nenTang === 'win32' && o.choTuCai && b.linkWin && b.win && Number.isInteger(b.win.kichThuoc) && typeof b.win.sha256 === 'string')
     return {
       hienTai: o.phienBan,
       coBanMoi: !!b,
       phienBan: b ? b.phienBan : null,
       ghiChu: b ? b.ghiChu : { vi: '', en: '' },
       link: b ? (nenTang === 'darwin' ? b.linkMac : b.linkWin) : null,
-      tuCai: false, // Windows tu cai: chua lam (xem dau file). Mac: khong bao gio (quyet dinh 21/09).
+      tuCai,
+      win: tuCai ? { kichThuoc: b.win.kichThuoc, sha256: b.win.sha256 } : null,
       lanKiemCuoi: nap().lanKiemCuoi,
     }
   }
