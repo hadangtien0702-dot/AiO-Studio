@@ -15,3 +15,59 @@
 
 /* CANH BAO (so loi app "CSS de len co che AN"): the dang an phai an that, ke ca khi sau nay co luat display theo id */
 .tab-than[hidden] { display: none !important; }
+
+/* ══ 07/12 CHUAN CANVAS ═══════════════════════════════════════════════════════════════════════════════════════════════
+   Anh (gui anh cua so nay + Step by step): "anh can thiet ke lai UI cua app do", "dong bo voi lai UI canvas - lay canvas lam
+   chuan", "toan bo he thong anh can dung mot bo Icon". Truoc 07/12 chuan cua cua so nay la man Cai dat (anh chot 28/09);
+   storyboard.css VAN la khuon Cai dat (src/sua-video con dung chung, test:storyboard con khoa).
+   Phan DUNG CHUNG (nen, thanh tren, the noi, thanh nut, nut chinh, thong bao) nam o assets/chuan-canvas.css, nap truoc file nay.
+   O day chi con phan RIENG cua cua so khay. Khong khai token rieng. */
+
+/* Thanh tren: khoi trai chua 2 the nen le phai hep hon khoi chi co chu */
+.hieu { padding-right: 5px; }
+#tab { margin-left: 0; }
+#tab.chon-nhom { padding: 0; gap: 2px; background: transparent; border: 0; }
+#tab .chon-nut { height: 30px; padding: 0 12px; border-radius: 9px; font: 600 13px/1 var(--font-ui); color: var(--text-3); }   /* .tim > button: 30 / bo 9 */
+#tab .chon-nut:hover { background: var(--bg-5); color: var(--text-1); }
+#tab .chon-nut.active { background: var(--bg-5); color: var(--text-1); font-weight: 800; box-shadow: none; }                   /* .ten b: 800 */
+.tab-dem { font-size: 12px; }
+
+/* Than: moi dai / moi video = mot the noi (.dai trong chuan-canvas.css) */
+#viewport { margin: 0; padding: 14px 16px 16px; }
+.dai { padding: 12px 14px 14px; }
+.dai-dau { gap: 9px; margin-bottom: 12px; }
+.dai-ten { font-size: 14px; font-weight: 800; }   /* .ten b */
+.dai-meta { font-size: 13px; font-weight: 400; }  /* .ten span */
+
+/* Nut xoa dang cho xac nhan: no ra theo chu */
+.dai-dau .nut.icon.xac-nhan { width: auto; padding: 0 12px; border-radius: 16px; }
+/* Cum chon Co tieng | Khong tieng | GIF cua khay video: cung khuon thanh vien thuoc (ngoai 40 / 20, o trong 32 / 16) */
+.dai-dau .chon-tieng { height: 40px; padding: 0 4px; gap: 2px; align-items: center; border-radius: 20px; border: 1px solid rgb(255 255 255 / 10%); background: rgb(12 12 13 / 55%); }
+.dai-dau .chon-tieng .chon-nut { height: 32px; padding: 0 12px; border-radius: 16px; font: 600 13px/32px var(--font-ui); }
+.dai-dau .chon-tieng .chon-nut.active { background: var(--bg-5); box-shadow: none; }
+/* Cua so hep: an CHU, giu icon (Canvas: @media (max-width: 820px) { .thanh .chu { display: none } }); nut van co title.
+   Moc lay tu SO DO 07/12 (hang = be rong cua so - 76; cach nhau 9):
+   - hang VIDEO du chu can 62 + 237 + 239 + 344 + 27 = 909 -> cua so 985; an chu con 720 -> cua so 796. Moc cu 900 lam dong thong tin
+     bi cat duoi o 760-960 (do duoc: 145/236 px o 900). Nen: <= 1000 an chu, <= 800 dua dong thong tin xuong hang rieng.
+   - hang STORYBOARD du chu can 621 -> cua so 697: chi an chu khi <= 700. */
+@media (max-width: 1000px) {
+  .vd .cum-nut .nut .chu { display: none; }
+  .vd .cum-nut .nut { width: 32px; padding: 0; justify-content: center; }
+  .vd .cum-nut .nut.icon.xac-nhan { width: auto; padding: 0 12px; }
+}
+@media (max-width: 800px) {
+  .vd .dai-dau { flex-wrap: wrap; row-gap: 8px; }
+  .vd .dai-meta { order: 1; flex: 0 0 100%; }
+}
+@media (max-width: 700px) {
+  .cum-nut .nut .chu { display: none; }
+  .cum-nut .nut { width: 32px; padding: 0; justify-content: center; }
+  .cum-nut .nut.icon.xac-nhan { width: auto; padding: 0 12px; }
+}
+
+/* Khung hinh + khung phat: bo to hon cho cung nhip voi the */
+.k, .vd .vd-khung { border-radius: 10px; border-color: rgb(255 255 255 / 10%); }
+.khung6 { gap: 8px; }
+/* Trang trong: nut chinh = .trong .nut-chinh cua Canvas (cao 40 / bo 12 / 700 14) */
+.trong .nut.chinh { height: 40px; padding: 0 22px; border-radius: 12px; font: 700 14px/1 var(--font-ui); }
+.trong { font-size: 14px; color: var(--text-2); }   /* .trong span */

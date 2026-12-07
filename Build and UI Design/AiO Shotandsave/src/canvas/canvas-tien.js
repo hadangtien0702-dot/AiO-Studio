@@ -7,7 +7,7 @@
   if (!X) return
   const { cv, T, el, bang, esc } = X
   const V = X.V
-  const IC = (d) => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'
+  const IC = (d) => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'
   const P = {
     canTrai: 'M4 4v16M8 7h12M8 13h8', canGiua: 'M12 4v16M6 7h12M8 13h8', canPhai: 'M20 4v16M4 7h12M8 13h8',
     canTren: 'M4 4h16M7 8v12M13 8v8', canNgang: 'M4 12h16M7 6v12M13 8v8', canDuoi: 'M4 20h16M7 4v12M13 8v8',

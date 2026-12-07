@@ -147,7 +147,8 @@ for (const lang of ['vi', 'en']) {
   kiem('[B ' + lang + '] bam lai "' + N[0] + '": tra ve video, bat tieng lai; bam GIF lan 2 KHONG tao lai file', bat(u.veCoTieng[0]) === '100' && u.veCoTieng[0].tat === false && !/GIF/.test(u.veCoTieng[0].meta) && bat(u.gifLan2[0]) === '001' && u.soLanXuat === 1, 'so lan tao ' + u.soLanXuat)
   kiem('[B ' + lang + '] video khong tieng: [Video|GIF] doi qua lai dung', bat(u.hang2Gif) === '01' && bat(u.hang2Video) === '10' && /GIF/.test(u.hang2Gif.meta) && !/GIF/.test(u.hang2Video.meta))
   const cao = new Set(u.dau.flatMap((x) => x.nut.map((b) => b.cao))), nhom = new Set(u.dau.map((x) => x.nhomCao))
-  kiem('[B ' + lang + '] moi o cao 20 px, cum cao 26 px (bang cac nut cung hang)', cao.size === 1 && cao.has(20) && nhom.size === 1 && nhom.has(26), [...cao].join(',') + ' / ' + [...nhom].join(','))
+  // 07/12 anh doi chuan sang CANVAS: o trong thanh vien thuoc cao 32 (= nut cung hang), thanh cao 40 (= .cum-nut). Truoc: 20 / 26 theo man Cai dat.
+  kiem('[B ' + lang + '] moi o cao 32 px, cum cao 40 px (bang thanh nut cung hang, chuan Canvas)', cao.size === 1 && cao.has(32) && nhom.size === 1 && nhom.has(40), [...cao].join(',') + ' / ' + [...nhom].join(','))
   for (const b of u.boCuc) {
     const xau = b.hang.filter((x) => x.tran || x.de || x.trangTran || x.metaCan > x.metaHop + 0.5)
     kiem('[B ' + lang + '] cua so rong ' + b.rong + ' px: khong tran, khong de nhau, dong thong tin khong bi cat', xau.length === 0, b.hang.map((x) => 'tran ' + x.tran + ' de ' + x.de + ' meta ' + x.metaCan + '/' + x.metaHop).join(' | '))

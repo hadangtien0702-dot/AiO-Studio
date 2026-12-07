@@ -313,6 +313,15 @@ DUNG go):
   KHONG nam trong rap 17 tinh nang. Bang tren web la ban thu nho chay duoc (khach keo tam vao khung, sua ten khung, cua so "Thu muc anh" doi theo), dang
   chep tu `src/canvas/index.html`. Doi dang / hanh vi Canvas trong app thi sua ca section do. Web chi ve anh + video (dai Storyboard vao khung chua vao
   thu muc). Chua bo cai nao co Canvas trong khi web da gioi thieu. Nhat ky: `PROGRESS.md` goc repo, muc [web] 12/10 14:59.
+- **CHUAN GIAO DIEN = CANVAS (anh chot 07/12: "dong bo voi lai UI canvas - lay canvas lam chuan", "toan bo he thong anh can dung mot bo Icon").**
+  Truoc 07/12 chuan la man Cai dat (anh chot 28/09). MOT nguon so: `assets/chuan-canvas.css` (nen #0c0c0d · thanh tren 72 = 2 khoi noi 40 / bo 12 ·
+  the noi `.the-noi` bo 18 · thanh nut `.cum-nut` 40 / bo 20 chua nut 32 / bo 16, chu 600 13, icon 16 + chu cach 7 · nut chinh `.nut.chinh.tron` 40 / bo 20,
+  700 14 · o nhap `.o-cv` 40 / bo 12). Nap SAU khuon cu, TRUOC file rieng cua cua so. DA CHUYEN (07/12): `src/khay` (Storyboard / Video), `src/tai-lieu`
+  (Step by step). CHUA: khay anh noi, overlay, ghim, Tim anh, Lam dep, Sua video, Cai dat, the lan dau (van khuon Cai dat; `storyboard.css` giu nguyen vi
+  sua-video dung chung + `test:storyboard` khoa). Cua so moi / cua so sua lai: nap file chung, KHONG chep so sang file rieng.
+  Icon: MASTER.md LUAT 02 (luoi 24, net 1.9, dau tron), 106/119 icon da dung net (13 ngoai le co y: net day cua dau x nho, icon to dac). Mot khai niem mot
+  hinh: tra icon da co trong app truoc khi ve cai moi. Nut co icon: chu nam trong `<span class="chu">` (dich() ghi textContent se xoa icon neu dat
+  data-i18n tren nut). Moc an chu / xuong hang cua hang tieu de lay tu SO DO (ghi trong `khay.css`), khong doan. Logo: Canvas ve khac 11 cua so kia, CHO anh chot.
 - **NUT TRON KEO DUOC (12/10 macOS · 07/12 them Windows; sua dong nay 07/12: truoc ghi "chi macOS").** Windows do bang chuot that:
   `npm run test:keonut` 6/6 (☠️ cuop con tro ~5 giay; goi PowerShell bang `spawn`, KHONG `spawnSync`: no chan luong chinh, su kien don lai roi toi
   trang cung luc = thuoc sai). Tat: `AIO_KEO_NUT=0`. Windows CHUA do: man ti le 125 / 150 %, man hinh thu hai. Nguoi xai: giu chuot tren nut tron roi keo, tha ra nut nam lai cho do va nho qua cac lan mo app; bam khong

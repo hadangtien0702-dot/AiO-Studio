@@ -39,7 +39,10 @@ function showToast(msg) {
 }
 
 const ICON = {
-  xoa: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
+  xoa: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
+  keo: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+  thuMuc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  sua: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg>',
   phat: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
 }
 
@@ -77,6 +80,25 @@ function veDanhSach() {
   dsEl.textContent = ''
   ds.forEach((m, i) => dsEl.appendChild(taoHang(m, ds.length - i)))
   capNhatDem()
+}
+
+/* 07/12 CHUAN CANVAS (anh: "dong bo voi lai UI canvas - lay canvas lam chuan"): nut = ICON + CHU nhu thanh duoi cua Canvas.
+   Chu boc trong .chu de cua so hep an chu, giu icon (khay.css). Hinh icon dung lai cua cac cua so khac: mot khai niem, mot icon. */
+function coIcon(b, icon) {
+  const chu = b.textContent
+  b.innerHTML = icon
+  const s = document.createElement('span')
+  s.className = 'chu'
+  s.textContent = chu
+  b.appendChild(s)
+  return b
+}
+/** Gom cac nut phu cua mot hang vao MOT thanh vien thuoc (.cum-nut); null = vach ngan */
+function cumNut(...con) {
+  const c = document.createElement('div')
+  c.className = 'cum-nut'
+  for (const x of con) { if (x) c.appendChild(x); else { const v = document.createElement('i'); v.className = 'vach'; c.appendChild(v) } }
+  return c
 }
 
 function taoHang(m, so) {
@@ -223,7 +245,8 @@ function taoHang(m, so) {
       showToast(t('vd.khongXoaDuoc'))
     }
   })
-  dau.append(ten, ...(nhanLoi ? [nhanLoi] : []), meta, spacer, ...(nhomTieng ? [nhomTieng] : []), bKeo, bMo, bSua, bXoa)
+  coIcon(bKeo, ICON.keo); coIcon(bMo, ICON.thuMuc); coIcon(bSua, ICON.sua)
+  dau.append(ten, ...(nhanLoi ? [nhanLoi] : []), meta, spacer, ...(nhomTieng ? [nhomTieng] : []), cumNut(bKeo, bMo, bSua, null, bXoa))
 
   const khung = document.createElement('div')
   khung.className = 'vd-khung'

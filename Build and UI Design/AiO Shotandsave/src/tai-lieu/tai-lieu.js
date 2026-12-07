@@ -36,7 +36,8 @@ function dich() {
 function thongBaoLoi(s) { thongBao.className = 'msg err'; thongBao.textContent = s || '' ; nutMoThuMuc.hidden = true }
 function thongBaoOk(s) { thongBao.className = 'msg ok'; thongBao.textContent = s || '' }
 
-const icon = (d) => '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'
+// 07/12: icon theo MASTER.md LUAT 02 (net 1.9), ve 16 px trong nut 30 x 30 nhu khoi .tim cua Canvas. Truoc: net 2, 14 px.
+const icon = (d) => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'
 const ICON = {
   tay: '<svg viewBox="0 0 24 24" width="12" height="16" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
   len: icon('<path d="m18 15-6-6-6 6"/>'),

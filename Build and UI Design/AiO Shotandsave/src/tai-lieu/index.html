@@ -7,10 +7,12 @@
   <title>AiO Shot &amp; Save</title>
   <link rel="stylesheet" href="../../assets/tokens.css" />
   <link rel="stylesheet" href="../settings/settings.css" />
+  <!-- 07/12: chuan CANVAS dung chung (nen, thanh tren, the noi, thanh nut, nut chinh, o nhap). Nap sau khuon cu, truoc file rieng. -->
+  <link rel="stylesheet" href="../../assets/chuan-canvas.css" />
   <link rel="stylesheet" href="tai-lieu.css" />
 </head>
 <body>
-  <!-- Header khung giong man Cai dat: logo AiO + tieu de + dong -->
+  <!-- Thanh tren theo chuan Canvas: khoi noi (logo AiO + ten cua so) ben trai, nut dong ben phai -->
   <header id="tieu-de">
     <div class="hieu">
       <svg class="logo" viewBox="0 0 385.89 351.31" width="18" height="16" aria-hidden="true">
@@ -21,24 +23,25 @@
     </div>
     <div class="dieu-khien">
       <button id="close" class="dong" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
   </header>
 
   <div id="than">
     <!-- Cot trai: anh trong khay (bam de them thanh mot buoc) -->
-    <aside id="cot-khay">
-      <h2 class="nhom-ten" data-i18n="tl.khay">Ảnh trong khay</h2>
+    <aside id="cot-khay" class="the-noi">
+      <h2 class="nhom-ten the-ten" data-i18n="tl.khay">Ảnh trong khay</h2>
       <div id="luoi-khay" class="nhom"></div>
       <p id="khay-trong" class="goi-y"></p>
-      <button id="them-may" class="nut" data-i18n="tl.themTuMay"></button>
+      <!-- Icon thu muc = cung hinh voi nut "them anh tu may" cua Canvas (mot khai niem, mot icon). Chu nam trong span de dich() khong xoa icon. -->
+      <button id="them-may" class="nut vien"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="chu" data-i18n="tl.themTuMay"></span></button>
     </aside>
 
     <!-- Cot phai: tieu de + cac buoc -->
-    <main id="cot-buoc">
-      <input id="tieu-doc" class="bq-o" type="text" maxlength="120" spellcheck="false" autocomplete="off" />
-      <h2 class="nhom-ten"><span data-i18n="tl.cacBuoc">Các bước</span> <span id="dem"></span></h2>
+    <main id="cot-buoc" class="the-noi">
+      <input id="tieu-doc" class="bq-o o-cv" type="text" maxlength="120" spellcheck="false" autocomplete="off" />
+      <h2 class="nhom-ten the-ten"><span data-i18n="tl.cacBuoc">Các bước</span> <span id="dem" class="the-phu"></span></h2>
       <div id="ds-buoc" class="nhom"></div>
       <p id="buoc-trong" class="goi-y"></p>
     </main>
@@ -48,9 +51,12 @@
     <span id="thong-bao" class="msg"></span>
     <button id="mo-thu-muc" class="lien-ket" hidden data-i18n="tl.moThuMuc"></button>
     <span class="cach"></span>
-    <button id="xuat-md" class="nut" data-i18n="tl.xuatMd"></button>
-    <button id="xuat-pdf" class="nut" data-i18n="tl.xuatPdf"></button>
-    <button id="xuat-html" class="nut chinh" data-i18n="tl.xuatHtml"></button>
+    <!-- Hai dang xuat phu = mot thanh vien thuoc; nut chinh DUY NHAT (cam) dung canh. Icon tai xuong = cung hinh voi "Luu PNG" o Storyboard. -->
+    <div class="cum-nut">
+      <button id="xuat-md" class="nut" data-i18n="tl.xuatMd"></button>
+      <button id="xuat-pdf" class="nut" data-i18n="tl.xuatPdf"></button>
+    </div>
+    <button id="xuat-html" class="nut chinh tron"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span class="chu" data-i18n="tl.xuatHtml"></span></button>
   </footer>
   <script src="tai-lieu.js"></script>
 </body>
