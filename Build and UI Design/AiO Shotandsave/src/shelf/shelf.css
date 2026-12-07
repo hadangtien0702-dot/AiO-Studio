@@ -12,12 +12,17 @@ html, body {
    lon (shadow-pop) tren nen SANG (cua so trang phia sau) hien thanh mot vien
    xam bo tron "vo duyen"; tren nen toi thi tang hinh nen truoc gio khong thay.
    Nay tam phang sach, chi vien manh 1px de tach khoi nen. */
+/* 07/12 CHUAN CANVAS (anh: "lay canvas lam chuan"): khay la MOT the noi nhu the cua Canvas: mot mat phang (khong con dai
+   toi tren dau), vien trang 10%, bo 18. Mau #171717 = mat the Canvas rgb(24 24 24 / 90%) dat tren nen #0c0c0d, viet DAC vi
+   cua so khay trong suot (de mo thi man hinh phia sau lot qua). KHONG bong: giu bai hoc 25/08 o tren.
+   Khay KHONG nap assets/chuan-canvas.css (file do to nen body, khay can body trong suot) va dung thang CO GON:
+   cua so nho nhat 380x128 anh da khoa 14/09, thanh 36 la muc cao nhat ma 128 van du 1 hang anh 64 (do: con du 4 px). */
 #shelf {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
-  background: var(--bg-2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg);
+  background: #171717;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: 18px;
   overflow: hidden;
 }
 
@@ -32,9 +37,10 @@ body.an #shelf { opacity: 0; pointer-events: none; }
 #bar {
   display: flex; align-items: center; gap: var(--sp-2);
   /* 06/10 anh: "doi cai dai nay sang trai tu 5 den 10px" -> le phai +10 px: hang nut roi khoi goc tren-phai (vung nam co gian) */
-  height: 30px; padding: 0 calc(var(--sp-2) + 10px) 0 var(--sp-1);
-  background: var(--bg-1);
-  border-bottom: 1px solid var(--line-1);
+  /* 07/12 chuan Canvas: thanh 36, cung mat phang voi than khay (khong nen rieng, khong vach duoi) */
+  height: 36px; padding: 0 calc(var(--sp-2) + 10px) 0 var(--sp-2);
+  background: transparent;
+  border-bottom: 0;
   cursor: grab;
   flex: none;
 }
@@ -46,16 +52,18 @@ body.an #shelf { opacity: 0; pointer-events: none; }
   color: var(--accent);
   padding: 0 var(--sp-1) 0 var(--sp-2);
 }
+#logo svg { width: 15px; height: 14px; }
 
+/* Ten khay nhu chip ten cua Canvas: dam 800, mau chu chinh, khong gian chu */
 #title {
-  font-size: var(--fs-xs); font-weight: var(--fw-semibold);
-  color: var(--text-2); letter-spacing: var(--ls-display);
+  font-size: 13px; font-weight: 800;
+  color: var(--text-1); letter-spacing: 0;
 }
 
 #count {
-  min-width: 17px; height: 15px; padding: 0 5px;
+  min-width: 20px; height: 17px; padding: 0 6px;
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: var(--fs-2xs); font-weight: var(--fw-bold);
+  font-size: 11px; font-weight: var(--fw-bold);
   color: var(--accent-text); background: var(--accent-soft);
   border: 1px solid var(--accent-line);
   border-radius: var(--r-pill);
@@ -63,23 +71,35 @@ body.an #shelf { opacity: 0; pointer-events: none; }
 
 .spacer { flex: 1; }
 
+/* Nut icon nho cua Canvas (30x30 bo 9) thu ve thang gon cua khay: 26x26 bo 8, icon 15 */
 #bar button {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 21px; height: 21px; flex: none;
-  border: none; border-radius: var(--r-sm);
-  background: transparent; color: var(--icon-dim);
+  width: 26px; height: 26px; flex: none;
+  border: none; border-radius: 8px;
+  background: transparent; color: var(--text-2);
   cursor: pointer;
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-#bar button:hover { background: var(--bg-hover); color: var(--text-1); }
+#bar button svg { width: 15px; height: 15px; flex: none; }
+#bar button:hover { background: var(--bg-5); color: var(--text-1); }
 #bar button:active { transform: scale(0.92); }
-#bar #storyboard:hover, #bar #video:hover, #bar #tai-lieu:hover { background: var(--bg-hover); color: var(--accent); }
+#bar #storyboard:hover, #bar #video:hover, #bar #tai-lieu:hover { background: var(--bg-5); color: var(--accent); }
 /* 01/10: them nut Khay video -> khay DOC (252 px) het cho, tieu de "Khay anh" bi bop con 38/48 px (do tren trang that,
    so dem 3 chu so). Khay doc: 5 nut dung sat nhau hon (khe 2 px thay vi 6) = tra lai 16 px. Khay ngang giu nguyen. */
 body.doc #bar button + button { margin-left: -4px; }
 /* 06/11: them nut Tai lieu thi khay doc 252 px het cho, nut "-" dinh mep phai va che goc keo. Khay hep bo logo de giu du 6 nut. */
 @media (max-width: 280px) { #logo { display: none; } }
 #title { white-space: nowrap; }
+/* 07/12: khay HEP (khay doc 252 px) khong du cho cho 6 nut 26 px + ten 13 px (can 295 px, thanh chi co 226):
+   duoi 330 px quay ve co gon da do la vua (nut 21, icon 13, ten 11). Moc 330 lay tu so do, khong doan. */
+@media (max-width: 330px) {
+  #bar { padding-left: var(--sp-1); }
+  #bar button { width: 21px; height: 21px; border-radius: 7px; }
+  #bar button svg { width: 13px; height: 13px; }
+  #logo svg { width: 13px; height: 12px; }
+  #title { font-size: 11px; }
+  #count { min-width: 17px; height: 15px; padding: 0 5px; font-size: var(--fs-2xs); }
+}
 #bar #clear:hover { background: var(--danger-strong); color: #fff; }
 
 /* ── Day anh ─────────────────────────────────────────────────────────── */
@@ -101,7 +121,8 @@ body.doc #bar button + button { margin-left: -4px; }
   overflow-x: auto; overflow-y: hidden;
 }
 #list::-webkit-scrollbar { height: 6px; }
-#list::-webkit-scrollbar-track { background: transparent; }
+/* 07/12: khay bo 18 -> thanh cuon lui vao 10 px moi dau de khong bi goc bo cat */
+#list::-webkit-scrollbar-track { background: transparent; margin: 0 10px; }
 #list::-webkit-scrollbar-thumb {
   background: var(--line-strong); border-radius: var(--r-pill);
 }
@@ -111,7 +132,7 @@ body.doc #bar button + button { margin-left: -4px; }
 .item {
   position: relative; flex: none;
   height: 64px; /* o CO DINH — khay to ra la them hang/cot, khong phong anh (anh Tien 14/09) */
-  border-radius: var(--r-sm);
+  border-radius: 10px; /* 07/12 chuan Canvas: o anh bo 10 (cung so voi o anh cua cua so Storyboard / Step by step) */
   border: 1px solid var(--line-2);
   background: var(--bg-0);
   overflow: hidden;
@@ -149,7 +170,7 @@ body.doc #bar button + button { margin-left: -4px; }
   height: 14px; min-width: 14px; padding: 0 4px;
   font-family: var(--font-ui); font-size: 9px; font-weight: 700; line-height: 1;
   color: var(--text-2); background: rgba(9, 10, 13, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 5px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
   pointer-events: none; z-index: 2; white-space: nowrap; letter-spacing: 0.2px;
   transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
@@ -179,7 +200,8 @@ body.doc #bar button + button { margin-left: -4px; }
 #empty .dong-chu { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; line-height: 1.5; }
 /* 06/11: nut Chup ngay cua khay trong = nut chinh (cam, chu >= 12px bold) cung khuon .nut.chinh cua Cai dat */
 #empty .chup-ngay {
-  height: 26px; padding: 0 var(--sp-4); border: 1px solid var(--accent); border-radius: var(--r-md);
+  /* 07/12 chuan Canvas: nut chinh la vien thuoc (Canvas 40 bo 20), thang gon cua khay 28 bo 14 */
+  height: 28px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 14px;
   background: var(--accent); color: var(--accent-on, #fff); font: 700 12px/1 var(--font-ui); cursor: pointer; white-space: nowrap;
   transition: filter var(--dur) var(--ease);
 }
@@ -197,6 +219,7 @@ body.doc #list {
   overflow-x: hidden; overflow-y: auto;
 }
 body.doc #list::-webkit-scrollbar { width: 6px; height: auto; }
+body.doc #list::-webkit-scrollbar-track { margin: 0 0 10px; } /* 07/12: thanh cuon doc dung truoc goc bo 18 o day khay */
 body.doc .item {
   height: auto; width: 100%;
 }
@@ -231,7 +254,7 @@ body.doc #empty {
 .grip-goc::before {
   content: '';
   position: absolute;
-  width: 10px; height: 10px;
+  width: 14px; height: 14px; /* 07/12: khay bo 18 -> net goc 14, lui 4, bo 14 (dong tam voi vien khay) */
   border-color: var(--text-3);
   border-style: solid;
   border-width: 0;
@@ -244,40 +267,40 @@ body.doc #empty {
   left: 0; top: 0; cursor: nwse-resize;
 }
 #grip::before {
-  left: 3px; top: 3px;
+  left: 4px; top: 4px;
   border-top-width: 2px;
   border-left-width: 2px;
-  border-top-left-radius: 8px;
+  border-top-left-radius: 14px;
 }
 
 #grip-tr {
   right: 0; top: 0; cursor: nesw-resize;
 }
 #grip-tr::before {
-  right: 3px; top: 3px;
+  right: 4px; top: 4px;
   border-top-width: 2px;
   border-right-width: 2px;
-  border-top-right-radius: 8px;
+  border-top-right-radius: 14px;
 }
 
 #grip-bl {
   left: 0; bottom: 0; cursor: nesw-resize;
 }
 #grip-bl::before {
-  left: 3px; bottom: 3px;
+  left: 4px; bottom: 4px;
   border-bottom-width: 2px;
   border-left-width: 2px;
-  border-bottom-left-radius: 8px;
+  border-bottom-left-radius: 14px;
 }
 
 #grip-br {
   right: 0; bottom: 0; cursor: nwse-resize;
 }
 #grip-br::before {
-  right: 3px; bottom: 3px;
+  right: 4px; bottom: 4px;
   border-bottom-width: 2px;
   border-right-width: 2px;
-  border-bottom-right-radius: 8px;
+  border-bottom-right-radius: 14px;
 }
 
 /* Hover khay: hien mo nhe tinh te */
