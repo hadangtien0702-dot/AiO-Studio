@@ -1,0 +1,45 @@
+/* BAN MAU 07/12: cua so Storyboard / Video theo ngon ngu cua CANVAS (anh: "dong bo voi lai UI canvas - lay canvas lam chuan").
+   Moi so duoi day CHEP tu src/canvas/index.html, ghi ten luat goc ben canh. Chua vao ma app: cho anh duyet. */
+
+/* nen bang: html, body cua Canvas */
+html, body { background: #0c0c0d; }
+body { border-color: rgb(255 255 255 / 10%); font-size: 13px; line-height: 1.45; }
+
+/* Thanh tren: khong con dai ngang co vach ke; 2 khoi NOI nhu .noi.ten (trai) va .noi.tim (phai) cua Canvas, cach mep 16 */
+#tieu-de { height: 72px; padding: 16px 16px 0; border-bottom: 0; align-items: flex-start; }
+.hieu, .dong {
+  background: rgb(24 24 24 / 90%); border: 1px solid rgb(255 255 255 / 10%);   /* .noi */
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+}
+.hieu { height: 40px; border-radius: 12px; gap: 9px; padding: 0 5px 0 11px; }   /* .ten */
+.hieu .logo { width: 20px; height: 18px; }
+#tab { margin-left: 0; }
+.chon-nhom { padding: 0; gap: 2px; background: transparent; border: 0; }
+.chon-nut { height: 30px; min-width: 0; padding: 0 12px; border-radius: 9px; font: 600 13px/1 var(--font-ui); color: var(--text-3); }   /* .tim > button: 30 / bo 9 */
+.chon-nut:hover { background: var(--bg-5); color: var(--text-1); }
+.chon-nut.active { background: var(--bg-5); color: var(--text-1); font-weight: 800; box-shadow: none; }                              /* .ten b: 800 */
+.tab-dem { font-size: 12px; font-weight: 700; }
+.dong { width: 40px; height: 40px; border-radius: 12px; color: var(--text-2); }   /* .tim: 40 / bo 12 */
+.dong svg { width: 17px; height: 17px; stroke-width: 2.2; }                         /* #timNut svg */
+
+/* Than: the = khoi noi cua Canvas, bo 18 nhu .trong / .khung */
+#viewport { margin: 0; padding: 14px 16px 16px; }
+.dai { background: rgb(24 24 24 / 90%); border: 1px solid rgb(255 255 255 / 10%); border-radius: 18px; padding: 12px 14px 14px; box-shadow: 0 10px 30px rgb(0 0 0 / 45%); }
+.dai-dau { gap: 9px; margin-bottom: 12px; }
+.dai-ten { font-size: 14px; font-weight: 800; }                 /* .ten b */
+.dai-meta { font-size: 13px; font-weight: 400; }               /* .ten span */
+
+/* Nut: cum vien thuoc nhu .thanh (nut 32 / bo 16 / chu 600 / icon + chu / re chuot --bg-5 / vach 1 x 20) */
+.cum-nut { display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 4px; border-radius: 20px; border: 1px solid rgb(255 255 255 / 10%); background: rgb(12 12 13 / 55%); flex: none; }
+.cum-nut .vach { width: 1px; height: 20px; margin: 0 4px; background: rgb(255 255 255 / 10%); }
+.dai-dau .nut { height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: transparent; display: inline-flex; align-items: center; gap: 7px; font: 600 13px/1 var(--font-ui); color: var(--text-1); }
+.dai-dau .nut:hover { background: var(--bg-5); }
+.dai-dau .nut.icon { width: 32px; padding: 0; justify-content: center; color: var(--text-2); }
+/* Nut chinh DUY NHAT cua the: cam dac nhu .trong .nut-chinh (cao 40 / bo 12 doi thanh vien thuoc 40 / 20 cho cung ho voi cum ben canh) */
+.dai-dau .nut.chinh { height: 40px; padding: 0 18px 0 15px; border-radius: 20px; background: var(--accent); color: var(--accent-on, #fff); font: 700 14px/1 var(--font-ui); }
+.dai-dau .nut.chinh:hover { background: var(--accent); filter: brightness(1.08); }
+
+/* Khung hinh: bo to hon cho cung nhip voi the */
+.k { border-radius: 10px; border-color: rgb(255 255 255 / 10%); }
+.khung6 { gap: 8px; }
+.toast { border-radius: 12px; background: rgb(24 24 24 / 92%); border-color: rgb(255 255 255 / 10%); }

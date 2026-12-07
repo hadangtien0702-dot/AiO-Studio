@@ -29,6 +29,7 @@
     "test:chethongminh": "node scripts/test/do-che-thong-minh.cjs",
     "test:chekin": "node scripts/test/do-che-kin.mjs",
     "test:bamnut": "electron scripts/test/do-bam-nut.cjs",
+    "test:keonut": "electron scripts/test/do-keo-nut.cjs",
     "test:mocungmay": "electron scripts/test/do-mo-cung-may.cjs",
     "test:storyboard": "node scripts/test/do-storyboard.mjs",
     "test:vienquay": "node scripts/test/do-vien-quay.mjs",

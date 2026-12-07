@@ -108,7 +108,12 @@ function taoKhayThu(deps) {
   /* 12/10 KEO nut tron: giu chuot tren nut roi keo = nut di theo, tha ra thi nam lai + nho vi tri; bam khong keo van mo khay.
      CHI bat tren macOS (so loi #21: thay doi cach cua so noi nhan chuot thi phai do cu bam THAT tren Windows truoc khi bat o do).
      deps.keoNut = true / false de ep (bai do an chay duoc tren ca hai he). deps.docViTriNut() / luuViTriNut(vt): cau-hinh.json. */
-  const KEO_NUT = deps.keoNut != null ? !!deps.keoNut : process.platform === 'darwin'
+  /* 07/12 Windows (anh: "o may tinh cua anh khong the nao drag duoc icon shot and save o goc do") -> bat ca tren Windows.
+     Keo KHONG doi tuy chon nao cua cua so nut (so loi #21 la do `backgroundThrottling`), chi them xu ly con tro trong trang;
+     van phai do bang chuot THAT: `npm run test:keonut` (CANH BAO: cuop con tro ~15 giay). AIO_KEO_NUT=0 de tat khi can. */
+  const KEO_NUT = deps.keoNut != null ? !!deps.keoNut
+    : process.env.AIO_KEO_NUT === '0' ? false
+    : (process.platform === 'darwin' || process.platform === 'win32')
   let vtNho = null // vi tri vua keo, giu trong RAM: ghi cau hinh hong thi nut van nam dung cho toi khi tat app
   const viTri = () => {
     if (vtNho) return vtNho
