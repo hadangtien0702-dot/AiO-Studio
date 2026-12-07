@@ -1,7 +1,10 @@
 /* CHUAN CANVAS — phan DUNG CHUNG cho moi cua so (07/12/2026).
    Anh: "dong bo voi lai UI canvas - lay canvas lam chuan", "toan bo he thong anh can dung mot bo Icon".
-   MOT nguon so cho: nen bang · thanh tren (2 khoi noi) · the noi · thanh nut vien thuoc · nut chinh · o nhap · thong bao.
-   MOI SO chep tu src/canvas/index.html (ten luat goc ghi ben canh). Khong khai token rieng: mau chu / cam lay tu tokens.css.
+   MOT nguon so cho: nen bang · thanh tren (2 khoi noi) · the noi · nut phu · nut chinh · o nhap · thong bao.
+   THANH TREN chep tu src/canvas/index.html (ten luat goc ghi ben canh). THAN cua so theo MAU B "THE NOI" anh chon 07/12 ("B em",
+   sau khi che ban chi chep so do la "xau"): MOT lop be mat #171717 khong vien khong bong, nut la vien thuoc khong vien, chu nut 500,
+   cam chi cho nut chinh / cong tac dang bat. Cai dat (src/settings/settings.css) la mau goc cua kieu nay.
+   Khong khai token rieng: mau chu / cam lay tu tokens.css.
    Cach dung: nap SAU khuon cu cua cua so (assets/khuon-cu.css / storyboard.css), TRUOC file rieng cua cua so do.
    Cua so da nap: src/khay (Storyboard / Video), src/tai-lieu (Step by step), src/settings (Cai dat, khong con khuon cu). Cua so khac CHUA nap.
    Icon: MASTER.md LUAT 02 (viewBox 0 0 24 24, fill none, net 1.9, dau tron); icon trong nut 32 ve 16 px. */
@@ -23,53 +26,56 @@ body { border-color: rgb(255 255 255 / 10%); }
 .dong { width: 40px; height: 40px; border-radius: 12px; color: var(--text-2); }    /* .tim: 40 / bo 12 */
 .dong svg { width: 17px; height: 17px; }                                            /* #timNut svg: 17 */
 
-/* ── The noi: bo 18 nhu .trong ── */
+/* ── The noi (mau B): mot lop be mat, bo 18, KHONG vien, KHONG bong. Vien 1 px TRONG SUOT chi de giu nguyen kich thuoc hop
+      (moc an chu trong khay.css tinh theo be rong hang) va de trang thai rieng (the moi, the dang keo) van to duoc mau vien. ── */
 .dai, .the-noi {
-  background: rgb(24 24 24 / 90%); border: 1px solid rgb(255 255 255 / 10%); border-radius: 18px;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+  background: #171717; border: 1px solid transparent; border-radius: 18px;
+  box-shadow: none;
 }
-.the-ten { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0; text-transform: none; color: var(--text-1); }   /* .ten b */
-.the-phu { font-size: 13px; font-weight: 400; color: var(--text-3); }                                                         /* .ten span */
+.the-ten { margin: 0; font-size: 13.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-1); }
+.the-phu { font-size: 13px; font-weight: 400; color: var(--text-3); }
 
-/* ── Nut phu: thanh vien thuoc nhu .thanh (nut 32 / bo 16 / chu 600 13 / icon + chu cach 7 / re chuot --bg-5 / vach 1 x 20).
-      Thanh cao 40 thay vi 46 cua Canvas vi nam TRONG the / chan cua so, khong noi tren bang. ── */
+/* ── Nut phu (mau B): moi nut la MOT vien thuoc 32 / bo 16 khong vien, nen trang 8 %, chu 500 13, icon + chu cach 7.
+      .cum-nut chi con la hang xep nut (cao 40 de thang hang voi nut chinh / cum chon ben canh), khong ve khung quanh nut nua.
+      Nut chi co icon: trong suot, xam; re chuot moi hien nen. ── */
 .cum-nut {
-  display: flex; align-items: center; gap: 2px; height: 40px; padding: 0 4px; flex: none;
-  border-radius: 20px; border: 1px solid rgb(255 255 255 / 10%); background: rgb(12 12 13 / 55%);
+  display: flex; align-items: center; gap: 6px; height: 40px; padding: 0; flex: none;
+  border: 0; border-radius: 0; background: transparent;
 }
-.cum-nut .vach { width: 1px; height: 20px; margin: 0 4px; background: rgb(255 255 255 / 10%); flex: none; }
+.cum-nut .vach { display: none; }
 .dai-dau .nut, .cum-nut .nut {
-  height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: transparent;
-  display: inline-flex; align-items: center; gap: 7px; font: 600 13px/1 var(--font-ui); color: var(--text-1);
+  height: 32px; padding: 0 13px; border: 0; border-radius: 16px; background: rgb(255 255 255 / 8%);
+  display: inline-flex; align-items: center; gap: 7px; font: 500 13px/1 var(--font-ui); color: var(--text-1);
 }
-.dai-dau .nut:hover, .cum-nut .nut:hover { background: var(--bg-5); }
-.dai-dau .nut:disabled, .cum-nut .nut:disabled { opacity: .45; cursor: default; background: transparent; }
+.dai-dau .nut:hover, .cum-nut .nut:hover { background: rgb(255 255 255 / 14%); }
+.dai-dau .nut:disabled, .cum-nut .nut:disabled { opacity: .45; cursor: default; background: rgb(255 255 255 / 8%); }
 .dai-dau .nut svg, .cum-nut .nut svg { flex: none; }
-.dai-dau .nut.icon, .cum-nut .nut.icon { width: 32px; height: 32px; padding: 0; justify-content: center; color: var(--text-2); }
-/* Nut phu dung MOT MINH (khong nam trong thanh): tu no la vien thuoc 40 / 20 */
+.dai-dau .nut.icon, .cum-nut .nut.icon { width: 32px; height: 32px; padding: 0; justify-content: center; background: transparent; color: var(--text-3); }
+.dai-dau .nut.icon:hover, .cum-nut .nut.icon:hover { background: rgb(255 255 255 / 8%); color: var(--text-1); }
+/* Nut phu dung MOT MINH (khong nam trong hang nut): cung vien thuoc do */
 .nut.vien {
-  height: 40px; padding: 0 16px 0 13px; border-radius: 20px; border: 1px solid rgb(255 255 255 / 10%); background: rgb(12 12 13 / 55%);
-  display: inline-flex; align-items: center; gap: 7px; font: 600 13px/1 var(--font-ui); color: var(--text-1);
+  height: 32px; padding: 0 14px 0 11px; border-radius: 16px; border: 0; background: rgb(255 255 255 / 8%);
+  display: inline-flex; align-items: center; gap: 7px; font: 500 13px/1 var(--font-ui); color: var(--text-1);
 }
-.nut.vien:hover { background: var(--bg-5); }
+.nut.vien:hover { background: rgb(255 255 255 / 14%); }
 .nut.vien svg { flex: none; }
 
-/* ── Nut chinh DUY NHAT cua mot khoi: cam dac, chu 700 14 nhu .trong .nut-chinh; vien thuoc 40 / 20 cung ho voi thanh ben canh ── */
+/* ── Nut chinh DUY NHAT cua mot khoi: cam dac, vien thuoc 36 / bo 18, chu 700 13 (= .nut.chinh cua Cai dat) ── */
 .dai-dau .nut.chinh, .nut.chinh.tron {
-  height: 40px; padding: 0 18px 0 15px; border: 0; border-radius: 20px; background: var(--accent); color: var(--accent-on, #fff);
-  display: inline-flex; align-items: center; gap: 7px; font: 700 14px/1 var(--font-ui);
+  height: 36px; padding: 0 18px 0 15px; border: 0; border-radius: 18px; background: var(--accent); color: var(--accent-on, #fff);
+  display: inline-flex; align-items: center; gap: 7px; font: 700 13px/1 var(--font-ui);
 }
 .dai-dau .nut.chinh:hover, .nut.chinh.tron:hover { background: var(--accent); filter: brightness(1.08); }
 .nut.chinh.tron:disabled { opacity: .45; cursor: default; filter: none; }
 .nut.chinh.tron svg { flex: none; }
 
-/* ── O nhap: cao 40 / bo 12, nen toi nhu long thanh nut ── */
+/* ── O nhap: cao 40 / bo 12, nen toi #0c0c0d, vien manh (thu DUY NHAT trong than con vien: de biet la cho go duoc) ── */
 .o-cv {
-  height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid rgb(255 255 255 / 10%); background: rgb(12 12 13 / 55%);
-  color: var(--text-1); font: 600 14px/1 var(--font-ui); letter-spacing: 0;
+  height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid rgb(255 255 255 / 10%); background: #0c0c0d;
+  color: var(--text-1); font: 500 14px/1 var(--font-ui); letter-spacing: 0;
 }
 .o-cv:focus { outline: none; border-color: var(--accent); }
-.o-cv::placeholder { color: var(--text-3); font-weight: 500; }
+.o-cv::placeholder { color: var(--text-3); font-weight: 400; }
 
 /* ── Thong bao nhanh = .bao (bo 12) ── */
 .toast { border-radius: 12px; background: rgb(24 24 24 / 92%); border-color: rgb(255 255 255 / 10%); font-size: 13px; }

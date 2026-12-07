@@ -315,8 +315,9 @@ DUNG go):
   thu muc). Chua bo cai nao co Canvas trong khi web da gioi thieu. Nhat ky: `PROGRESS.md` goc repo, muc [web] 12/10 14:59.
 - **CHUAN GIAO DIEN = CANVAS (anh chot 07/12: "dong bo voi lai UI canvas - lay canvas lam chuan", "toan bo he thong anh can dung mot bo Icon").**
   Truoc 07/12 chuan la man Cai dat (anh chot 28/09). MOT nguon so: `assets/chuan-canvas.css` (nen #0c0c0d · thanh tren 72 = 2 khoi noi 40 / bo 12 ·
-  the noi `.the-noi` bo 18 · thanh nut `.cum-nut` 40 / bo 20 chua nut 32 / bo 16, chu 600 13, icon 16 + chu cach 7 · nut chinh `.nut.chinh.tron` 40 / bo 20,
-  700 14 · o nhap `.o-cv` 40 / bo 12). Nap SAU khuon cu, TRUOC file rieng cua cua so. DA CHUYEN (07/12): `src/khay` (Storyboard / Video), `src/tai-lieu`
+  the noi `.the-noi` bo 18 nen #171717 vien trong suot · `.cum-nut` = hang xep nut cao 40 KHONG khung, nut vien thuoc 32 / bo 16 trang 8 %, chu 500 13,
+  icon 16 + chu cach 7 · nut chinh `.nut.chinh.tron` 36 / bo 18, 700 13 · o nhap `.o-cv` 40 / bo 12). Than cua so theo MAU B tu 20:07 (xem duoi).
+  Nap SAU khuon cu, TRUOC file rieng cua cua so. DA CHUYEN (07/12): `src/khay` (Storyboard / Video), `src/tai-lieu`
   (Step by step), `src/settings` (Cai dat, mau B). CHUA: overlay, ghim, Tim anh, Lam dep, Sua video, the lan dau (van khuon Cai dat cu; `storyboard.css` giu nguyen vi
   sua-video dung chung + `test:storyboard` khoa). Cua so moi / cua so sua lai: nap file chung, KHONG chep so sang file rieng.
   KHAY NOI `src/shelf` da chuyen 07/12 12:26, la THANG GON: KHONG nap file chung (file do to nen body, khay can trong suot); nen dac #171717, khong

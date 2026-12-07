@@ -19,7 +19,7 @@
 #luoi-khay::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 14%); background-clip: padding-box; border: 3px solid transparent; border-radius: var(--r-pill); }
 .o-khay {
   position: relative; display: block; padding: 0; height: 74px; overflow: hidden; cursor: pointer;
-  border: 1px solid rgb(255 255 255 / 10%); border-radius: 10px; background: #0c0c0d;
+  border: 1px solid rgb(255 255 255 / 6%); border-radius: 10px; background: #0c0c0d;
   transition: border-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 .o-khay:hover { border-color: var(--text-3); }
@@ -40,15 +40,16 @@
 #tieu-doc { flex: none; width: 100%; }
 #cot-buoc .nhom-ten.the-ten { margin-top: 16px; }
 #dem { margin-left: 6px; }
-#ds-buoc { background: rgb(12 12 13 / 55%); border-color: rgb(255 255 255 / 10%); border-radius: 12px; }   /* long thanh nut cua chuan */
+/* Mau B (07/12): danh sach buoc nam THANG tren the, khong con o long trong o. Vien trong suot giu nguyen kich thuoc hop. */
+#ds-buoc { background: transparent; border-color: transparent; border-radius: 12px; }
 #ds-buoc:empty { display: none; }
 
 .buoc-hang { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 8px; }
 .buoc-hang:first-child { border-radius: 12px 12px 0 0; }
 .buoc-hang:last-child { border-radius: 0 0 12px 12px; }
 .buoc-hang:only-child { border-radius: 12px; }
-.buoc-hang + .buoc-hang { border-top: 1px solid rgb(255 255 255 / 8%); }
-.buoc-hang.keo { background: var(--bg-5); box-shadow: 0 10px 30px rgb(0 0 0 / 45%); position: relative; z-index: 1; }
+.buoc-hang + .buoc-hang { border-top: 1px solid rgb(255 255 255 / 6%); }
+.buoc-hang.keo { background: #242424; border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 45%); position: relative; z-index: 1; }
 .tay {
   flex: none; width: 20px; align-self: stretch; display: flex; align-items: center; justify-content: center;
   color: var(--text-3); cursor: grab; border-radius: 9px;
@@ -56,17 +57,17 @@
 .tay:hover { color: var(--text-1); background: var(--bg-5); }
 .buoc-hang.keo .tay { cursor: grabbing; }
 .so-buoc {
-  flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--bg-5); color: var(--text-1);
-  font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgb(255 255 255 / 8%); color: var(--text-1);
+  font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center;
 }
 .thu-buoc {
   flex: none; width: 112px; height: 64px; border-radius: 10px; object-fit: cover;
-  border: 1px solid rgb(255 255 255 / 10%); background: #0c0c0d; pointer-events: none;
+  border: 1px solid rgb(255 255 255 / 6%); background: #0c0c0d; pointer-events: none;
 }
 /* O mo ta: cung ho .o-cv nhung thap hon (36 / bo 10) vi nam trong hang; chu 13 nhu nut */
 .mo-ta {
   flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 10px; user-select: text;
-  border: 1px solid rgb(255 255 255 / 10%); background: rgb(24 24 24 / 90%); font: 500 13px/1 var(--font-ui); letter-spacing: 0;
+  border: 1px solid rgb(255 255 255 / 10%); background: #0c0c0d; font: 500 13px/1 var(--font-ui); letter-spacing: 0;
 }
 /* 3 nut cua mot buoc = nut trong khoi .tim cua Canvas: 30 x 30 / bo 9, khong vien */
 .nut-buoc { flex: none; display: flex; gap: 2px; }

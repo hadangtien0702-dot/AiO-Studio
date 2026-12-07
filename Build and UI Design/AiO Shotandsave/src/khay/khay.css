@@ -28,23 +28,25 @@
 #tab { margin-left: 0; }
 #tab.chon-nhom { padding: 0; gap: 2px; background: transparent; border: 0; }
 #tab .chon-nut { height: 30px; padding: 0 12px; border-radius: 9px; font: 600 13px/1 var(--font-ui); color: var(--text-3); }   /* .tim > button: 30 / bo 9 */
-#tab .chon-nut:hover { background: var(--bg-5); color: var(--text-1); }
-#tab .chon-nut.active { background: var(--bg-5); color: var(--text-1); font-weight: 800; box-shadow: none; }                   /* .ten b: 800 */
+#tab .chon-nut:hover { background: rgb(255 255 255 / 8%); color: var(--text-1); }
+/* Mau B: the dang mo = nen trang 12 % nhu o ngon ngu dang chon cua Cai dat; KHONG tang do dam (600 nhu the kia) nen doi the khong xo chu */
+#tab .chon-nut.active { background: rgb(255 255 255 / 12%); color: var(--text-1); font-weight: 600; box-shadow: none; }
 .tab-dem { font-size: 12px; }
 
 /* Than: moi dai / moi video = mot the noi (.dai trong chuan-canvas.css) */
 #viewport { margin: 0; padding: 14px 16px 16px; }
 .dai { padding: 12px 14px 14px; }
 .dai-dau { gap: 9px; margin-bottom: 12px; }
-.dai-ten { font-size: 14px; font-weight: 800; }   /* .ten b */
+.dai-ten { font-size: 14px; font-weight: 600; }   /* mau B: chi tieu de dam, 600 la du */
 .dai-meta { font-size: 13px; font-weight: 400; }  /* .ten span */
 
-/* Nut xoa dang cho xac nhan: no ra theo chu */
-.dai-dau .nut.icon.xac-nhan { width: auto; padding: 0 12px; border-radius: 16px; }
-/* Cum chon Co tieng | Khong tieng | GIF cua khay video: cung khuon thanh vien thuoc (ngoai 40 / 20, o trong 32 / 16) */
-.dai-dau .chon-tieng { height: 40px; padding: 0 4px; gap: 2px; align-items: center; border-radius: 20px; border: 1px solid rgb(255 255 255 / 10%); background: rgb(12 12 13 / 55%); }
-.dai-dau .chon-tieng .chon-nut { height: 32px; padding: 0 12px; border-radius: 16px; font: 600 13px/32px var(--font-ui); }
-.dai-dau .chon-tieng .chon-nut.active { background: var(--bg-5); box-shadow: none; }
+/* Nut xoa dang cho xac nhan: no ra theo chu (co nen de thay ro la dang hoi lai) */
+.dai-dau .nut.icon.xac-nhan { width: auto; padding: 0 12px; border-radius: 16px; background: rgb(255 255 255 / 8%); color: var(--text-1); }
+/* Cum chon Co tieng | Khong tieng | GIF cua khay video (mau B): ranh toi #0c0c0d KHONG vien (vien trong suot giu kich thuoc 40 / 20),
+   o trong 32 / 16, o dang chon trang 14 % nhu cum lua chon cua Cai dat */
+.dai-dau .chon-tieng { height: 40px; padding: 0 4px; gap: 2px; align-items: center; border-radius: 20px; border: 1px solid transparent; background: #0c0c0d; }
+.dai-dau .chon-tieng .chon-nut { height: 32px; padding: 0 12px; border-radius: 16px; font: 500 13px/32px var(--font-ui); }
+.dai-dau .chon-tieng .chon-nut.active { background: rgb(255 255 255 / 14%); font-weight: 600; box-shadow: none; }
 /* Cua so hep: an CHU, giu icon (Canvas: @media (max-width: 820px) { .thanh .chu { display: none } }); nut van co title.
    Moc lay tu SO DO 07/12 (hang = be rong cua so - 76; cach nhau 9):
    - hang VIDEO du chu can 62 + 237 + 239 + 344 + 27 = 909 -> cua so 985; an chu con 720 -> cua so 796. Moc cu 900 lam dong thong tin
@@ -66,8 +68,8 @@
 }
 
 /* Khung hinh + khung phat: bo to hon cho cung nhip voi the */
-.k, .vd .vd-khung { border-radius: 10px; border-color: rgb(255 255 255 / 10%); }
+.k, .vd .vd-khung { border-radius: 10px; border-color: rgb(255 255 255 / 6%); }
 .khung6 { gap: 8px; }
-/* Trang trong: nut chinh = .trong .nut-chinh cua Canvas (cao 40 / bo 12 / 700 14) */
-.trong .nut.chinh { height: 40px; padding: 0 22px; border-radius: 12px; font: 700 14px/1 var(--font-ui); }
+/* Trang trong: nut chinh = vien thuoc cam 40 / bo 20 (mau B: moi nut deu la vien thuoc) */
+.trong .nut.chinh { height: 40px; padding: 0 22px; border-radius: 20px; font: 700 14px/1 var(--font-ui); }
 .trong { font-size: 14px; color: var(--text-2); }   /* .trong span */
