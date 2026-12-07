@@ -2,8 +2,8 @@
    Anh: "dong bo voi lai UI canvas - lay canvas lam chuan", "toan bo he thong anh can dung mot bo Icon".
    MOT nguon so cho: nen bang · thanh tren (2 khoi noi) · the noi · thanh nut vien thuoc · nut chinh · o nhap · thong bao.
    MOI SO chep tu src/canvas/index.html (ten luat goc ghi ben canh). Khong khai token rieng: mau chu / cam lay tu tokens.css.
-   Cach dung: nap SAU khuon cu cua cua so (settings.css / storyboard.css), TRUOC file rieng cua cua so do.
-   Cua so da nap: src/khay (Storyboard / Video), src/tai-lieu (Step by step). Cua so khac CHUA nap = van khuon Cai dat.
+   Cach dung: nap SAU khuon cu cua cua so (assets/khuon-cu.css / storyboard.css), TRUOC file rieng cua cua so do.
+   Cua so da nap: src/khay (Storyboard / Video), src/tai-lieu (Step by step), src/settings (Cai dat, khong con khuon cu). Cua so khac CHUA nap.
    Icon: MASTER.md LUAT 02 (viewBox 0 0 24 24, fill none, net 1.9, dau tron); icon trong nut 32 ve 16 px. */
 
 /* ── Nen bang: html, body cua Canvas ── */

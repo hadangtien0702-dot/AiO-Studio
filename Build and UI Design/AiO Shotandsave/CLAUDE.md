@@ -317,13 +317,20 @@ DUNG go):
   Truoc 07/12 chuan la man Cai dat (anh chot 28/09). MOT nguon so: `assets/chuan-canvas.css` (nen #0c0c0d · thanh tren 72 = 2 khoi noi 40 / bo 12 ·
   the noi `.the-noi` bo 18 · thanh nut `.cum-nut` 40 / bo 20 chua nut 32 / bo 16, chu 600 13, icon 16 + chu cach 7 · nut chinh `.nut.chinh.tron` 40 / bo 20,
   700 14 · o nhap `.o-cv` 40 / bo 12). Nap SAU khuon cu, TRUOC file rieng cua cua so. DA CHUYEN (07/12): `src/khay` (Storyboard / Video), `src/tai-lieu`
-  (Step by step). CHUA: khay anh noi, overlay, ghim, Tim anh, Lam dep, Sua video, Cai dat, the lan dau (van khuon Cai dat; `storyboard.css` giu nguyen vi
+  (Step by step), `src/settings` (Cai dat, mau B). CHUA: overlay, ghim, Tim anh, Lam dep, Sua video, the lan dau (van khuon Cai dat cu; `storyboard.css` giu nguyen vi
   sua-video dung chung + `test:storyboard` khoa). Cua so moi / cua so sua lai: nap file chung, KHONG chep so sang file rieng.
   KHAY NOI `src/shelf` da chuyen 07/12 12:26, la THANG GON: KHONG nap file chung (file do to nen body, khay can trong suot); nen dac #171717, khong
   bong, thanh 36 (cao hon la mat hang anh o co 380x128 anh khoa), nut 26 bo 8, icon 15, the bo 18, o anh bo 10; khay <= 330 px rong giu so do gon cu.
   ☠️ 07/12 19:25 anh che "phan UI cua he thong app em lam xau qua": chep SO cua Canvas (bo goc, chieu cao) CHUA du. Thu lam Canvas dep la it thu, MOT
-  lop be mat (khong o long o), nut khong vien, chu thuong 500 (chi tieu de dam), mot mau cam cho trang thai dang bat. Cai dat dang cho anh chon mau
-  A (phang) / B (the noi): `nhap/ui-chuan-canvas_2026-12-07/settings-3-ban.png`. Anh chon xong moi nhan ra cua so khac; KHONG nhan truoc khi anh gat.
+  lop be mat (khong o long o), nut khong vien, chu thuong 500 (chi tieu de dam), mot mau cam cho trang thai dang bat.
+  ANH CHON MAU B "THE NOI" (07/12 19:4x, "B em") = ngon ngu chung cho than cua so: the #171717 bo 18 KHONG vien KHONG bong tren nen #0c0c0d · cum lua chon =
+  vien thuoc khong vien nen #0c0c0d, o 28 bo 14, o dang chon trang 14 % · nut phu = vien thuoc 32 bo 16 khong vien, nen trang 8 %, chu 500 12.5 · nut chinh
+  cam 36 bo 18, 700 13 · Bat / Tat = CONG TAC 44x26 (bat = cam) lam bang CSS `:has` tren cum `.chon-nhom.nho` co dung 2 o, JS khong doi · nhan 13.5 / 500,
+  goi y 12 / 400, ten nhom 12 / 600 khong chu hoa · duong ke giua hang trang 6 %. Thanh tren van la 2 khoi noi cua Canvas (co vien, co bong).
+  Cai dat DA chuyen (19:57): `src/settings/settings.css` la khuon the noi, nap sau `chuan-canvas.css`. Khuon Cai dat CU dong bang o `assets/khuon-cu.css`:
+  Step by step nap no lam nen mong, `test:storyboard` so 7 khoi cua `storyboard.css` (sua-video con dung) voi no. KHONG sua file do de doi giao dien; xoa khi
+  tai-lieu + sua-video chuyen xong. ☠️ `settings.js` ghi de `className = 'msg…'` cua dong bao: luat CSS cho dong bao / duong ke phai khop theo cau truc
+  (`.hang + .msg`), khong theo lop `.hang-msg`. Mau cu de so: `nhap/ui-chuan-canvas_2026-12-07/settings-3-ban.png`.
   Icon: MASTER.md LUAT 02 (luoi 24, net 1.9, dau tron), 106/119 icon da dung net (13 ngoai le co y: net day cua dau x nho, icon to dac). Mot khai niem mot
   hinh: tra icon da co trong app truoc khi ve cai moi. Nut co icon: chu nam trong `<span class="chu">` (dich() ghi textContent se xoa icon neu dat
   data-i18n tren nut). Moc an chu / xuong hang cua hang tieu de lay tu SO DO (ghi trong `khay.css`), khong doan. Logo: Canvas ve khac 11 cua so kia, CHO anh chot.

@@ -902,7 +902,7 @@ function openSettings() {
     width: 440, height: 700, resizable: false, minimizable: false,
     maximizable: false, fullscreenable: false,
     frame: false, // header rieng co logo AiO (xem settings/index.html)
-    title: 'AiO Shot & Save - Cai dat', backgroundColor: '#141414', show: false,
+    title: 'AiO Shot & Save - Cai dat', backgroundColor: '#0c0c0d', show: false, // 07/12: nen chuan Canvas, khoi nhay mau luc mo
     icon: path.join(__dirname, '..', 'assets', 'app.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload-settings.js'),

@@ -1,7 +1,7 @@
 /* Cua so TAI LIEU TUNG BUOC (06/11/2026).
    07/12 anh: "dong bo voi lai UI canvas - lay canvas lam chuan" -> khuon la assets/chuan-canvas.css (nen, thanh tren 2 khoi noi,
    the noi .the-noi, thanh nut .cum-nut, nut chinh .nut.chinh.tron, o nhap .o-cv). Truoc 07/12 la khuon man Cai dat (header 46 px).
-   settings.css van nap de lay nen mong (.nut, .bq-o, .msg, .goi-y, keo cua so). Cam CHI cho nut chinh (Xuat HTML).
+   assets/khuon-cu.css (khuon Cai dat truoc 07/12, dong bang) van nap de lay nen mong (.nut, .bq-o, .msg, .goi-y, keo cua so). Cam CHI cho nut chinh (Xuat HTML).
    Khong khai :root rieng. File nay chi con BO CUC + phan rieng cua cua so. */
 
 #than { flex: 1; min-height: 0; display: flex; gap: 12px; padding: 14px 16px 0; }

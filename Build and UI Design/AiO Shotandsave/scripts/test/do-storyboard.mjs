@@ -108,12 +108,20 @@ kiem('storyboard/index.html nap assets/tokens.css (chung khay anh)', sbHtml.incl
 kiem('storyboard.css KHONG tu khai token rieng (' + tuKhai.length + ')', tuKhai.length === 0, tuKhai.join(', '))
 kiem('storyboard.css dung ' + dungToi.length + ' token - tat ca co trong tokens.css', dungToi.length > 10 && thieuToken.length === 0, 'THIEU: ' + thieuToken.join(', '))
 // Chuan giao dien = man Cai dat (anh Tien 28/09: "font chu - pill - cach em sap xep"): header 46px + cum pill + nut vien thuoc.
-const setCss = fs.readFileSync(path.join(ROOT, 'src', 'settings', 'settings.css'), 'utf8')
+// 07/12: Cai dat doi sang khuon "the noi" (chuan Canvas). Khuon cu duoc dong bang o assets/khuon-cu.css; storyboard.css (sua-video con dung)
+// van phai khop 7 khoi voi khuon cu do cho toi khi sua-video chuyen sang chuan Canvas.
+const setCss = fs.readFileSync(path.join(ROOT, 'assets', 'khuon-cu.css'), 'utf8')
+const caiDatMoi = fs.readFileSync(path.join(ROOT, 'src', 'settings', 'settings.css'), 'utf8')
+const caiDatHtml = fs.readFileSync(path.join(ROOT, 'src', 'settings', 'index.html'), 'utf8')
+const tlHtml = fs.readFileSync(path.join(ROOT, 'src', 'tai-lieu', 'index.html'), 'utf8')
+kiem('Cai dat nap chuan-canvas.css TRUOC settings.css, khong con nap khuon cu', /chuan-canvas\.css[\s\S]*href="settings\.css"/.test(caiDatHtml) && !caiDatHtml.includes('khuon-cu.css'))
+kiem('settings.css moi khong tu khai token va khong khai lai so do thanh tren cua chuan Canvas', !/(--[\w-]+)\s*:/.test(caiDatMoi) && !/#tieu-de\s*\{[^}]*height/.test(caiDatMoi))
+kiem('Step by step nap khuon-cu.css (khong nap settings.css cua Cai dat nua)', tlHtml.includes('assets/khuon-cu.css') && !tlHtml.includes('settings/settings.css'))
 const khoi = (css, sel) => { const m = css.match(new RegExp('\\n' + sel.replace(/[.#]/g, '\\$&') + '\\s*\\{([^}]*)\\}')); return m ? m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim() : null }
 const giongCaiDat = ['.chon-nhom', '.chon-nut', '.chon-nut:hover', '.nut', '.nut.chinh', '.nhan-chon', '.dong']
   .filter((s) => khoi(setCss, s) !== khoi(sbCss, s))
 kiem('Header storyboard cung khuon #tieu-de cua Cai dat (46px)', sbHtml.includes('id="tieu-de"') && /#tieu-de\s*\{[^}]*height:\s*46px/.test(sbCss))
-kiem('Pill + nut + nhan storyboard CHEP NGUYEN tu settings.css (7 khoi)', giongCaiDat.length === 0, 'LECH: ' + giongCaiDat.join(', '))
+kiem('Pill + nut + nhan storyboard CHEP NGUYEN tu khuon cu assets/khuon-cu.css (7 khoi)', giongCaiDat.length === 0, 'LECH: ' + giongCaiDat.join(', '))
 
 const sbJs = fs.readFileSync(path.join(ROOT, 'src', 'storyboard', 'storyboard.js'), 'utf8')
 kiem('storyboard.js co engine renderFilmstrip', sbJs.includes('function renderFilmstrip()'))
