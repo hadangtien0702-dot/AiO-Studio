@@ -9,6 +9,7 @@
 const { BrowserWindow, ipcMain } = require('electron')
 const path = require('path')
 const fs = require('fs')
+const { ghiHet, chotTenMoi } = require('./ghi-ben')
 
 const MAC_DINH = { buocMs: 100, canhDai: 800, toiDaMs: 60000, nguong: 6 }
 const HET_GIO_MS = 10 * 60 * 1000 // 10 phut khong xong thi bo (may dung, cua so treo)
@@ -28,7 +29,7 @@ ipcMain.on('gif:khuc', (e, u8) => {
   if (!cuaViec(e) || viec.hong) return
   try {
     const b = Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength)
-    fs.writeSync(viec.fd, b)
+    ghiHet(viec.fd, b)
     viec.bytes += b.length
   } catch (err) { viec.hong = 'ghi file: ' + err.message; ket({ ok: false, loi: viec.hong }) }
 })
@@ -49,7 +50,7 @@ function ket(kq) {
     try {
       const st = fs.statSync(v.tam)
       if (!st.size || st.size !== v.bytes || st.size !== (kq.tt.bytes || 0)) throw new Error('so byte lech: file ' + st.size + ', da nhan ' + v.bytes + ', trang bao ' + kq.tt.bytes)
-      fs.renameSync(v.tam, v.dich)
+      chotTenMoi(v.tam, v.dich) // 28/12: GIF cung ten co the la file nguoi dung da sua -> khong bao gio de len
       ra = { ok: true, file: v.dich, bytes: st.size, khung: kq.tt.khung | 0, w: kq.tt.w | 0, h: kq.tt.h | 0, ms: kq.tt.ms | 0, nguonMs: kq.tt.nguonMs | 0, cat: !!kq.tt.cat, msLam: Date.now() - v.t0 }
       if (kq.tt.tuKiem) ra.tuKiem = kq.tt.tuKiem // chi co khi bai do bat tuyChon.tuKiem
     } catch (e) { ra = { ok: false, loi: 'chot file: ' + e.message } }
@@ -67,6 +68,7 @@ function xuat(nguon, dich, tuyChon, tienDo) {
   return new Promise((ketThuc) => {
     if (viec) { ketThuc({ ok: false, loi: 'dang-ban' }); return }
     if (!nguon || !dich || !fs.existsSync(nguon)) { ketThuc({ ok: false, loi: 'khong co file nguon' }); return }
+    if (fs.existsSync(dich)) { ketThuc({ ok: false, loi: 'file dich da ton tai' }); return }
     const tam = dich + '.tam'
     let fd
     try { fd = fs.openSync(tam, 'w') } catch (e) { ketThuc({ ok: false, loi: 'khong tao duoc file: ' + e.message }); return }
@@ -83,4 +85,14 @@ function xuat(nguon, dich, tuyChon, tienDo) {
   })
 }
 
-module.exports = { khoiTao, xuat, dangBan, MAC_DINH }
+/* Duong dan GIF CON TRONG canh video: `<ten>.gif`, co roi thi `<ten>-2.gif`, `-3`... (28/12: truoc day luon la `<ten>.gif` va ghi de). null = khong co ten nao trong. */
+function duongDich(nguon) {
+  const goc = nguon.replace(/\.mp4$/i, '')
+  for (let k = 1; k < 1000; k++) {
+    const d = goc + (k > 1 ? '-' + k : '') + '.gif'
+    if (!fs.existsSync(d)) return d
+  }
+  return null
+}
+
+module.exports = { khoiTao, xuat, dangBan, duongDich, MAC_DINH }

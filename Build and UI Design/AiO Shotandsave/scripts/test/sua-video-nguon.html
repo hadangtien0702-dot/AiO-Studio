@@ -6,6 +6,7 @@
      ?kieu=quad: bon goc do/xanh la/xanh duong/vang (de thu zoom)
      ?dur=ms  ?tieng=1|0 -->
 <canvas id="cv" width="640" height="360"></canvas>
+<script src="ham-nong.js"></script>
 <script>
 const q = new URLSearchParams(location.search)
 const kieu = q.get('kieu') || 'ma', DUR = Number(q.get('dur')) || 6000, coTieng = q.get('tieng') !== '0'
@@ -30,6 +31,7 @@ function ve() {
   if (n % 30 < 3) { ctx.fillStyle = '#ffffff'; ctx.fillRect(32, 120, 576, 180) }
 }
 async function chay() {
+  await window.hamNongThu()
   const st = cv.captureStream(30)
   let ac = null
   if (coTieng) {

@@ -16,6 +16,7 @@
 
    Chi dung fs cua Node -> kiem duoc bang node tran (scripts/test/do-mp4-bo-tieng.cjs, soi lai bang ffprobe). */
 const fs = require('fs')
+const { ghiHet } = require('./ghi-ben')
 
 const MAX_HOP_NHO = 64 * 1024 * 1024 // moov / moof khong bao gio to the (1 moof ~ 1 giay)
 
@@ -198,7 +199,7 @@ function taoBanKhongTieng(nguon, dich) {
     const het = fs.fstatSync(fdVao).size
     fdRa = fs.openSync(dich, 'w')
     let ghi = 0
-    const viet = (b) => { fs.writeSync(fdRa, b, 0, b.length); ghi += b.length }
+    const viet = (b) => { ghiHet(fdRa, b); ghi += b.length }
     let pos = 0, coMoov = false, tieng = [], soTraf = 0, soTrakTieng = 0, byteTiengBo = 0
     for (;;) {
       const h = dauHop(fdVao, pos, het)

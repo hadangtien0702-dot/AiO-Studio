@@ -1,12 +1,15 @@
 'use strict'
 
 /* =========================================================================
-   AiO Shot & Save — KHAY STORYBOARD (29/09)
-   Anh Tien: "moi mot shot stripe la mot hang va anh co the xoa di cac anh trong tung stripe" +
+   AiO Shot & Save — KHAY STORYBOARD
+   29/09 Anh Tien: "moi mot shot stripe la mot hang va anh co the xoa di cac anh trong tung stripe" +
    "anh chup thuong chi view o khay anh thuong, khong cho vao khay stripe" (2 khay, 2 tac vu rieng).
-   - Danh sach DAI trong kho (main: src/kho-dai.js, giu lai sau khi tat app), MOI NHAT o tren. Moi dai = 1 hang,
-     khung trai deu be ngang; re chuot vao khung -> nut x bo khung (giu SO GOC SHOT, anh chon).
-   - Moi hang: Keo · Luu PNG · Sao chep · Xoa dai (bam 2 lan). Anh xuat LUON dang LUOI (anh bo hang 'Xuat dang').
+   28/12 Anh: "dac biet la cai trang storyboard a thi anh thay cai UI no hoi bi xau va no bi cu roi" -> doi tu DANH SACH HANG sang "PHONG CHIEU"
+   (dang + mau: src/khay/phong-chieu.css, nut: assets/bo-nut.css). DU LIEU va moi viec lam duoc giu nguyen:
+   - Danh sach DAI trong kho (main: src/kho-dai.js, giu lai sau khi tat app), MOI NHAT dung dau. Cot trai = cac dai, bam de xem; mot dai thi an cot.
+   - Xem: khung chieu to + cuon phim cac khung. Mo dai thi tu phat MOT luot; re chuot ngang cuon phim = tua; Space phat / dung; <- -> tung khung;
+     mui ten len / xuong doi dai. Bo mot khung = nut x tren khung do trong cuon phim (giu SO GOC SHOT, anh chon 29/09).
+   - Keo (tu khung to, cuon phim, hoac nut Keo) · Luu PNG · Sao chep · Xoa dai (bam 2 lan). Anh xuat LUON dang LUOI (anh bo hang 'Xuat dang').
    - Anh XUAT van ve bang canvas (renderFilmstrip / renderGrid) — canvas chay AN, chi dung khi Luu/Sao chep/Keo.
      Khung nap qua aioshot://dai/... (main tra ACAO) + crossOrigin -> canvas khong bi taint.
    ========================================================================= */
@@ -15,17 +18,36 @@
    ten bien (t, dsEl, nut, ICON, init...) cua hai file khong dung nhau. Dong ham o cuoi file. */
 ;(() => {
 const t = (k, params) => window.i18n ? window.i18n.t(k, params) : k
+const laVi = !window.i18n || window.i18n.lang !== 'en'
 
 const canvas = document.getElementById('main-canvas')
 const ctx = canvas.getContext('2d', { alpha: false })
-const dsEl = document.getElementById('ds-dai')
+const pcEl = document.getElementById('tab-dai')
+const rayEl = document.getElementById('ds-dai')           // cot cac dai
+const xemEl = document.getElementById('pc-xem')
+const hinhEl = document.getElementById('pc-hinh')         // khung dang chieu
+const hinhCtx = hinhEl.getContext('2d', { alpha: false })
+const nenEls = [...document.querySelectorAll('.pc-nen canvas')]
+const phimEl = document.getElementById('pc-phim')         // cuon phim
+const mocEl = document.getElementById('pc-moc')           // hang ten SHOT + giay duoi cuon phim
+const tenEl = document.getElementById('pc-ten')
+const gioEl = document.getElementById('pc-gio')
 const trongEl = document.getElementById('trong-dai')
 const badgeCountEl = document.getElementById('dem-dai') // so dai, nam tren the Storyboard
 const toastEl = document.getElementById('toast')
 
 const btnClose = document.getElementById('btn-close')
+const bPhat = document.getElementById('pc-phat')
+phimEl.setAttribute('aria-label', t('sb.phim')) // khong dat title: re chuot tua ma o chu thich noi len thi che mat hinh
 
-let dais = []          // [{ id, taoLuc, khung: [{ seq, w, h, url, imgEl }] }]
+const BUOC_GIAY = 0.5   // main quay 6 khung cach nhau 0,5 giay (QUAY_BUOC_MS)
+const itChuyenDong = matchMedia('(prefers-reduced-motion: reduce)')
+
+let dais = []          // [{ id, taoLuc, khung: [{ seq, w, h, url, imgEl }] }], moi nhat dung dau
+let iDai = 0           // dai dang xem
+let viTri = 0          // vi tri kim, don vi KHUNG (0 .. so khung)
+let iKhung = -1        // khung dang chieu
+let phat = null        // { tu, luc, lap, raf } khi dang phat
 let activeItems = []   // khung cua dai DANG XUAT (renderFilmstrip / renderGrid doc bien nay)
 // 29/09 anh: XOA hang 'Xuat dang', anh xuat LUON la LUOI (renderFilmstrip giu lai, chua dung)
 const currentLayout = 'grid'
@@ -55,12 +77,11 @@ function showToast(msg) {
 }
 
 const ICON = {
-  xoa: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
-  keo: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
-  luu: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>',
-  chep: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-  x: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  xoa: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
+  x: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>',
 }
+
+const daiNay = () => dais[iDai] || null
 
 /** Nap du lieu tu main: danh sach dai + dai vua quay (tu luu PNG dung 1 lan) */
 async function init() {
@@ -71,15 +92,29 @@ async function init() {
     console.error('Loi khoi tao khay Storyboard:', err)
   }
   dais = (data && data.dais) || []
-  await Promise.all(dais.flatMap((d) => d.khung.map(napAnh)))
+  const vuaQuay = data && data.moiId ? dais.findIndex((x) => x.id === data.moiId) : -1
   veDanhSach()
-  if (dais[0]) chuanBiKeo(dais[0]) // dai moi nhat thuong la dai se gui di -> ve san ngay khi mo
-  if (data && data.tuLuu && data.moiId) {
-    const d = dais.find((x) => x.id === data.moiId)
-    if (d && await xuatDai(d, 'luu', true)) showToast(t('sb.daLuuTu'))
+  await chonDai(Math.max(0, vuaQuay))
+  if (data && data.tuLuu && vuaQuay >= 0) {
+    if (await xuatDai(dais[vuaQuay], 'luu', true)) showToast(t('sb.daLuuTu'))
+    else showToast(t('sb.loiLuu'))
   }
 }
 
+/** Nap cac khung cua MOT dai (chi dai dang xem / dang xuat, khong nap ca kho). Goi lai thi tra ket qua cu; khung nao doc hong (file dang bi khoa, o cham)
+    thi lan goi sau nap lai dung khung do, duoc thi hien ra luon. */
+function napDai(d) {
+  if (!d.nap) {
+    const can = d.khung.filter((k) => !k.imgEl)
+    d.nap = Promise.all(can.map(napAnh)).then(() => {
+      if (soThieu(d)) d.nap = null
+      if (d.daNap && daiNay() === d && can.some((k) => k.imgEl)) { phimEl.classList.remove('doi'); vePhim(); iKhung = -1; datViTri(viTri) }
+      d.daNap = true
+    })
+  }
+  return d.nap
+}
+const soThieu = (d) => d.khung.filter((k) => !k.imgEl).length
 function napAnh(k) {
   return new Promise((resolve) => {
     const img = new Image()
@@ -90,168 +125,389 @@ function napAnh(k) {
   })
 }
 
-function capNhatDem() {
-  badgeCountEl.textContent = String(dais.length)
-  trongEl.hidden = dais.length > 0
+/* ── CHU: ngay gio, giay ─────────────────────────────────────────────── */
+const hai = (v) => String(v).padStart(2, '0')
+const so1 = (x) => { const s = x.toFixed(1); return laVi ? s.replace('.', ',') : s }
+const tenShot = (k) => 'SHOT ' + hai(k.seq)
+const luc = (d) => { const x = new Date(d.taoLuc); return hai(x.getHours()) + ':' + hai(x.getMinutes()) }
+function ngay(d) {
+  const x = new Date(d.taoLuc), nay = new Date()
+  const dau = (y) => new Date(y.getFullYear(), y.getMonth(), y.getDate()).getTime()
+  const cach = Math.round((dau(nay) - dau(x)) / 86400000)
+  if (cach === 0) return t('sb.homNay')
+  if (cach === 1) return t('sb.homQua')
+  const kieu = { day: 'numeric', month: laVi ? 'long' : 'short' }
+  if (x.getFullYear() !== nay.getFullYear()) kieu.year = 'numeric'
+  return new Intl.DateTimeFormat(laVi ? 'vi-VN' : 'en-US', kieu).format(x)
 }
 
-function gio(iso) {
-  const d = new Date(iso)
-  const p = (v) => String(v).padStart(2, '0')
-  return p(d.getHours()) + ':' + p(d.getMinutes()) + ' · ' + p(d.getDate()) + '/' + p(d.getMonth() + 1)
-}
-
-/** Ve lai toan bo danh sach (moi dai 1 hang) */
-function veDanhSach() {
-  dsEl.textContent = ''
-  dais.forEach((d, i) => dsEl.appendChild(taoHang(d, dais.length - i)))
-  capNhatDem()
-}
-
-function nut(cls, chu, title) {
-  const b = document.createElement('button')
-  b.className = cls
-  if (chu) b.textContent = chu
-  if (title) { b.title = title; b.setAttribute('aria-label', title) }
-  return b
-}
-
-/* 07/12 CHUAN CANVAS (anh: "dong bo voi lai UI canvas - lay canvas lam chuan"): nut = ICON + CHU nhu thanh duoi cua Canvas.
-   Chu boc trong .chu de cua so hep an chu, giu icon (khay.css). Hinh icon dung lai cua cac cua so khac: mot khai niem, mot icon. */
-function coIcon(b, icon) {
-  const chu = b.textContent
-  b.innerHTML = icon
-  const s = document.createElement('span')
-  s.className = 'chu'
-  s.textContent = chu
-  b.appendChild(s)
-  return b
-}
-/** Gom cac nut phu cua mot hang vao MOT thanh vien thuoc (.cum-nut); null = vach ngan */
-function cumNut(...con) {
-  const c = document.createElement('div')
-  c.className = 'cum-nut'
-  for (const x of con) { if (x) c.appendChild(x); else { const v = document.createElement('i'); v.className = 'vach'; c.appendChild(v) } }
+/* Anh nho ve SAN bang canvas (gap doi co hien, lam min chat luong cao). De nguyen <img> 1080 px cho trinh duyet tu thu xuong 76 px luc ve thi rang cua:
+   tuyet, chu phu de thanh vun (chup that 28/12). `phuKin`: cat giua cho day o; khong thi giu ca hinh. */
+function thuNho(im, w, h, phuKin) {
+  const c = document.createElement('canvas'), nw = im.naturalWidth, nh = im.naturalHeight, x = c.getContext('2d')
+  const tyLe = phuKin ? Math.max(w / nw, h / nh) : h / nh
+  c.width = Math.max(1, phuKin ? w : Math.round(nw * tyLe)); c.height = Math.max(1, h)
+  x.imageSmoothingQuality = 'high'
+  x.drawImage(im, (c.width - nw * tyLe) / 2, (c.height - nh * tyLe) / 2, nw * tyLe, nh * tyLe)
   return c
 }
 
-function taoHang(d, so) {
-  const hang = document.createElement('section')
-  hang.className = 'dai'
-  hang.dataset.id = d.id
-
-  const dau = document.createElement('div')
-  dau.className = 'dai-dau'
-  const ten = document.createElement('span')
-  ten.className = 'dai-ten'
-  ten.textContent = 'Storyboard ' + String(so).padStart(2, '0')
-  const meta = document.createElement('span')
-  meta.className = 'dai-meta'
-  meta.textContent = gio(d.taoLuc) + ' · ' + t('sb.khungDem', { n: String(d.khung.length) })
-  const spacer = document.createElement('span')
-  spacer.className = 'spacer'
-
-  /* 29/09 anh: "click and drag CA MOT CUON tha vao phan mem" -> CA HANG la nguon keo (nut Keo van giu, no nam
-     trong hang nen keo tu nut cung chay). Anh xuat duoc VE SAN khi re chuot vao hang (chuanBiKeo) nen luc dragstart
-     main goi startDrag NGAY — truoc day ve canvas + toBlob SAU dragstart, cu keo tre (goc "khong da"). */
-  hang.draggable = true
-  hang.addEventListener('pointerenter', () => chuanBiKeo(d))
-  hang.addEventListener('dragstart', (e) => {
-    e.preventDefault()
-    hang.classList.add('dang-keo')
-    setTimeout(() => hang.classList.remove('dang-keo'), 400)
-    keoDai(d)
-  })
-  const bKeo = nut('nut', t('sb.keoNut'), t('sb.keo'))
-  const bLuu = nut('nut', t('sb.luuNut'), t('sb.luu'))
-  bLuu.addEventListener('click', async () => { if (await xuatDai(d, 'luu')) showToast(t('sb.luuThanhCong')) })
-  const bChep = nut('nut chinh', t('sb.copyNut'), t('sb.copy'))
-  bChep.addEventListener('click', async () => { if (await xuatDai(d, 'chep')) showToast(t('sb.copyThanhCong')) })
-  const bXoa = nut('nut icon', '', t('sb.xoaDai'))
-  bXoa.innerHTML = ICON.xoa
-  // Xoa dai = bam 2 lan (lan 1 doi chu 3 giay) — viec kho dao nguoc, nut noi hau qua trong title
-  let choXoa = null
-  bXoa.addEventListener('click', async () => {
-    if (!choXoa) {
-      bXoa.classList.add('xac-nhan'); bXoa.textContent = t('sb.xoaDaiXacNhan')
-      choXoa = setTimeout(() => { choXoa = null; bXoa.classList.remove('xac-nhan'); bXoa.innerHTML = ICON.xoa }, 3000)
-      return
-    }
-    clearTimeout(choXoa); choXoa = null
-    const r = await window.storyboard.xoaDai(d.id)
-    if (r && r.ok) {
-      dais = dais.filter((x) => x.id !== d.id)
-      veDanhSach()
-      showToast(t('sb.daXoaDai'))
-    }
-  })
-
-  coIcon(bKeo, ICON.keo); coIcon(bLuu, ICON.luu); coIcon(bChep, ICON.chep)
-  dau.append(ten, meta, spacer, cumNut(bKeo, bLuu, null, bXoa), bChep)
-
-  const luoi = document.createElement('div')
-  luoi.className = 'khung6'
-  luoi.title = t('sb.keoDai')
-  luoi.style.setProperty('--cot', String(Math.max(6, d.khung.length)))
-  d.khung.forEach((k) => {
-    const o = document.createElement('div')
-    o.className = 'k'
-    if (k.w && k.h) o.style.aspectRatio = k.w + ' / ' + k.h
-    const img = document.createElement('img')
-    img.src = k.url
-    img.alt = ''
-    img.draggable = false
-    const nhan = document.createElement('b')
-    nhan.textContent = 'SHOT ' + String(k.seq).padStart(2, '0')
-    const bo = nut('bo', '', t('sb.boShot'))
-    bo.innerHTML = ICON.x
-    bo.addEventListener('click', async (e) => {
-      e.stopPropagation()
-      const r = await window.storyboard.boKhung(d.id, k.seq)
-      if (!r || !r.ok) return
-      d.khung = d.khung.filter((x) => x.seq !== k.seq)
-      if (!d.khung.length) dais = dais.filter((x) => x.id !== d.id) // main da xoa dai khi het khung
-      veDanhSach()
-    })
-    o.append(img, nhan, bo)
-    luoi.appendChild(o)
-  })
-
-  hang.append(dau, luoi)
-  return hang
+/* ── COT CAC DAI ─────────────────────────────────────────────────────── */
+let lanRay = 0
+/** Nap anh dai dien tung dai mot, tu tren xuong (kho co hang chuc dai: khong nap don mot luc). Xong anh nao thay o do. */
+async function napRay(ds) {
+  const lan = ++lanRay
+  for (const [o, url] of ds) {
+    if (lan !== lanRay) return
+    const im = new Image()
+    im.src = url
+    try { await im.decode() } catch (e) { continue }
+    if (lan === lanRay) { const c = thuNho(im, 344, 194, true); o.prepend(c); requestAnimationFrame(() => c.classList.add('hien')) }
+  }
 }
+function capNhatDem() {
+  const n = dais.length
+  badgeCountEl.textContent = String(n)
+  trongEl.hidden = n > 0
+  pcEl.classList.toggle('rong', n === 0)
+  pcEl.classList.toggle('mot', n <= 1)
+}
+const khungGiua = (d) => d.khung[Math.floor(d.khung.length / 2)] // khung dai dien cho ca dai o cot trai
+/** Go mot dai khoi danh sach: chi bo dung o cua no, khong dung lai ca cot (anh nho khong nhay) */
+function goDai(d) {
+  const dangXem = daiNay()
+  dais = dais.filter((x) => x !== d)
+  for (const o of [...rayEl.children]) if (o.dataset.id === d.id) o.remove()
+  capNhatDem()
+  if (dangXem && dangXem !== d) iDai = dais.indexOf(dangXem) // trong luc main xoa, nguoi dung da sang dai khac: o nguyen dai do
+  else chonDai(iDai, false)
+}
+function veDanhSach() {
+  capNhatDem()
+  rayEl.textContent = ''
+  lanRay++
+  if (dais.length <= 1) return
+  const canNap = []
+  dais.forEach((d) => {
+    const o = document.createElement('button')
+    o.type = 'button'
+    o.className = 'pc-muc'
+    o.dataset.id = d.id
+    o.setAttribute('aria-label', 'Storyboard ' + ngay(d) + ', ' + luc(d))
+    const b = document.createElement('b'); b.textContent = luc(d)
+    const e = document.createElement('em'); e.textContent = ngay(d)
+    o.append(b, e)
+    o.addEventListener('click', () => chonDai(dais.indexOf(d)))
+    rayEl.appendChild(o)
+    canNap.push([o, khungGiua(d).url])
+  })
+  danhDauDai()
+  napRay(canNap)
+}
+function danhDauDai() {
+  const d = daiNay()
+  for (const o of rayEl.children) {
+    const nay = !!d && o.dataset.id === d.id
+    if (nay) { o.setAttribute('aria-current', 'true'); o.scrollIntoView({ block: 'nearest' }) } else o.removeAttribute('aria-current')
+  }
+}
+
+/** Mo mot dai: nap khung, dung cuon phim, tu phat mot luot (tru khi may dat "giam chuyen dong"). */
+let lanChon = 0
+let choPhat = false // dai mo ra luc dang o the Video: de danh luot tu phat toi khi sang the Storyboard
+async function chonDai(i, tuPhat = true) {
+  const lan = ++lanChon
+  dungPhat()
+  choPhat = false
+  // Cau hoi xoa va chu "Da chep / Da luu" la cua dai CU: go NGAY, khong doi nap xong anh (truoc: bam tiep trong luc nap la xoa nham dai)
+  datXoaVeDau()
+  for (const b of [bLuu, bChep]) { clearTimeout(b.hen); b.classList.remove('da-xong') }
+  iDai = Math.max(0, Math.min(i, dais.length - 1))
+  const d = daiNay()
+  danhDauDai()
+  if (!d) return
+  await napDai(d)
+  if (lan !== lanChon) return // da bam sang dai khac trong luc nap
+  tenEl.textContent = ngay(d) + ', ' + luc(d)
+  vePhim()
+  iKhung = -1
+  datViTri(0)
+  lamLai(xemEl); lamLai(phimEl)
+  clearTimeout(henVeSan)
+  henVeSan = setTimeout(() => { if (daiNay() === d) chuanBiKeo(d) }, 260) // ve san de keo: chi khi da dung lai o dai nay, khong ve khi dang luot qua
+  if (tuPhat && d.khung.length > 1 && !itChuyenDong.matches) { if (oTheDai()) batPhat(false); else choPhat = true }
+}
+let henVeSan = null
+/** Cho lop .doi chay lai chuyen dong vao (go ra, ep tinh lai, gan vao) */
+function lamLai(el) { el.classList.remove('doi'); void el.offsetWidth; el.classList.add('doi') }
+
+/* ── CUON PHIM ───────────────────────────────────────────────────────── */
+function vePhim() {
+  const d = daiNay()
+  phimEl.querySelectorAll('.pc-k').forEach((o) => o.remove())
+  mocEl.textContent = ''
+
+  const kim = phimEl.querySelector('.pc-kim')
+  d.khung.forEach((k, i) => {
+    const o = document.createElement('div')
+    o.className = 'pc-k' + (i === d.khung.length - 1 ? ' cuoi' : '')
+    o.style.setProperty('--i', String(i))
+    if (k.imgEl) { // hai lop: hinh mo phu kin o (chi hien khi hinh khac dang o, xem kieuO) + hinh ro
+      const mo = thuNho(k.imgEl, 0, 20, false), ro = thuNho(k.imgEl, 0, Math.round(104 * Math.max(1.5, devicePixelRatio)), false)
+      mo.className = 'mo'; ro.className = 'ro'
+      o.append(mo, ro)
+    }
+    const bo = document.createElement('button')
+    bo.type = 'button'; bo.className = 'bo'; bo.innerHTML = ICON.x
+    bo.title = t('sb.boShot'); bo.setAttribute('aria-label', t('sb.boShot') + ' ' + hai(k.seq))
+    bo.addEventListener('pointerdown', (e) => e.stopPropagation())
+    bo.addEventListener('click', (e) => { e.stopPropagation(); boKhung(d, k, o) })
+    o.appendChild(bo)
+    phimEl.insertBefore(o, kim)
+    const m = document.createElement('span')
+    m.innerHTML = '<b></b><i></i>'
+    m.firstChild.textContent = tenShot(k)
+    m.lastChild.textContent = t('sb.giayMoc', { a: so1((k.seq - 1) * BUOC_GIAY) })
+    mocEl.appendChild(m)
+  })
+  phimEl.setAttribute('aria-valuemax', String(d.khung.length))
+  kieuO()
+}
+/** Dang o phim: hinh NGANG thi o cao vua dung ti le hinh (60..104 px, khong cat hinh); hinh DOC, hoac o van qua khac dang hinh, thi hinh nam tron trong o va hai ben
+    la hinh mo cua chinh no. */
+function kieuO() {
+  const d = daiNay(), o = phimEl.querySelector('.pc-k')
+  if (!d || !o || !o.clientWidth) return
+  const k = d.khung[0], ti = (k.w || 16) / (k.h || 9)
+  const cao = ti < 1 ? 104 : Math.round(Math.max(60, Math.min(104, o.clientWidth / ti)))
+  phimEl.style.setProperty('--cao', cao + 'px')
+  const lech = ti / (o.clientWidth / o.clientHeight)
+  phimEl.classList.toggle('lap', lech < 0.72 || lech > 1.6)
+}
+
+/** Bo mot khung khoi dai: hoi main truoc, duoc roi moi cho o thu lai va ve lai cuon phim.
+    Bam dup vao x: cu thu hai khong duoc an (vao chinh o do, hay vao khung ke vua dich toi dung cho con tro) — khung bo la mat han. */
+let khoaX = 0
+async function boKhung(d, k, o) {
+  if (o.dangBo || performance.now() < khoaX) return
+  o.dangBo = true
+  dungPhat()
+  let r = null
+  try { r = await window.storyboard.boKhung(d.id, k.seq) } catch (err) { console.error('Loi bo khung:', err) }
+  if (!r || !r.ok) { o.dangBo = false; showToast(t('sb.loiXoa')); return }
+  const vt = d.khung.indexOf(k), giuaCu = khungGiua(d)
+  d.khung = d.khung.filter((x) => x !== k)
+  if (!d.khung.length) { goDai(d); return } // main da xoa dai khi het khung
+  if (giuaCu !== khungGiua(d)) { // anh dai dien o cot trai doi theo
+    const oRay = [...rayEl.children].find((x) => x.dataset.id === d.id), g = khungGiua(d)
+    if (oRay && g.imgEl) { const c = thuNho(g.imgEl, 344, 194, true), cu = oRay.querySelector('canvas'); c.className = 'hien'; if (cu) cu.replaceWith(c); else oRay.prepend(c) }
+  }
+  if (daiNay() !== d) return
+  const moc = mocEl.children[vt]
+  o.classList.add('bo-di'); if (moc) moc.classList.add('bo-di')
+  await new Promise((res) => setTimeout(res, itChuyenDong.matches ? 0 : 230))
+  if (daiNay() !== d) return
+  phimEl.classList.remove('doi') // da nam san: khong chay lai chuyen dong vao
+  vePhim()
+  khoaX = performance.now() + 450
+  iKhung = -1
+  datViTri(Math.min(vt, d.khung.length - 1))
+  chuanBiKeo(d)
+}
+
+/* ── CHIEU + KIM ─────────────────────────────────────────────────────── */
+/** Dat kim o vi tri p (0 .. so khung). Khung doi thi chieu khung moi + nhuom lai nen phong. */
+function datViTri(p) {
+  const d = daiNay()
+  if (!d) return
+  const n = d.khung.length
+  viTri = Math.max(0, Math.min(p, n))
+  const i = Math.min(n - 1, Math.floor(viTri))
+  if (i !== iKhung) hienKhung(d, i)
+  phimEl.style.setProperty('--vt', String(viTri / n))
+  const k = d.khung[i], a = (k.seq - 1 + Math.min(1, viTri - i)) * BUOC_GIAY, b = d.khung[n - 1].seq * BUOC_GIAY
+  gioEl.lastChild.textContent = t('sb.giay', { a: so1(a), b: so1(b) })
+}
+function hienKhung(d, i) {
+  iKhung = i
+  const k = d.khung[i], im = k.imgEl
+  const w = (im && im.naturalWidth) || k.w || 16, h = (im && im.naturalHeight) || k.h || 9
+  if (hinhEl.width !== w || hinhEl.height !== h) { hinhEl.width = w; hinhEl.height = h; coHinh() }
+  if (im) hinhCtx.drawImage(im, 0, 0, w, h); else { hinhCtx.fillStyle = '#0c0c0d'; hinhCtx.fillRect(0, 0, w, h) }
+  ;[...phimEl.querySelectorAll('.pc-k')].forEach((o, j) => o.classList.toggle('nay', j === i))
+  ;[...mocEl.children].forEach((o, j) => o.classList.toggle('nay', j === i))
+  gioEl.firstChild.textContent = tenShot(k)
+  phimEl.setAttribute('aria-valuenow', String(i + 1))
+  phimEl.setAttribute('aria-valuetext', tenShot(k))
+  nhuomNen(im)
+}
+/* Nen phong: ve khung dang chieu nho con 48 x 30 (tu mo san), hai canvas thay nhau hien. Trinh duyet chi phong to mot anh be: nhe hon filter: blur ca cua so. */
+let nenDang = 0
+function nhuomNen(im) {
+  if (!im) return
+  const c = nenEls[nenDang ^ 1], x = c.getContext('2d')
+  x.filter = 'blur(3px) saturate(1.35)'
+  x.drawImage(im, -4, -4, c.width + 8, c.height + 8)
+  c.classList.add('hien'); nenEls[nenDang].classList.remove('hien')
+  nenDang ^= 1
+}
+/** Khung chieu to het cho trong, giu ti le; khong phong qua 2 lan (vung quay be ma phong to nua thi vo hinh) */
+function coHinh() {
+  const cs = Math.min(xemEl.clientWidth / hinhEl.width, xemEl.clientHeight / hinhEl.height, 2)
+  if (!(cs > 0)) return
+  hinhEl.style.width = Math.round(hinhEl.width * cs) + 'px'
+  hinhEl.style.height = Math.round(hinhEl.height * cs) + 'px'
+}
+new ResizeObserver(() => { coHinh(); kieuO() }).observe(xemEl)
+
+function batPhat(lap) {
+  const d = daiNay()
+  if (!d) return
+  if (viTri >= d.khung.length) viTri = 0
+  phat = { tu: viTri, luc: performance.now(), lap, raf: 0 }
+  datNutPhat(true)
+  phat.raf = requestAnimationFrame(nhip)
+}
+function nhip(nay) {
+  if (!phat) return
+  const d = daiNay(), n = d ? d.khung.length : 0
+  let p = phat.tu + Math.max(0, nay - phat.luc) / 1000 / BUOC_GIAY
+  if (p >= n) {
+    if (!phat.lap) { dungPhat(); datViTri(0); return }
+    phat.tu = 0; phat.luc = nay; p = 0
+  }
+  datViTri(p)
+  phat.raf = requestAnimationFrame(nhip)
+}
+function dungPhat() {
+  if (!phat) return
+  cancelAnimationFrame(phat.raf)
+  phat = null
+  datNutPhat(false)
+}
+function datNutPhat(dang) {
+  pcEl.classList.toggle('dang-phat', dang)
+  const s = t(dang ? 'sb.tamDung' : 'sb.phat')
+  bPhat.title = s; bPhat.setAttribute('aria-label', s)
+}
+const batTat = () => { if (phat) dungPhat(); else batPhat(true) }
+/** Sang khung ke (buoc = 1 / -1), dung o DAU khung do */
+function sangKhung(buoc) {
+  const d = daiNay()
+  if (!d) return
+  dungPhat()
+  datViTri(Math.max(0, Math.min(d.khung.length - 1, iKhung + buoc)))
+}
+
+bPhat.addEventListener('click', batTat)
+hinhEl.addEventListener('click', batTat)
+/* Re chuot ngang cuon phim = tua (khong can bam). Dang phat ma re vao thi dung phat, theo tay nguoi dung. */
+phimEl.addEventListener('pointermove', (e) => {
+  const d = daiNay()
+  if (!d || e.buttons || e.target.closest('.bo')) return
+  const r = phimEl.getBoundingClientRect()
+  dungPhat()
+  datViTri(Math.max(0, Math.min(0.9999, (e.clientX - r.left - 4) / (r.width - 8))) * d.khung.length)
+})
+
+/* ── NUT: Keo · Luu PNG · Xoa · Sao chep ─────────────────────────────── */
+const nut = (id) => document.getElementById(id)
+const bKeo = nut('pc-keo'), bLuu = nut('pc-luu'), bChep = nut('pc-chep'), bXoa = nut('pc-xoa')
+/** Bam CHUOT vao nut nao (ke ca the, dai, x) xong thi nha tieu diem: Space sau do la phat / dung, khong bam lai nut vua roi. Di bang phim Tab thi giu. */
+document.addEventListener('click', (e) => { const b = e.detail && e.target.closest && e.target.closest('button'); if (b) b.blur() }, true)
+
+/** Lam viec `viec` cho dai dang xem; xong thi chinh nut do doi chu 1,6 giay ("Da chep"), hong moi hien thong bao.
+    Bam lai khi CHINH dai nay dang lam do: bo qua. Da sang dai khac ma bam: xep sau (hangDoiVe), khong nuot lenh; dai cu xong thi khong noi tren dai moi. */
+const dangLam = new Set()
+async function lamViec(b, viec, loi) {
+  const d = daiNay()
+  if (!d || dangLam.has(viec + d.id)) return
+  dangLam.add(viec + d.id)
+  const ok = await xuatDai(d, viec)
+  dangLam.delete(viec + d.id)
+  if (!ok) { showToast(t(loi)); return }
+  if (soThieu(d)) showToast(t('sb.thieuKhung', { n: soThieu(d) }))
+  if (daiNay() !== d) return
+  b.classList.add('da-xong')
+  clearTimeout(b.hen)
+  b.hen = setTimeout(() => b.classList.remove('da-xong'), 1600)
+}
+bLuu.addEventListener('click', () => lamViec(bLuu, 'luu', 'sb.loiLuu'))
+bChep.addEventListener('click', () => lamViec(bChep, 'chep', 'sb.loiChep'))
+bKeo.addEventListener('click', () => showToast(t('sb.keoDai'))) // bam ma khong keo: chi cach lam
+
+// Xoa dai = bam 2 lan (lan 1 doi chu 3 giay) — viec kho dao nguoc, nut noi hau qua trong title
+let choXoa = null // { d, hen }: dang hoi xoa DAI NAO
+function datXoaVeDau() { if (choXoa) clearTimeout(choXoa.hen); choXoa = null; bXoa.classList.remove('xac-nhan'); bXoa.innerHTML = ICON.xoa }
+bXoa.addEventListener('click', async () => {
+  const d = daiNay()
+  if (!d) return
+  if (!choXoa || choXoa.d !== d) {
+    datXoaVeDau()
+    bXoa.classList.add('xac-nhan'); bXoa.textContent = t('sb.xoaDaiXacNhan')
+    choXoa = { d, hen: setTimeout(datXoaVeDau, 3000) }
+    return
+  }
+  datXoaVeDau()
+  let r = null
+  try { r = await window.storyboard.xoaDai(d.id) } catch (err) { console.error('Loi xoa dai:', err) }
+  if (!r || !r.ok) { showToast(t('sb.loiXoa')); return }
+  goDai(d)
+  showToast(t('sb.daXoaDai'))
+})
 
 /* ── KEO CA DAI (29/09) ──────────────────────────────────────────────────────
    Electron startDrag phai goi trong NHIP dragstart that (xem main pin:start-drag). Ve canvas + toBlob mat hang
-   tram ms, nen VE SAN: re chuot vao hang (va dai moi nhat luc mo) -> gui byte PNG sang main giu san. dragstart chi
-   gui id -> main ghi file (neu chua co) + startDrag ngay. `ver` = danh sach seq: bo 1 khung la ve lai. */
-const daVe = new Map()   // id -> { ver, xong: Promise<boolean> }
+   tram ms, nen VE SAN: mo dai (va re chuot vao vung chieu) -> gui byte PNG sang main giu san. dragstart chi
+   gui id -> main ghi file (neu chua co) + startDrag ngay. `ver` = danh sach seq cua cac khung THAT SU co trong anh: bo 1 khung, hay doc lai
+   duoc mot khung luc nay con hong, la ve lai. */
+const daVe = new Map()   // id -> { ver (null = chua nap xong anh), xong: Promise<boolean> }
 let hangDoiVe = Promise.resolve() // canvas + activeItems dung chung -> ve LAN LUOT
-const verCua = (d) => d.khung.map((k) => k.seq).join('-')
+let banSan = null        // { id, ver, u8 } anh PNG vua ve san: Sao chep / Luu dung lai luon, khoi ve + nen lan nua (0,3 giay -> gan nhu tuc thi)
+const verCua = (d) => d.khung.filter((k) => k.imgEl).map((k) => k.seq).join('-')
 
 function chuanBiKeo(d) {
-  const ver = verCua(d)
   const cu = daVe.get(d.id)
-  if (cu && cu.ver === ver) return cu.xong
-  const xong = hangDoiVe = hangDoiVe.then(async () => {
+  if (cu && (cu.ver === null || cu.ver === verCua(d))) return cu.xong
+  const muc = { ver: null, xong: null }
+  daVe.set(d.id, muc)
+  muc.xong = hangDoiVe = hangDoiVe.then(async () => {
     const t0 = performance.now()
+    await napDai(d)
+    const ver = muc.ver = verCua(d)
     activeItems = d.khung.filter((k) => k.imgEl)
     if (!activeItems.length) return false
     render()
     const { u8, icon } = await layBanNen()
+    banSan = { id: d.id, ver, u8 }
     const r = await window.storyboard.chuanBiKeo(d.id, ver, u8, icon, Math.round(performance.now() - t0))
     if (r && r.boDi) for (const k of r.boDi) { if (k !== d.id) daVe.delete(k) } // main da loai cac dai nay khoi bo nho ve san
     return !!(r && r.ok)
   }).catch((err) => { console.error('Loi ve san dai de keo:', err); return false })
-  daVe.set(d.id, { ver, xong })
-  return xong
+    .then((ok) => { if (!ok && daVe.get(d.id) === muc) daVe.delete(d.id); return ok }) // hong thi quen di: lan re chuot sau ve lai
+  return muc.xong
 }
 
 function keoDai(d) {
-  // Da ve xong -> then chay ngay (vi nhiem) -> main startDrag trong vai ms. Chua xong (keo ngay khi vua re chuot
-  // vao) -> cho ve xong roi moi keo: cham nhu cach cu nhung van chay (Windows con giu chuot thi van keo duoc).
-  const ver = verCua(d)
-  chuanBiKeo(d).then((ok) => { if (ok) window.storyboard.keoDai(d.id, ver) })
+  // Da ve xong -> then chay ngay (vi nhiem) -> main startDrag trong vai ms. Chua xong (keo ngay khi vua mo
+  // dai) -> cho ve xong roi moi keo: cham nhu cach cu nhung van chay (Windows con giu chuot thi van keo duoc).
+  chuanBiKeo(d).then((ok) => {
+    if (!ok) { showToast(t('sb.loiKeo')); return }
+    window.storyboard.keoDai(d.id, verCua(d))
+    if (soThieu(d)) showToast(t('sb.thieuKhung', { n: soThieu(d) }))
+  })
+}
+
+/* 29/09 anh: "click and drag CA MOT CUON tha vao phan mem" -> khung chieu, cuon phim va nut Keo deu la nguon keo CA DAI. */
+for (const nguon of [hinhEl, phimEl, bKeo]) {
+  nguon.draggable = true
+  nguon.addEventListener('pointerenter', () => { const d = daiNay(); if (d) chuanBiKeo(d) })
+  nguon.addEventListener('dragstart', (e) => {
+    e.preventDefault()
+    const d = daiNay()
+    dungPhat()
+    if (d) keoDai(d)
+  })
 }
 
 /** Xuat 1 dai: ve canvas an theo "Xuat dang" roi luu / chep. Tra ve true neu xong. */
@@ -262,11 +518,13 @@ function xuatDai(d, viec, im) {
   return xong
 }
 async function xuatDaiNgay(d, viec, im) {
+  await napDai(d)
   activeItems = d.khung.filter((k) => k.imgEl)
   if (!activeItems.length) return false
-  render()
+  const ver = verCua(d)
   try {
-    const { u8 } = await layBanNen()
+    if (!banSan || banSan.id !== d.id || banSan.ver !== ver) { render(); banSan = { id: d.id, ver, u8: (await layBanNen()).u8 } }
+    const u8 = banSan.u8
     const res = viec === 'chep' ? await window.storyboard.copy(u8) : await window.storyboard.save(u8)
     return !!(res && res.ok)
   } catch (err) {
@@ -508,9 +766,9 @@ function drawInfoBar(x, y, w, h) {
 
 btnClose.addEventListener('click', () => window.storyboard.close())
 
-// Phim tat: Esc dong CA cua so khay (ca 2 the) · Ctrl+C / Ctrl+S = dai MOI NHAT, chi khi dang o the Storyboard
+// Phim tat: Esc dong CA cua so khay (ca 2 the). Cac phim con lai chi khi dang o the Storyboard, ap cho dai DANG XEM.
 const oTheDai = () => document.body.dataset.tab === 'dai'
-window.addEventListener('keydown', async (e) => {
+window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     e.preventDefault()
     window.storyboard.close()
@@ -518,12 +776,31 @@ window.addEventListener('keydown', async (e) => {
     return
   } else if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C')) {
     e.preventDefault()
-    if (dais[0] && await xuatDai(dais[0], 'chep')) showToast(t('sb.copyThanhCong'))
+    if (!e.repeat) lamViec(bChep, 'chep', 'sb.loiChep') // giu phim: ban phim tu lap, moi lan luu la mot file moi
   } else if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
     e.preventDefault()
-    if (dais[0] && await xuatDai(dais[0], 'luu')) showToast(t('sb.luuThanhCong'))
+    if (!e.repeat) lamViec(bLuu, 'luu', 'sb.loiLuu')
+  } else if (e.ctrlKey || e.metaKey || e.altKey || !daiNay()) {
+    return
+  } else if (e.key === ' ') {
+    if (e.target.closest && e.target.closest('button')) return // dang o tren mot nut (di bang phim Tab): Space la bam nut do
+    e.preventDefault()
+    if (!e.repeat) batTat()
+  } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault()
+    sangKhung(e.key === 'ArrowRight' ? 1 : -1)
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault()
+    const i = iDai + (e.key === 'ArrowDown' ? 1 : -1)
+    if (i >= 0 && i < dais.length) chonDai(i)
   }
 })
+// Doi sang the Video: dung phat (khong de kim chay sau lung the kia). Cua so mo o the Video thi luot tu phat doi toi luc sang the Storyboard.
+new MutationObserver(() => {
+  if (!oTheDai()) { dungPhat(); return }
+  coHinh(); kieuO()
+  if (choPhat) { choPhat = false; batPhat(false) }
+}).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] })
 
 init()
 })()

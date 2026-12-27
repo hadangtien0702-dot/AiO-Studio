@@ -257,6 +257,10 @@ ipcMain.on('luong:quay-xong', (e, d) => {
   ketQuay(d.loi, { ms: d.ms, khung: d.khung, tre: d.tre || null, treTieng: d.treTieng || 0 })
 })
 
+/* 28/12 (soat): getDisplayMedia / getUserMedia co the TREO (khong tra loi, khong loi). Truoc day khong co han: luot quay ket o "dang mo", moi lan bam
+   phim chup sau do deu bien thanh "dung quay", khong chup duoc nua toi khi tat app. Qua han thi bao that bai + bao trang bo luot do. */
+const MO_QUAY_TOI_DA_MS = 15000
+
 /* Bat dau quay vung `rect` (DIP cuc bo cua man `display`). opts: { tieng, onKhuc, onXong }.
    Tra ve { ok, w, h, mime, duoi, tieng, msMo } hoac { ok: false, loi }. */
 async function batDauQuay(display, rect, opts) {
@@ -297,17 +301,25 @@ async function batDauQuay(display, rect, opts) {
     treTieng: (opts && typeof opts.treTieng === 'number') ? opts.treTieng : undefined, // ms, chi bai do truyen
     displayId: String(display.id), nang: !(opts && opts.nang === false), // nang = nang luong chay san len q.fps khi quay
     toiDaW: QUAY_TOI_DA.w, toiDaH: QUAY_TOI_DA.h,
+    hamNong: !(opts && opts.hamNong === false), // false chi bai do truyen (doi chung lan quay dau bi dung hinh)
     mic, micGia: (opts && opts.micGia) || null, micXuLy: !(opts && opts.micXuLy === false), // micXuLy=false chi bai do (tat khu on / tu chinh am luong de so tin hieu)
     hienNhap: { chuot: !!(opts && opts.hienNhap && opts.hienNhap.chuot), phim: !!(opts && opts.hienNhap && opts.hienNhap.phim) },
   }
+  let henMo = null
   try {
     // ☠️ getDisplayMedia can user gesture -> executeJavaScript voi userGesture=true (nhu batDauLuong)
-    const r = await win.webContents.executeJavaScript('window.batDauQuay(' + JSON.stringify(q) + ')', true)
+    const goi = win.webContents.executeJavaScript('window.batDauQuay(' + JSON.stringify(q) + ')', true)
+    goi.catch(() => {}) // tra loi / loi den SAU khi da qua han: khong con ai nghe
+    const quaHan = new Promise((res) => { henMo = setTimeout(() => res({ ok: false, loi: 'mo nguon quay qua lau', quaHan: true }), (opts && opts.moToiDaMs) || MO_QUAY_TOI_DA_MS) })
+    const r = await Promise.race([goi, quaHan])
+    clearTimeout(henMo)
+    if (r && r.quaHan && win && !win.isDestroyed()) win.webContents.send('luong:quay-dung', { id }) // nguon mo xong muon thi trang tu dong nguon, khong ghi
     if (!r || !r.ok) { quay = null; goMuc(); nhapQuay.dung(); return thatBai((r && r.loi) || 'renderer khong tra loi') }
     if (micLoi && !r.micLoi) r.micLoi = micLoi
     if (q.hienNhap.chuot || q.hienNhap.phim) r.nhap = batNghe(display, rect, q.hienNhap, id)
     return r
   } catch (e) {
+    clearTimeout(henMo)
     quay = null; goMuc(); nhapQuay.dung()
     return thatBai((e && e.message) || String(e))
   }

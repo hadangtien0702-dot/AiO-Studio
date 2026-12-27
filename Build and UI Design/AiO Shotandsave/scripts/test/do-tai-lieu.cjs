@@ -214,9 +214,10 @@ app.whenReady().then(async () => {
   const sanSang = await (async () => { const t0 = Date.now(); while (Date.now() - t0 < 8000) { try { if (await js2("document.querySelectorAll('.o-khay').length > 0")) return true } catch (e) {} await cho(80) } return false })()
   ok('3.1 mo lai: cua so len duoc', sanSang)
   await cho(800)
-  const lai = await js2("({ tieuDe: document.getElementById('tieu-doc').value, buoc: Array.from(document.querySelectorAll('.buoc-hang')).map(e => ({ k: e.dataset.khoa, m: e.querySelector('.mo-ta').value })), tb: document.getElementById('thong-bao').textContent })")
-  const ky = thuTuHienTai.filter((b) => !b.k.startsWith('ram:') && b.k !== png[1])
-  ok('3.2 ban nhap khoi phuc: tieu de + thu tu + mo ta cua cac anh con (anh RAM va anh da xoa tu bo)', lai.tieuDe === tuaDe && JSON.stringify(lai.buoc) === JSON.stringify(ky), lai.buoc.length + ' buoc, ' + ky.length + ' mong doi')
+  const lai = await js2("({ tieuDe: document.getElementById('tieu-doc').value, buoc: Array.from(document.querySelectorAll('.buoc-hang')).map(e => ({ k: e.dataset.khoa, m: e.querySelector('.mo-ta').value })), mat: Array.from(document.querySelectorAll('.buoc-hang')).filter(e => e.querySelector('.thu-buoc.mat')).map(e => e.dataset.khoa), tb: document.getElementById('thong-bao').textContent })")
+  const ky = thuTuHienTai.filter((b) => !b.k.startsWith('ram:')) // 28/12: anh khong thay tren dia thi buoc + mo ta VAN GIU (truoc: tu bo)
+  ok('3.2 ban nhap khoi phuc: tieu de + thu tu + mo ta, ke ca buoc co anh vua mat (chi anh RAM khong nho)', lai.tieuDe === tuaDe && JSON.stringify(lai.buoc) === JSON.stringify(ky), lai.buoc.length + ' buoc, ' + ky.length + ' mong doi')
+  ok('3.2b buoc mat anh hien o trong danh dau, dung buoc do', lai.mat.length === 1 && lai.mat[0] === png[1], lai.mat.length + ' o')
   ok('3.3 file bien mat: co thong bao "1 anh khong con tren dia"', /1 ảnh không còn/.test(lai.tb), lai.tb)
 
   // ── Chuan giao dien (giong man Cai dat) ──

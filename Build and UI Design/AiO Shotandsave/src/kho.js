@@ -85,30 +85,48 @@ const khoaDuong = (p) => {
   return process.platform === 'win32' ? r.toLowerCase() : r
 }
 /** So lien ket. {} = chua co / hong (so chi la bo nho phu: mat thi chi la khong don duoc). null = co ma khong doc duoc. */
+let choGhiKeo = {} // 28/12: lien ket tao luc so dang bi khoa, chua ghi vao so duoc. Doc duoc so la ghi bu ngay, khong thi sua anh goc ban da keo khong doi theo
 function docSoKeo() {
-  let txt
+  let txt = '', s = {}
   try { txt = fs.readFileSync(path.join(thuMucKeo(), TEN_SO_KEO), 'utf8') } catch (e) {
-    return e && e.code === 'ENOENT' ? {} : null
+    if (!e || e.code !== 'ENOENT') return null
   }
   try {
-    const s = JSON.parse(txt)
-    return s && typeof s === 'object' && !Array.isArray(s) ? s : {}
-  } catch (e) { return {} }
+    const j = JSON.parse(txt)
+    if (j && typeof j === 'object' && !Array.isArray(j)) s = j
+  } catch (e) {}
+  if (Object.keys(choGhiKeo).length) {
+    Object.assign(s, choGhiKeo)
+    if (ghiSoKeo(s)) choGhiKeo = {}
+  }
+  return s
 }
 function ghiSoKeo(so) {
   try {
-    const f = path.join(baoDamThuMuc(thuMucKeo()), TEN_SO_KEO)
-    fs.writeFileSync(f + '.tmp', JSON.stringify(so, null, 1))
-    fs.renameSync(f + '.tmp', f)
+    ghiBen(path.join(baoDamThuMuc(thuMucKeo()), TEN_SO_KEO), JSON.stringify(so, null, 1))
     return true
   } catch (e) {
     baoKho('keo: KHONG GHI DUOC so lien ket: ' + ((e && e.code) || e))
     return false
   }
 }
+/* 28/12 (soat): ban cu GO file dang nam o `dich` roi moi tao lai. Tao lai ma hong (thu muc anh o o dia khac + dia day) la duong dan Premiere
+   dang tro vao mat trang. Nay dung ban moi o ten tam CUNG thu muc, du byte roi moi dua vao cho cu; hong o buoc nao thi file cu con nguyen.
+   Nem loi: ben goi phai bat. */
+const DUOI_NOI_TAM = '.moi-'
 function noiLienKet(filePath, dich) {
-  try { fs.unlinkSync(dich) } catch (e) {}
-  try { fs.linkSync(filePath, dich) } catch (e) { fs.copyFileSync(filePath, dich) } // khac o dia -> copy
+  const moi = dich + DUOI_NOI_TAM + process.pid
+  try { fs.unlinkSync(moi) } catch (e) {}
+  try {
+    try { fs.linkSync(filePath, moi) } catch (e) {
+      fs.copyFileSync(filePath, moi) // khac o dia -> copy
+      if (fs.statSync(moi).size !== fs.statSync(filePath).size) throw new Error('chep thieu byte')
+    }
+    const r = thayFile(moi, dich)
+    if (!r.ok) throw new Error(r.loi)
+  } finally {
+    try { fs.unlinkSync(moi) } catch (e) {} // doi ten giua hai lien ket cua CUNG mot file thi ten tam van con: luon go
+  }
 }
 
 /** Ten `ten` trong thu muc .keo da co mot lien ket KHONG phai cua `filePath`? */
@@ -131,15 +149,14 @@ function duongDanKeoAnToan(filePath) {
     // Ten file cung phai sach (thu muc nguoi dung co the dat ten anh co '&'/dau cach)
     const sach = path.basename(filePath).replace(/[^A-Za-z0-9_.-]/g, '-')
     let ten = sach
-    if (so) {
-      const duoi = path.extname(sach)
-      const than = sach.slice(0, sach.length - duoi.length)
-      /* 06/11 (Codex soat, loi 6): ten nay da co LIEN KET tren dia (Premiere co the dang tro vao no) ma khong phai cua
-         chinh file nay -> lay ten khac. Ban cu chi tranh khi file GOC cua lien ket kia con ton tai: goc da doi cho thi
-         lien ket bi ghi de bang anh khac, Premiere dang tham chieu doi sang anh la. Giu dung neu la cung file (cung inode)
-         hoac so ghi dung file nay. */
-      for (let i = 2; tenDaCoChu(dir, ten, so, filePath); i++) ten = than + '-' + i + duoi
-    }
+    const duoi = path.extname(sach)
+    const than = sach.slice(0, sach.length - duoi.length)
+    /* 06/11 (Codex soat, loi 6): ten nay da co LIEN KET tren dia (Premiere co the dang tro vao no) ma khong phai cua
+       chinh file nay -> lay ten khac. Ban cu chi tranh khi file GOC cua lien ket kia con ton tai: goc da doi cho thi
+       lien ket bi ghi de bang anh khac, Premiere dang tham chieu doi sang anh la. Giu dung neu la cung file (cung inode)
+       hoac so ghi dung file nay.
+       28/12 (soat): so tam thoi KHONG DOC DUOC (so = null) thi cang phai do ten, truoc day bo qua ca buoc nay. */
+    for (let i = 2; tenDaCoChu(dir, ten, so, filePath); i++) ten = than + '-' + i + duoi
     const dich = path.join(dir, ten)
     let conMoi = false
     try {
@@ -147,7 +164,8 @@ function duongDanKeoAnToan(filePath) {
       conMoi = a.size === b.size && a.mtimeMs <= b.mtimeMs // da co, con moi
     } catch (e) {}
     if (!conMoi) noiLienKet(filePath, dich)
-    if (so && so[ten] !== filePath) { so[ten] = filePath; ghiSoKeo(so) }
+    if (!so) choGhiKeo[ten] = filePath
+    else if (so[ten] !== filePath) { so[ten] = filePath; ghiSoKeo(so) }
     return dich
   } catch (e) { return filePath } // khong lam duoc thi keo duong cu, con hon khong keo
 }
@@ -161,7 +179,11 @@ function donKeoAnToan() {
   try {
     const dir = thuMucKeo()
     if (!fs.existsSync(dir)) return kq
-    const ds = fs.readdirSync(dir).filter((t) => t !== TEN_SO_KEO && t !== TEN_SO_KEO + '.tmp')
+    const ds = fs.readdirSync(dir).filter((t) => t !== TEN_SO_KEO && t !== TEN_SO_KEO + '.tmp').filter((t) => {
+      if (!/\.moi-\d+$/.test(t)) return true
+      try { fs.unlinkSync(path.join(dir, t)) } catch (e) {} // ten tam cua noiLienKet (app tat giua chung): chua bao gio dua cho app khac
+      return false
+    })
     const so = docSoKeo()
     if (!so) { kq.khongRo = ds.length; return kq } // khong doc duoc so: giu het
     let doi = false
@@ -189,20 +211,21 @@ function donKeoAnToan() {
 }
 
 /** File goc vua duoc GHI DE bang ghiDeAnh (file moi doi ten vao cho cu -> lien ket cung van tro ban CU): noi lai.
-    Tra so lien ket da lam moi. */
+    Tra so lien ket da lam moi. Cai nao khong lam moi duoc thi ban cu con nguyen + mot dong nhat ky (28/12: truoc day nuot loi). */
 function lamMoiKeo(filePath) {
   let n = 0
   try {
     const so = docSoKeo()
-    if (!so) return 0
+    if (!so) { baoKho('keo: khong doc duoc so lien ket nen chua lam moi ban da keo cua ' + path.basename(String(filePath))); return 0 }
     for (const ten of Object.keys(so)) {
       if (khoaDuong(so[ten]) !== khoaDuong(filePath)) continue
       const dich = path.join(thuMucKeo(), ten)
       if (!fs.existsSync(dich)) continue
-      noiLienKet(filePath, dich)
-      n++
+      try { noiLienKet(filePath, dich); n++ } catch (e) {
+        baoKho('keo: KHONG lam moi duoc ' + dich + ' (' + ((e && e.code) || (e && e.message) || e) + '), app khac dang dung ban truoc khi sua')
+      }
     }
-  } catch (e) {}
+  } catch (e) { baoKho('keo: lam moi lien ket LOI ' + ((e && e.message) || e)) }
   return n
 }
 
@@ -225,6 +248,13 @@ function ghiDeAnh(filePath, buf) {
     try { fs.unlinkSync(tam) } catch (e2) {} // file tam do chinh lan goi nay tao, dung ten
     return { ok: false, loi: ma(e) }
   }
+  return thayFile(tam, filePath)
+}
+
+/** Dua file `tam` (DA GHI DU, cung thu muc) vao cho `filePath`: doi ten, khong duoc thi chep thang co ban du phong. Nua sau cua ghiDeAnh,
+    tach ra 28/12 de noiLienKet dung chung. Tra { ok, loi, cach, ... } nhu ghiDeAnh. */
+function thayFile(tam, filePath) {
+  const ma = (e) => (e && e.code) || (e && e.message) || 'loi'
   try {
     fs.renameSync(tam, filePath)
     return { ok: true, loi: null, cach: 'doi-ten' }
@@ -282,6 +312,29 @@ function tenTheoGio(d, duoi) {
   )
 }
 
+/** Ghi `buf` ra mot file anh MOI dat ten theo gio, KHONG BAO GIO de len file co san (28/12, soat). Ban cu mo file kieu ghi de: dong ho he thong
+    bi chinh lui dung ve mot moc da chup (hoac hai lan luu cung mot mili giay) la anh cu bi thay bang anh moi ma app van bao luu xong. Nay ten
+    da co thi nhich them mot mili giay, giu nguyen mau ten. Ghi hong giua chung thi go file cut vua tao. Nem loi, ben goi bat. */
+function ghiAnhMoi(duoi, buf) {
+  const dir = baoDamThuMuc(thuMucAnh())
+  const d = new Date()
+  let file = '', fd = -1
+  for (let i = 0; ; i++) {
+    file = path.join(dir, tenTheoGio(d, duoi))
+    try { fd = fs.openSync(file, 'wx'); break } catch (e) {
+      if (!e || e.code !== 'EEXIST' || i >= 5000) throw e
+      d.setMilliseconds(d.getMilliseconds() + 1)
+    }
+  }
+  try {
+    try { fs.writeFileSync(fd, buf) } finally { fs.closeSync(fd) }
+  } catch (e) {
+    try { fs.unlinkSync(file) } catch (e2) {} // file do chinh lan goi nay tao (mo kieu 'wx')
+    throw e
+  }
+  return file
+}
+
 /**
  * Ghi mot NativeImage ra file PNG. Tra ve duong dan, hoac null neu that bai
  * (khong nem — mat anh tren dia thi van con anh ghim, dung lam sap app).
@@ -297,10 +350,7 @@ function luuAnh(image, dd) {
        con goi ham dong bo thi nhan JPEG chu khong mat anh. Duong chinh dung luuAnhDoi (ben duoi). */
     const loai = (dd && dd.loai) === 'png' ? 'png' : 'jpeg'
     const q = (dd && dd.q) || 85
-    const dir = baoDamThuMuc(thuMucAnh())
-    const file = path.join(dir, tenTheoGio(new Date(), loai === 'png' ? 'png' : 'jpg'))
-    fs.writeFileSync(file, loai === 'png' ? image.toPNG() : image.toJPEG(q))
-    return file
+    return ghiAnhMoi(loai === 'png' ? 'png' : 'jpg', loai === 'png' ? image.toPNG() : image.toJPEG(q))
   } catch (err) {
     console.error('[kho] khong luu duoc anh:', err)
     return null
@@ -316,12 +366,7 @@ async function luuAnhDoi(image, dd) {
   if (!dd || dd.loai !== 'webp') return luuAnh(image, dd)
   try {
     const buf = await require('./webp').ma(image, dd.qWebp == null ? 0.95 : dd.qWebp)
-    if (buf && buf.length) {
-      const dir = baoDamThuMuc(thuMucAnh())
-      const file = path.join(dir, tenTheoGio(new Date(), 'webp'))
-      fs.writeFileSync(file, buf)
-      return file
-    }
+    if (buf && buf.length) return ghiAnhMoi('webp', buf)
     luuCuoi.lui = 'webp-khong-ma-hoa-duoc'
   } catch (err) {
     luuCuoi.lui = 'webp-loi: ' + ((err && err.message) || err)
@@ -426,7 +471,13 @@ function doiTenKhongDe(cu, moi) {
 function duongVideoMoi(duoi) {
   try {
     const dir = baoDamThuMuc(thuMucAnh())
-    return path.join(dir, tenTheoGio(new Date(), duoi || 'mp4').replace('shotandsave-', 'shotandsave-video-'))
+    const d = new Date()
+    for (let i = 0; i < 5000; i++) { // 28/12: ten da co (dong ho bi chinh lui) thi nhich mot mili giay, khong de len video cu
+      const f = path.join(dir, tenTheoGio(d, duoi || 'mp4').replace('shotandsave-', 'shotandsave-video-'))
+      if (!fs.existsSync(f) && !fs.existsSync(f + '.tam')) return f
+      d.setMilliseconds(d.getMilliseconds() + 1)
+    }
+    throw new Error('khong tim duoc ten trong')
   } catch (err) {
     console.error('[kho] khong tao duoc duong dan video:', err)
     return null

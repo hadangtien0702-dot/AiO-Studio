@@ -88,8 +88,9 @@ const sbHtml = fs.readFileSync(path.join(ROOT, 'src', 'khay', 'index.html'), 'ut
 kiem('storyboard/index.html co title va main-canvas', sbHtml.includes('id="main-canvas"'))
 // 29/09 khay Storyboard = danh sach dai: nut Luu / Sao chep / Xoa dai nam TREN MOI HANG (storyboard.js tao), khong con nut chung
 const sbJsSom = fs.readFileSync(path.join(ROOT, 'src', 'storyboard', 'storyboard.js'), 'utf8')
-kiem('moi hang dai co nut Sao chep (nut chinh)', sbJsSom.includes("nut('nut chinh', t('sb.copyNut')"))
-kiem('moi hang dai co nut Luu PNG + Xoa dai (bam 2 lan)', sbJsSom.includes("t('sb.luuNut')") && sbJsSom.includes('window.storyboard.xoaDai(') && sbJsSom.includes('xac-nhan'))
+// 28/12: the Storyboard doi sang "phong chieu" (mot khung chieu + ban dieu khien). HANH VI cua cac nut do bang chuot that o do-storyboard-ui.cjs.
+kiem('ban dieu khien co nut Sao chep la nut chinh DUY NHAT cua the (tru nut Chup ngay cua trang trong)', /id="pc-chep" class="nut chinh"/.test(sbHtml) && (sbHtml.slice(sbHtml.indexOf('id="tab-dai"'), sbHtml.indexOf('id="trong-dai"')).match(/nut chinh/g) || []).length === 1)
+kiem('ban dieu khien co nut Luu PNG + Xoa dai (bam 2 lan)', sbHtml.includes('id="pc-luu"') && sbHtml.includes('id="pc-xoa"') && sbJsSom.includes('window.storyboard.xoaDai(') && sbJsSom.includes('xac-nhan'))
 // 29/09 anh: XOA hang "Xuat dang" — anh xuat luon la LUOI (khong con nut doi bo cuc)
 kiem('KHONG con hang "Xuat dang", anh xuat co dinh LUOI', !sbHtml.includes('id="btn-filmstrip"') && !sbHtml.includes('id="toolbar"') && /const currentLayout = 'grid'/.test(fs.readFileSync(path.join(ROOT, 'src', 'storyboard', 'storyboard.js'), 'utf8')))
 
@@ -148,10 +149,10 @@ kiem('main.js xu ly storyboard:save', mainJs.includes("'storyboard:save'"))
 // 29/09 anh: "click and drag CA MOT CUON" + "khong da". Kiem 3 dieu lam nen cam giac:
 // (a) CA HANG la nguon keo; (b) dragstart KHONG ve canvas/toBlob (ve luc do = tre); (c) main keo-dai KHONG nhan byte
 const sbJsKeo = fs.readFileSync(path.join(ROOT, 'src', 'storyboard', 'storyboard.js'), 'utf8')
-kiem('CA HANG dai la nguon keo (hang.draggable + dragstart tren hang)', sbJsKeo.includes('hang.draggable = true') && sbJsKeo.includes("hang.addEventListener('dragstart'"))
-const khoiDrag = sbJsKeo.slice(sbJsKeo.indexOf("hang.addEventListener('dragstart'"), sbJsKeo.indexOf("const bKeo"))
+kiem('Khung chieu + cuon phim + nut Keo deu la nguon keo CA DAI', sbJsKeo.includes('for (const nguon of [hinhEl, phimEl, bKeo])') && sbJsKeo.includes("nguon.addEventListener('dragstart'"))
+const khoiDrag = sbJsKeo.slice(sbJsKeo.indexOf("nguon.addEventListener('dragstart'"), sbJsKeo.indexOf('/** Xuat 1 dai'))
 const thanKeoDai = sbJsKeo.slice(sbJsKeo.indexOf('function keoDai('), sbJsKeo.indexOf('function xuatDai('))
-kiem('dragstart KHONG tu ve canvas/toBlob (goi keoDai, anh ve san luc re chuot)', khoiDrag.includes('keoDai(d)') && !/render\(|toBlob|layBanNen/.test(khoiDrag + thanKeoDai) && sbJsKeo.includes("hang.addEventListener('pointerenter', () => chuanBiKeo(d))"))
+kiem('dragstart KHONG tu ve canvas/toBlob (goi keoDai, anh ve san luc re chuot)', khoiDrag.includes('keoDai(d)') && !/render\(|toBlob|layBanNen/.test(khoiDrag + thanKeoDai) && sbJsKeo.includes("nguon.addEventListener('pointerenter'"))
 const khoiKeoMain = mainJs.slice(mainJs.indexOf("ipcMain.on('storyboard:keo-dai'"), mainJs.indexOf("ipcMain.on('storyboard:close'"))
 kiem('main storyboard:keo-dai startDrag tu byte VE SAN (khong nhan byte luc keo)', (khoiKeoMain.includes('sbVeSan.get(id)') || khoiKeoMain.includes('sbVeSan.lay(id)')) && khoiKeoMain.includes('startDrag(') && !khoiKeoMain.includes('layBuf('))
 kiem('file keo dai ten shotandsave-storyboard-* (khay anh thuong bo qua)', khoiKeoMain.includes("'shotandsave-' + String(id).replace('dai-', 'storyboard-')"))
@@ -170,6 +171,8 @@ const filesToCheck = [
   path.join(ROOT, 'src', 'shelf', 'index.html'),
   path.join(ROOT, 'src', 'khay', 'index.html'),
   path.join(ROOT, 'src', 'storyboard', 'storyboard.css'),
+  path.join(ROOT, 'src', 'khay', 'phong-chieu.css'),
+  path.join(ROOT, 'assets', 'bo-nut.css'),
   path.join(ROOT, 'src', 'storyboard', 'storyboard.js'),
 ]
 for (const f of filesToCheck) {

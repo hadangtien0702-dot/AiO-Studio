@@ -15,6 +15,7 @@ const fs = require('fs')
 const { pathToFileURL } = require('url')
 const conTroQuay = require('./con-tro-quay')
 const SuaRender = require('./sua-video/render')
+const { ghiHet, chotTenMoi } = require('./ghi-ben')
 
 const HET_GIO_MS = 30 * 60 * 1000
 const MUC = ['nhe', 'vua', 'manh']
@@ -38,7 +39,7 @@ ipcMain.on('sua:ghi', (e, viTri, u8) => {
   try {
     if (!Number.isInteger(viTri) || viTri < 0) throw new Error('vi tri ghi khong hop le')
     const b = Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength)
-    fs.writeSync(viec.fd, b, 0, b.length, viTri)
+    ghiHet(viec.fd, b, viTri)
     if (viTri + b.length > viec.max) viec.max = viTri + b.length
   } catch (err) { viec.hong = 'ghi file: ' + err.message; ket({ ok: false, loi: viec.hong }) }
 })
@@ -82,8 +83,7 @@ function ket(kq) {
       const st = fs.statSync(v.tam)
       if (!st.size || st.size !== v.max || st.size !== (kq.tt.bytes || 0)) throw new Error('so byte lech: file ' + st.size + ', ghi toi ' + v.max + ', trang bao ' + kq.tt.bytes)
       kiemCauTruc(v.tam)
-      if (fs.existsSync(v.dich)) throw new Error('file dich da ton tai (khong de len): ' + v.dich)
-      fs.renameSync(v.tam, v.dich)
+      chotTenMoi(v.tam, v.dich)
       daXuat.add(v.dich)
       ra = { ok: true, file: v.dich, ten: path.basename(v.dich), bytes: st.size, khung: kq.tt.khung | 0, khungDuKien: kq.tt.khungDuKien | 0, w: kq.tt.w | 0, h: kq.tt.h | 0, ms: kq.tt.ms | 0, tieng: !!kq.tt.tieng, goiTieng: kq.tt.goiTieng | 0, codec: kq.tt.codec || '', msLam: Date.now() - v.t0 }
     } catch (e) { ra = { ok: false, loi: 'chot file: ' + e.message } }

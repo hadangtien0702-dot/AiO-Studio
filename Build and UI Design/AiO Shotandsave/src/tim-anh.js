@@ -20,6 +20,7 @@
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
+const { ghiBen } = require('./ghi-ben')
 
 const DUOI_ANH = /\.(png|jpe?g|gif|webp)$/i // 06/11: them webp
 const DUOI_VIDEO = /\.(mp4|webm|mov|m4v)$/i
@@ -76,6 +77,7 @@ function taoChiMuc(opts) {
   let hen = null
   const thongKe = { daDoc: 0, tongMs: 0, loi: 0 }
   let lanTienDo = 0
+  let loiDocCu = '' // ma loi cua lan quet truoc: chi ghi nhat ky khi doi trang thai (quet moi phut mot lan)
 
   function nap() {
     try {
@@ -97,16 +99,18 @@ function taoChiMuc(opts) {
       fs.mkdirSync(opts.thuMucDuLieu, { recursive: true })
       const ds = []
       for (const m of muc.values()) ds.push({ d: m.ten, mt: m.mt, kt: m.kt, da: m.da ? 1 : 0, chu: m.chu, thu: m.thu || undefined, loi: m.loi || undefined })
-      const tam = fileChiMuc + '.tmp'
-      fs.writeFileSync(tam, JSON.stringify({ v: 1, goc, muc: ds }))
-      fs.renameSync(tam, fileChiMuc)
+      ghiBen(fileChiMuc, JSON.stringify({ v: 1, goc, muc: ds })) // 28/12: ep xuong dia. Sap nguon lam file rong ruot thi phai doc chu lai ca thu vien (so loi #30)
       bẩn = false
     } catch (e) { log('tim-anh luu chi muc LOI: ' + e.message) }
   }
   function luuSau() {
     bẩn = true
     if (henLuu) return
-    henLuu = setTimeout(luu, 4000)
+    const den = () => {
+      if (dangBan()) { henLuu = setTimeout(den, 1500); if (henLuu.unref) henLuu.unref(); return } // ghi ep xuong dia chan luong chinh vai ms: khong lam luc dang chup / quay
+      luu()
+    }
+    henLuu = setTimeout(den, 4000)
     if (henLuu.unref) henLuu.unref()
   }
 
@@ -120,14 +124,21 @@ function taoChiMuc(opts) {
       goc = dir
     }
     let files = []
-    try { files = fs.readdirSync(dir) } catch (e) { files = [] }
+    try { files = fs.readdirSync(dir); loiDocCu = '' } catch (e) {
+      /* 28/12 (soat): KHONG mo duoc thu muc (o dia roi vua rut, o mang mat ket noi, bi khoa) thi KHONG biet anh con hay mat. Truoc day coi la rong:
+         xoa sach chi muc roi ghi de, cam lai o dia la phai doc chu lai tung anh. Giu nguyen, lan quet sau (moi phut) thu lai. */
+      const maLoi = (e && e.code) || 'loi'
+      if (maLoi !== loiDocCu) { loiDocCu = maLoi; log('tim-anh: khong mo duoc thu muc anh (' + maLoi + '), giu nguyen chi muc ' + muc.size + ' muc') }
+      if (bẩn) luuSau()
+      return { them: 0, doiLai: 0, bo: 0, loi: maLoi, ms: Date.now() - t0 }
+    }
     const thay = new Set()
     for (const f of files) {
       if (f.startsWith('.')) continue
       if (!DUOI_ANH.test(f) && !DUOI_VIDEO.test(f)) continue
       const full = path.join(dir, f)
       let st
-      try { st = fs.statSync(full) } catch (e) { continue }
+      try { st = fs.statSync(full) } catch (e) { if (!e || e.code !== 'ENOENT') thay.add(full); continue } // con ten trong thu muc ma khong hoi duoc: chua phai da xoa
       if (!st.isFile()) continue
       thay.add(full)
       const mt = Math.round(st.mtimeMs)

@@ -317,8 +317,11 @@ function ti(g, w, h) { // ty le diem do, vang
   const j = job('s8-nguon-khong-tieng'), p = probe(j.ket.file)
   kiem('S8 nguon KHONG tieng + xin giu tieng: xuat binh thuong, 0 duong tieng, dai 2,5 s', p.soA === 0 && Math.abs(p.dur - 2.5) <= 0.08 && j.ket.tieng === false, 'dur ' + p.dur.toFixed(3))
   const j9 = job('s9-nguon-bi-cut'), p9 = probe(j9.ket.file)
-  const goc9 = probe(path.join(RA, 'nguon-cut.mp4'))
-  kiem('S9 file goc BI CUT giua chung: xuat duoc phan con lai, hinh + tieng, giai ma sach', p9.soV === 1 && p9.soA === 1 && p9.dur > 2.5 && giaiMaSach(j9.ket.file) === '', 'dur ' + p9.dur.toFixed(2) + ' (goc cut ' + goc9.dur.toFixed(2) + ')')
+  // Cho cat roi vao giua muc luc cua mot khuc (28/12: "trun sample count 151 exceeds the 98 samples") thi ffprobe tu choi file GOC;
+  // so nay chi de in ra, khong duoc lam chet bai.
+  let goc9 = 'ffprobe khong doc duoc'
+  try { goc9 = probe(path.join(RA, 'nguon-cut.mp4')).dur.toFixed(2) } catch (e) {}
+  kiem('S9 file goc BI CUT giua chung: xuat duoc phan con lai, hinh + tieng, giai ma sach', p9.soV === 1 && p9.soA === 1 && p9.dur > 2.5 && giaiMaSach(j9.ket.file) === '', 'dur ' + p9.dur.toFixed(2) + ' (goc cut ' + goc9 + ')')
 }
 
 // ---------- A1: ban "Khong tieng" that su khong con du lieu tieng ----------

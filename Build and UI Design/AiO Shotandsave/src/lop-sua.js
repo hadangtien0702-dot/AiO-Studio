@@ -157,8 +157,9 @@ function taoLopSua(thuMucDuLieu, ghiLog, opts) {
       for (const f of fs.readdirSync(dir)) {
         if (!f.endsWith('.json')) continue
         const goc = f.slice(0, -5)
-        let bang = null
-        try { bang = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) } catch (e) {}
+        let bang = null, txt = null
+        try { txt = fs.readFileSync(path.join(dir, f), 'utf8') } catch (e) { continue } // 28/12 (soat): file dang bi khoa, chua doc duoc KHONG phai la hong -> de yen ca cap, lan don sau xet lai
+        try { bang = JSON.parse(txt) } catch (e) {}
         const sach = path.join(dir, goc + '.sach.png')
         let to = 0
         try { to += fs.statSync(path.join(dir, f)).size } catch (e) {}

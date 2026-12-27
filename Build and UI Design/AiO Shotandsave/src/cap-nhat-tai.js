@@ -17,12 +17,13 @@ const CONG_TAI = 'https://aio-mail.vercel.app/api/tai-ban-moi'
 const TOI_DA_BYTE = 400 * 1024 * 1024
 const HET_GIO_CONG_MS = 20 * 1000
 const HET_GIO_KHONG_NHAN_MS = 60 * 1000 // tai ma 60 giay khong nhan them byte nao thi bo
+const { ghiHet } = require('./ghi-ben')
 
 /**
  * @param {object} o
  *  fetch(url,opt) -> Response (co body.getReader())   layMa() -> {key, activationId} | null
  *  banMoi() -> {phienBan, sha256Win} | null            thuMuc -> thu muc tam
- *  fs, path, crypto                                    chayBoCai(file) -> chay bo cai tach roi
+ *  fs, path, crypto                                    chayBoCai(file) -> Promise: xong = Windows DA chay bo cai, loi = khong chay duoc
  *  thoat()                                              tienDo(st) -> bao giao dien    ghiLog(s)
  */
 function taoTaiBanMoi(o) {
@@ -49,11 +50,20 @@ function taoTaiBanMoi(o) {
     if (!ma || !ma.key) throw new Error('chua-co-ma')
 
     bao({ buoc: 'xin-link', phanTram: 0, loi: null })
-    const r = await voiHetGio(o.fetch(cong, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, cache: 'no-store',
-      body: JSON.stringify(Object.assign({ key: ma.key }, ma.activationId ? { activation_id: ma.activationId } : {})),
-    }), o.hetGioCongMs || HET_GIO_CONG_MS, 'het-gio-cong')
-    let j = null; try { j = await r.json() } catch (e) {}
+    /* 28/12 (soat): han chung cho CA hoi lan doc than tra loi. Truoc day han chi tinh toi luc co dau tra loi: than dung giua chung la nut ket mai o "Dang chuan bi",
+       bam lai van ket (dang co mot luot chay). */
+    const huy = typeof AbortController === 'function' ? new AbortController() : null
+    let r, j
+    try {
+      [r, j] = await voiHetGio((async () => {
+        const r0 = await o.fetch(cong, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, cache: 'no-store', signal: huy ? huy.signal : undefined,
+          body: JSON.stringify(Object.assign({ key: ma.key, phien_ban: b.phienBan }, ma.activationId ? { activation_id: ma.activationId } : {})),
+        })
+        let j0 = null; try { j0 = await r0.json() } catch (e) {}
+        return [r0, j0]
+      })(), o.hetGioCongMs || HET_GIO_CONG_MS, 'het-gio-cong')
+    } catch (e) { if (huy) huy.abort(); throw e }
     if (r.status === 403) throw new Error('ma-khong-hop-le')
     if (r.status !== 200 || !j || typeof j.url !== 'string' || !/^https:/i.test(j.url)) throw new Error('cong-' + r.status + (j && j.loi ? '-' + j.loi : ''))
     const ten = String(j.ten || '')
@@ -70,21 +80,24 @@ function taoTaiBanMoi(o) {
     const tong = Number(res.headers && res.headers.get && res.headers.get('content-length')) || j.kichThuoc || 0
     const hash = o.crypto.createHash('sha256')
     const fd = o.fs.openSync(tam, 'w')
-    let da = 0, phanTramTruoc = -1
+    let da = 0, phanTramTruoc = -1, doc = null, het = false
     try {
-      const doc = res.body.getReader()
+      doc = res.body.getReader()
       for (;;) {
         const { done, value } = await voiHetGio(doc.read(), o.hetGioNhanMs || HET_GIO_KHONG_NHAN_MS, 'tai-dung-giua-chung')
-        if (done) break
+        if (done) { het = true; break }
         const buf = Buffer.from(value.buffer, value.byteOffset, value.byteLength)
         da += buf.length
         if (da > TOI_DA_BYTE) throw new Error('qua-to')
-        hash.update(buf); o.fs.writeSync(fd, buf)
+        hash.update(buf); ghiHet(fd, buf, null, o.fs)
         const pt = tong ? Math.min(99, Math.floor(da * 100 / tong)) : 0
         if (pt !== phanTramTruoc) { phanTramTruoc = pt; bao({ phanTram: pt }) }
       }
       o.fs.fsyncSync(fd)
-    } finally { o.fs.closeSync(fd) }
+    } finally {
+      o.fs.closeSync(fd)
+      if (!het && doc && doc.cancel) { try { doc.cancel().catch(() => {}) } catch (e) {} } // bo giua chung: dong duong tai, khong de no chay ngam
+    }
 
     bao({ buoc: 'kiem', phanTram: 100 })
     const sha = hash.digest('hex')
@@ -97,7 +110,7 @@ function taoTaiBanMoi(o) {
     log('tai xong ' + o.path.basename(file) + ' ' + da + ' byte, sha256 khop')
 
     bao({ buoc: 'cai' })
-    o.chayBoCai(file)
+    await o.chayBoCai(file) // 28/12: doi Windows chay that roi moi thoat app. Bi chan / file bi khoa thi bao loi, app van mo
     log('da chay bo cai, app thoat de cai')
     o.thoat()
   }

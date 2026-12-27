@@ -577,21 +577,29 @@ function datThanhVien(goc, khoa, khungId) {
     const p = path.join(goc, dich.ten, khoa), sp = thongTin(p)
     if (sp && !laCuaApp(bc, dich.id + '/' + khoa, sp, sg, p, gocF)) return { ok: false, loi: 'trung-ten' }
   }
-  for (const k of bc.khung) {
-    const p = path.join(goc, k.ten, khoa), sp = thongTin(p), kh = k.id + '/' + khoa
-    if (dich && k.id === dich.id) {
-      if (sp) continue                                       // da co san trong thu muc do (da kiem la cua app o tren)
+  /* 28/12 (soat): dua vao khung MOI truoc, xong roi moi bo o cac khung cu. Truoc day di theo thu tu so: khung cu dung truoc thi bi bo truoc, khung moi
+     khong ghi duoc la tam anh roi khoi CA HAI khung. */
+  if (dich) {
+    const p = path.join(goc, dich.ten, khoa), kh = dich.id + '/' + khoa
+    if (!thongTin(p)) {                                      // co san trong thu muc do thi thoi (da kiem la cua app o tren)
       let chep = false
       try { fs.linkSync(gocF, p) } catch (e) {
         try { fs.copyFileSync(gocF, p, fs.constants.COPYFILE_EXCL); chep = true; bc.chep[kh] = sg.size; ghiLog('canvas: o dia khong cho ban noi (' + (e && e.code) + ') -> chep ' + khoa) }
-        catch (e2) { ghiLog('canvas: dua vao thu muc LOI ' + (e2 && e2.code)); ghiBoCuc(bc); return { ok: false, loi: 'he-thong', ct: e2 && e2.code } }
+        catch (e2) {
+          if (e2 && e2.code !== 'EEXIST') { try { fs.unlinkSync(p) } catch (e3) {} } // ban chep do dang do chinh lan nay tao (dia day)
+          ghiLog('canvas: dua vao thu muc LOI ' + (e2 && e2.code)); return { ok: false, loi: 'he-thong', ct: e2 && e2.code }
+        }
       }
       const s2 = thongTin(p); if (s2) bc.ban[kh] = banMoi(s2, sg)
       if (!chep) delete bc.chep[kh]
-    } else if (sp) {
-      if (!laCuaApp(bc, kh, sp, sg, p, gocF)) { giu++; continue }   // file KHAC trung ten: khong phai cua app -> de nguyen
-      try { fs.unlinkSync(p); delete bc.chep[kh]; delete bc.ban[kh] } catch (e) { giu++; ghiLog('canvas: bo ban noi LOI ' + (e && e.code)) }
     }
+  }
+  for (const k of bc.khung) {
+    if (dich && k.id === dich.id) continue
+    const p = path.join(goc, k.ten, khoa), sp = thongTin(p), kh = k.id + '/' + khoa
+    if (!sp) continue
+    if (!laCuaApp(bc, kh, sp, sg, p, gocF)) { giu++; continue }   // file KHAC trung ten: khong phai cua app -> de nguyen
+    try { fs.unlinkSync(p); delete bc.chep[kh]; delete bc.ban[kh] } catch (e) { giu++; ghiLog('canvas: bo ban noi LOI ' + (e && e.code)) }
   }
   ghiBoCuc(bc)
   return { ok: true, giu }

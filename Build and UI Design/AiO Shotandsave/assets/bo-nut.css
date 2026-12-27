@@ -1,0 +1,109 @@
+/* BO NUT "KIEU PHIM" (28/12/2026) — nut, the chuyen trang, cum lua chon, thanh tren. MOT nguon so cho moi cua so.
+   Anh: "cai nut nay no chua co duoc dep lam, nhung cai nut nhung cai giao dien cua minh thi em co the giup anh la update". Tim mau tren Pinterest truoc
+   (12 mau danh so da gui anh), ghep hai mau: mat phim noi co canh sang tren (mau 2) + nut cam co quang (mau 1); the noi len khoi ranh lom (mau 7).
+
+   Cach doc: moi nut la MOT phim noi khoi mat ban. Canh tren bat sang 1 px, mat tren sang hon mat duoi, bong do xuong. Bam xuong thi mat phim chim: het canh sang,
+   bong do vao TRONG. Cum lua chon = ranh lom, o dang chon = phim noi trong ranh do (nhin la biet dang o dau, khong can to mau).
+   Mau cam chi cho MOT nut chinh cua man hinh. Chu trang tren cam: dam va >= 14 px.
+
+   Cach dung: nap SAU assets/chuan-canvas.css, TRUOC file rieng cua cua so. Cua so da nap: src/khay (Storyboard / Video). Cua so khac CHUA nap: cho anh duyet mau nay.
+   Khong khai token rieng: chu, cam, font lay tu tokens.css. */
+
+/* ── Phim thuong ── */
+.nut, .dai-dau .nut, .cum-nut .nut, .nut.vien {
+  height: 34px; padding: 0 14px 0 12px; border: 0; border-radius: 11px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 500 13px/1 var(--font-ui); letter-spacing: 0; color: var(--text-1); white-space: nowrap; cursor: pointer;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 55%);
+  background: linear-gradient(180deg, #353537, #252526 55%, #1f1f20);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 72%), inset 0 1px 0 rgb(255 255 255 / 15%), inset 0 0 0 1px rgb(255 255 255 / 4%), 0 4px 10px rgb(0 0 0 / 36%);
+  transition: none;
+}
+.nut:hover, .dai-dau .nut:hover, .cum-nut .nut:hover, .nut.vien:hover { background: linear-gradient(180deg, #424245, #303032 55%, #29292a); }
+.nut:active:not(:disabled), .dai-dau .nut:active:not(:disabled), .cum-nut .nut:active:not(:disabled), .nut.vien:active:not(:disabled), .nut.lom {
+  background: linear-gradient(180deg, #1a1a1b, #232324);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 75%), inset 0 2px 5px rgb(0 0 0 / 60%), 0 1px 0 1px rgb(255 255 255 / 4%);
+}
+.nut:active:not(:disabled) > * { transform: translateY(1px); }
+.nut:disabled, .dai-dau .nut:disabled, .cum-nut .nut:disabled { opacity: .42; cursor: default; background: linear-gradient(180deg, #353537, #252526 55%, #1f1f20); }
+.nut svg { flex: none; }
+.nut:focus-visible, .chon-nut:focus-visible, .dong:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Phim chi co icon: vuong */
+.nut.icon, .dai-dau .nut.icon, .cum-nut .nut.icon {
+  width: 34px; height: 34px; padding: 0; color: var(--text-2);
+  background: linear-gradient(180deg, #353537, #252526 55%, #1f1f20);
+}
+.nut.icon:hover, .dai-dau .nut.icon:hover, .cum-nut .nut.icon:hover { color: var(--text-1); background: linear-gradient(180deg, #424245, #303032 55%, #29292a); }
+/* Dang hoi lai "Bam lan nua de xoa": phim no ra theo chu, do nhat de biet la viec xoa */
+.nut.icon.xac-nhan, .dai-dau .nut.icon.xac-nhan, .cum-nut .nut.icon.xac-nhan {
+  width: auto; padding: 0 13px; color: #fff; text-shadow: 0 1px 1px rgb(80 0 8 / 60%);
+  background: linear-gradient(180deg, #e0505c, #b9333f 55%, #a52a36);
+  box-shadow: 0 0 0 1px rgb(70 8 14 / 80%), inset 0 1px 0 rgb(255 200 205 / 45%), 0 4px 10px rgb(0 0 0 / 36%);
+}
+
+/* ── Phim CHINH (cam), moi man hinh MOT cai ── */
+.nut.chinh, .dai-dau .nut.chinh, .nut.chinh.tron, .trong .nut.chinh {
+  height: 38px; padding: 0 18px 0 15px; border: 0; border-radius: 12px; gap: 8px;
+  font: 700 14px/1 var(--font-ui); color: var(--accent-on, #fff); text-shadow: 0 1px 1px rgb(120 40 0 / 45%);
+  background: linear-gradient(180deg, #ff7a32, #f0590f 52%, #e24d06);
+  box-shadow: 0 0 0 1px rgb(120 38 0 / 70%), inset 0 1px 0 rgb(255 226 205 / 60%), inset 0 0 9px rgb(255 190 145 / 42%), inset 0 -1px 0 rgb(255 205 170 / 45%),
+    0 8px 24px rgb(248 104 32 / 34%), 0 2px 5px rgb(0 0 0 / 45%);
+}
+.nut.chinh:hover, .dai-dau .nut.chinh:hover, .nut.chinh.tron:hover, .trong .nut.chinh:hover { background: linear-gradient(180deg, #ff8a47, #f8661c 52%, #ea5710); filter: none; }
+.nut.chinh:active:not(:disabled), .dai-dau .nut.chinh:active:not(:disabled), .nut.chinh.tron:active:not(:disabled), .trong .nut.chinh:active:not(:disabled) {
+  background: linear-gradient(180deg, #d64a07, #e4530b);
+  box-shadow: 0 0 0 1px rgb(110 34 0 / 80%), inset 0 2px 6px rgb(110 34 0 / 65%), 0 3px 12px rgb(248 104 32 / 22%);
+}
+
+/* Xong viec thi chinh phim do bao: icon doi sang dau tich, chu "Sao chep" -> "Da chep". Hai chu chong len nhau trong MOT o luoi, be rong lay theo chu dai hon
+   -> phim khong co gian, hang nut khong nhay */
+.nut svg.da, .nut.da-xong svg { display: none; }
+.nut.da-xong svg.da { display: block; }
+.nut .hai { display: inline-grid; }
+.nut .hai > span { grid-area: 1 / 1; text-align: left; transition: opacity .16s var(--ease), transform .16s var(--ease); }
+.nut .hai > .xong { opacity: 0; transform: translateY(5px); }
+.nut.da-xong .hai > .cho { opacity: 0; transform: translateY(-5px); }
+.nut.da-xong .hai > .xong { opacity: 1; transform: none; }
+
+/* ── Hang nut: phim dung roi nhau, khong khung bao quanh ── */
+.cum-nut { gap: 8px; height: auto; padding: 0; background: transparent; }
+.cum-nut .vach { display: none; }
+
+/* ── Cum lua chon = RANH LOM, o dang chon = PHIM NOI ── */
+.chon-nhom, .dai-dau .chon-tieng {
+  height: 38px; padding: 3px; gap: 2px; border: 0; border-radius: 12px; align-items: center;
+  background: linear-gradient(180deg, #0a0a0b, #161617);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 80%), 0 0 0 1px rgb(0 0 0 / 60%), 0 1px 0 1px rgb(255 255 255 / 5%);
+}
+.chon-nut, .dai-dau .chon-tieng .chon-nut {
+  height: 32px; min-width: 0; padding: 0 12px; border: 0; border-radius: 9px; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center; font: 500 13px/1 var(--font-ui); color: var(--text-3); white-space: nowrap; cursor: pointer;
+  transition: none;
+}
+.chon-nut:hover, .dai-dau .chon-tieng .chon-nut:hover { color: var(--text-1); }
+.chon-nut.active, .dai-dau .chon-tieng .chon-nut.active {
+  color: #fff; font-weight: 500; text-shadow: 0 1px 1px rgb(0 0 0 / 55%);
+  background: linear-gradient(180deg, #353537, #252526 55%, #1f1f20);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 15%), 0 2px 5px rgb(0 0 0 / 45%);
+}
+
+/* ── Thanh tren: ranh chua cac the + phim dong ── */
+.hieu {
+  height: 44px; padding: 0 14px; gap: 11px; border: 0; border-radius: 14px;
+  background: linear-gradient(180deg, rgb(12 12 13 / 90%), rgb(24 24 25 / 90%));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 70%), 0 0 0 1px rgb(0 0 0 / 60%), 0 1px 0 1px rgb(255 255 255 / 6%), 0 12px 30px rgb(0 0 0 / 30%);
+}
+.dong {
+  width: 44px; height: 44px; border: 0; border-radius: 14px; color: var(--text-2);
+  background: linear-gradient(180deg, #353537, #252526 55%, #1f1f20);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 72%), inset 0 1px 0 rgb(255 255 255 / 15%), 0 4px 10px rgb(0 0 0 / 36%);
+}
+.dong:hover { background: linear-gradient(180deg, #e0505c, #b9333f 55%, #a52a36); color: #fff; }
+
+/* ── The / ban dieu khien: mat noi bat sang canh tren ── */
+.dai, .the-noi {
+  border: 0; border-radius: 18px; background: linear-gradient(180deg, #202021, #191919);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), inset 0 0 0 1px rgb(255 255 255 / 4%), 0 16px 40px rgb(0 0 0 / 40%);
+}
+.toast { border: 0; border-radius: 13px; background: linear-gradient(180deg, #2b2b2d, #1d1d1e); box-shadow: 0 0 0 1px rgb(0 0 0 / 72%), inset 0 1px 0 rgb(255 255 255 / 14%), 0 14px 34px rgb(0 0 0 / 50%); font: 500 13px/1.3 var(--font-ui); }

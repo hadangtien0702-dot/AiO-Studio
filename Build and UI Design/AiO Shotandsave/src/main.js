@@ -35,6 +35,7 @@ const luatMain = require('./luat-main') // 06/11: luat nho tach ra de do duoc (d
 const suaVideo = require('./sua-video') // 06/11: man Sua video (cat dau cuoi · tu phong to theo con tro · nen va khung) mo tu Khay video
 const conTroQuay = require('./con-tro-quay') // 06/11: vi tri con tro luc quay -> file phu cho "Tu phong to theo con tro" (man Sua video)
 const thoatAnToan = require('./thoat-an-toan') // 06/11: thoat app giua luc quay video khong duoc mat doan dang quay
+const { ghiHet } = require('./ghi-ben') // 28/12: ghi het tung khuc video (writeSync co the ghi thieu ma khong nem loi)
 const { taoBanKhongTieng, coDuongTieng, sachTieng } = require('./mp4-bo-tieng') // 01/10: ban Khong tieng cua video da quay (khong can FFmpeg)
 const xuatGif = require('./xuat-gif') // 06/10: xuat GIF tu video da quay (cua so an src/gif, khong can FFmpeg)
 const chupCuonLib = require('./chup-cuon') // 06/10: chup cuon trang dai (bo ghep + vong lap mot phien)
@@ -286,8 +287,13 @@ function khoiTaoCapNhat() {
     cong: process.env.AIO_CONG_TAI || undefined, // chi de bai do tro may chu gia
     chayBoCai: (file) => {
       if (process.env.AIO_THU_KHONG_CAI === '1') { ghiLog('cap-nhat-tai: [thu] bo qua chay bo cai ' + file); return }
-      const p = require('child_process').spawn(file, ['/S', '--force-run'], { detached: true, stdio: 'ignore' })
-      p.unref()
+      /* 28/12 (soat): spawn khong chay duoc thi bao qua su kien 'error' (khong nem). Truoc day khong ai nghe: app van bao "dang cai" roi tu thoat ma khong
+         cai gi. Nay tra Promise: 'spawn' = Windows da chay bo cai that. */
+      return new Promise((res, rej) => {
+        const p = require('child_process').spawn(file, ['/S', '--force-run'], { detached: true, stdio: 'ignore' })
+        p.once('error', (e) => rej(new Error('khong chay duoc bo cai: ' + ((e && e.code) || (e && e.message)))))
+        p.once('spawn', () => { p.unref(); res() })
+      })
     },
     thoat: () => { if (process.env.AIO_THU_KHONG_CAI === '1') return; setTimeout(() => forceQuit(), 400) },
     tienDo: (st) => {
@@ -451,6 +457,9 @@ function moiDesktop(w, ten) {
 }
 
 app.whenReady().then(() => {
+  /* 28/12 (soat): ban mo lan hai da goi app.quit() o tren, nhung su kien "san sang" VAN toi truoc khi thoat han -> truoc day no chay ca doan khoi dong:
+     gianh phim tat (nhat ky may anh 21/12 20:55:49: `dang-ky=FAIL`), ghi lai dong mo cung Windows, don .keo trong luc ban dang chay con dung. */
+  if (!gotLock) return
   if (THU_OCR) { thuOcr(); return } // che do do: khong tray, khong phim tat, khong luong chup
   if (THU_QUAY) { thuQuay(); return } // che do do quay video: khong tray, khong phim tat
   anDock() // 04/10 Mac: goi lai sau khi app san sang, phong lan goi luc nap file chua co tac dung (chua co cua so nao)
@@ -931,8 +940,8 @@ function moKhay(tab) {
 
   const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
   const wa = d.workArea
-  const w = Math.min(1080, Math.round(wa.width * 0.88))
-  const h = Math.min(700, Math.round(wa.height * 0.8))
+  const w = Math.min(1180, Math.round(wa.width * 0.88)) // 28/12: 1080x700 -> 1180x760, khung chieu cua the Storyboard can cho
+  const h = Math.min(760, Math.round(wa.height * 0.84))
   const x = wa.x + Math.round((wa.width - w) / 2)
   const y = wa.y + Math.round((wa.height - h) / 2)
 
@@ -941,7 +950,7 @@ function moKhay(tab) {
     minWidth: 640, minHeight: 460,
     frame: false,
     title: 'AiO Shot & Save - Khay',
-    backgroundColor: '#181818', // = --bg-2 cua tokens (khop khay anh)
+    backgroundColor: '#0c0c0d', // = nen trang (chuan-canvas.css): mo ra khong chop mot nhip xam
     show: false,
     alwaysOnTop: true,
     icon: path.join(__dirname, '..', 'assets', 'app.ico'),
@@ -3076,9 +3085,13 @@ async function batDauGhiHinh(display, rect, tieng) {
     mic: cauQuay.quayMic !== false,
     hienNhap: { chuot: cauQuay.quayHienChuot === true, phim: cauQuay.quayHienPhim === true },
     onKhuc: (buf) => {
-      try { fs.writeSync(g.fd, buf); g.bytes += buf.length; g.khuc++ } catch (e) {
-        // O day day / mat quyen giua chung: dung ngay, giu phan da ghi
-        if (!g.loiGhi) { g.loiGhi = e.message; ghiLog('quay-video LOI ghi dia: ' + e.message); dungGhiHinh('loi ghi dia') }
+      if (g.loiGhi) return // da loi mot khuc: khong noi them khuc sau vao cho thieu
+      try { ghiHet(g.fd, buf); g.bytes += buf.length; g.khuc++ } catch (e) {
+        // O day day / mat quyen giua chung: dung ngay, giu phan da ghi (28/12: cat ve cuoi khuc DU gan nhat, khong de mot khuc cut o duoi file)
+        g.loiGhi = e.message
+        try { fs.ftruncateSync(g.fd, g.bytes) } catch (e2) {}
+        ghiLog('quay-video LOI ghi dia: ' + e.message)
+        dungGhiHinh('loi ghi dia')
       }
     },
     onXong: (info) => ketThucGhiHinh(g, info),
@@ -3363,10 +3376,15 @@ function canvasNap() {
    giua cac tam va dung han khi dang chup (createFromPath chay o luong chinh, moi tam vai chuc ms; 800 anh ma lam lien la treo phim tat). */
 const anhNhoCanvas = new Map()
 let hangAnhNho = Promise.resolve()
+/** Duong dan do TRANG gui len co phai file anh nam trong thu muc anh? (28/12: dung chung cho ca nhanh WebP, truoc day nhanh do doc file truoc khi kiem) */
+function trongThuMucAnh(p) {
+  const f = path.resolve(String(p || ''))
+  return f.startsWith(path.resolve(kho.thuMucAnh()) + path.sep) && kho.laFileAnh(f)
+}
 function taoAnhNhoCanvas(p, anhDaGiai) {
   try {
-    const goc = path.resolve(kho.thuMucAnh()), f = path.resolve(p)
-    if (!f.startsWith(goc + path.sep) || !kho.laFileAnh(f)) return null
+    const f = path.resolve(p)
+    if (!trongThuMucAnh(f)) return null
     const st = fs.statSync(f), khoa = (st.ino ? st.dev + ':' + st.ino : f) + '|' + st.mtimeMs + '|' + st.size   // 05/11: theo MA FILE -> ban noi trong khung dung chung anh nho voi anh goc
     let buf = anhNhoCanvas.get(khoa)
     if (buf) return buf
@@ -3399,7 +3417,7 @@ function chayHangNho() {
       let kq = null
       try {
         kq = taoAnhNhoCanvas(v.p)
-        if (!kq && /\.webp$/i.test(v.p)) { // 06/11: WebP -> nativeImage khong doc duoc, giai ma qua cua so an roi moi thu nho
+        if (!kq && /\.webp$/i.test(v.p) && trongThuMucAnh(v.p)) { // 06/11: WebP -> nativeImage khong doc duoc, giai ma qua cua so an roi moi thu nho
           const im = await kho.docAnhFile(v.p)
           if (im) kq = taoAnhNhoCanvas(v.p, im)
         }
@@ -3740,7 +3758,8 @@ ipcMain.handle('video:chon-gif', async (e, id, chon) => {
   let boChon = false
   if (!f) {
     if (!/\.mp4$/i.test(m.file)) return { ok: false, loi: 'khong-ho-tro' }
-    f = m.file.replace(/\.mp4$/i, '') + '.gif'
+    f = xuatGif.duongDich(m.file) // 28/12: ten CON TRONG; truoc day luon la <ten video>.gif va de len file GIF nguoi dung da sua cung ten
+    if (!f) return { ok: false, loi: 'khong dat duoc ten file' }
     /* 06/11 (Codex soat, loi 7): video nay DANG tao GIF (dong mo khay roi bam lai) -> tu choi NGAY, truoc khi dong vao co. Truoc
        day yeu cau thu hai xoa co "da chon ban khac" cua yeu cau dau, GIF xong tu chon lai GIF du nguoi dung vua chon Khong tieng. */
     if (!gifCo.batDau(id)) return { ok: false, loi: 'dang-ban' }
@@ -3809,8 +3828,11 @@ ipcMain.on('video:mo-thu-muc', (_e, id) => {
   if (m && fs.existsSync(m.file)) shell.showItemInFolder(fileDangChon(m))
   else shell.openPath(kho.baoDamThuMuc(kho.thuMucAnh()))
 })
+/* 28/12 (soat): lenh XOA (video, dai, khung) chi nhan tu chinh cua so Khay. Hoi "bam lan nua de xoa" nam o giao dien nen tien trinh chinh phai tu kiem ai goi. */
+const tuCuaSoKhay = (e) => !!khayWin && !khayWin.isDestroyed() && !!e && e.sender === khayWin.webContents
 /* Xoa = dua file vao THUNG RAC (lay lai duoc) roi go khoi so. Nut tren khay noi ro dung luong + bam 2 lan. */
-ipcMain.handle('video:xoa', async (_e, id) => {
+ipcMain.handle('video:xoa', async (e, id) => {
+  if (!tuCuaSoKhay(e)) { ghiLog('video xoa ' + id + ': TU CHOI, lenh khong den tu cua so Khay'); return { ok: false } }
   const m = khoVideo.tim(id)
   if (!m) return { ok: false }
   /* 06/10 ECC soat: truoc day xoa ban GOC truoc, ban dan xuat sau -> ban goc da vao Thung rac ma GIF bi khoa thi tra loi,
@@ -3848,13 +3870,18 @@ ipcMain.handle('storyboard:get-data', () => {
   }))
   return { dais, moiId, tuLuu, lang }
 })
-ipcMain.handle('storyboard:bo-khung', (_e, id, seq) => {
-  const m = khoDai.boKhung(id, seq)
-  ghiLog('storyboard bo khung ' + seq + ' cua ' + id + (m ? ' (con ' + m.khung.length + ')' : ' (het khung -> xoa dai)'))
-  return { ok: true, conLai: m ? m.khung.length : 0 }
+ipcMain.handle('storyboard:bo-khung', (e, id, seq) => {
+  if (!tuCuaSoKhay(e)) return { ok: false }
+  try {
+    const m = khoDai.boKhung(id, seq)
+    ghiLog('storyboard bo khung ' + seq + ' cua ' + id + (m ? ' (con ' + m.khung.length + ')' : ' (het khung -> xoa dai)'))
+    return { ok: true, conLai: m ? m.khung.length : 0 }
+  } catch (err) { ghiLog('storyboard bo khung ' + seq + ' cua ' + id + ' LOI: ' + err.message); return { ok: false } } // khong ghi duoc so dai: khung con nguyen
 })
-ipcMain.handle('storyboard:xoa-dai', (_e, id) => {
-  const ok = khoDai.xoaDai(id)
+ipcMain.handle('storyboard:xoa-dai', (e, id) => {
+  if (!tuCuaSoKhay(e)) return { ok: false }
+  let ok = false
+  try { ok = khoDai.xoaDai(id) } catch (err) { ghiLog('storyboard xoa dai ' + id + ' LOI: ' + err.message) }
   ghiLog('storyboard xoa dai ' + id + ': ' + (ok ? 'OK' : 'khong co'))
   return { ok }
 })
@@ -3933,9 +3960,7 @@ ipcMain.on('storyboard:keo-dai', (e, id, ver) => {
     if (!rec.file || !fs.existsSync(rec.file)) {
       const dir = kho.baoDamThuMuc(kho.thuMucAnh())
       const ten = 'shotandsave-' + String(id).replace('dai-', 'storyboard-') + '-shot' + ver + '.png'
-      const f = path.join(dir, ten)
-      if (!fs.existsSync(f)) fs.writeFileSync(f, rec.buf)
-      rec.file = f
+      rec.file = luatMain.datPng(dir, ten, rec.buf) // 28/12: chac chan la file DU, khong de len file nguoi dung da sua (xem luat-main.js)
     }
     const duong = kho.duongDanKeoAnToan(rec.file)
     const msChuanBi = Date.now() - t0
@@ -3945,6 +3970,7 @@ ipcMain.on('storyboard:keo-dai', (e, id, ver) => {
     ghiLog('storyboard keo ' + id + ': chuan bi ' + msChuanBi + ' ms (tre truoc khi keo), tay keo ' + (Date.now() - t0 - msChuanBi) + ' ms -> ' + duong)
   } catch (err) {
     ghiLog('storyboard keo LOI: ' + err.message)
+    baoNguoiDung(T('app.khongKeoDuoc').replace('{thuMuc}', kho.thuMucAnh())) // 28/12: truoc day chi ghi nhat ky, tay keo khong thay gi xay ra
   }
 })
 

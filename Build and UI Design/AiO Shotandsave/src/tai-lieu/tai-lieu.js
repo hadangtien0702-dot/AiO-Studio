@@ -43,6 +43,7 @@ const ICON = {
   len: icon('<path d="m18 15-6-6-6 6"/>'),
   xuong: icon('<path d="m6 9 6 6 6-6"/>'),
   bo: icon('<path d="M18 6 6 18M6 6l12 12"/>'),
+  mat: icon('<path d="m2 2 20 20M10.41 10.41a2 2 0 1 1-2.83-2.83M13.5 13.5 6 21M18 12l3 3M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.05-.22 1.41-.59M21 15V5a2 2 0 0 0-2-2H9"/>'),
 }
 
 function veKhay() {
@@ -73,7 +74,12 @@ function veBuoc() {
     r.querySelector('.tay').innerHTML = ICON.tay
     r.querySelector('.tay').title = t('tl.keo')
     r.querySelector('.so-buoc').textContent = String(i + 1)
-    r.querySelector('.thu-buoc').src = b.thumb
+    const thu = r.querySelector('.thu-buoc')
+    if (b.mat || !b.thumb) { // 28/12: khong thay file anh (o dia da rut / da xoa): giu buoc, hien o trong co ly do khi re chuot
+      const o = document.createElement('span')
+      o.className = 'thu-buoc mat'; o.innerHTML = ICON.mat; o.title = t('tl.anhMatChiTiet') + '\n' + b.khoa
+      thu.replaceWith(o)
+    } else thu.src = b.thumb
     const mo = r.querySelector('.mo-ta')
     mo.value = b.moTa || ''
     mo.placeholder = t('tl.moTaMau')
@@ -105,7 +111,19 @@ function doiCho(tu, den) {
 
 /* ── Luu ban nhap (tieu de, thu tu, mo ta) ───────────────────────────── */
 function banNhap() { return { tieuDe: tieuDoc.value, buoc: buoc.map((b) => ({ khoa: b.khoa, moTa: b.moTa || '' })) } }
-function luuNgay() { clearTimeout(henLuu); henLuu = null; window.taiLieu.luuNhap(banNhap()) }
+/* 28/12 (soat): luu that bai (dia day, file bi khoa) phai NOI RA va tu thu lai; truoc day ket qua bi bo qua, dong mo lai la mat mo ta vua go. */
+let lanLuu = 0, dangBaoLuu = false
+async function luuNgay() {
+  clearTimeout(henLuu); henLuu = null
+  const lan = ++lanLuu
+  let ok = false
+  try { ok = (await window.taiLieu.luuNhap(banNhap())) === true } catch (e) { ok = false }
+  if (lan !== lanLuu) return // da co lan luu moi hon
+  if (ok) { if (dangBaoLuu) { dangBaoLuu = false; thongBaoOk('') } return }
+  dangBaoLuu = true
+  thongBaoLoi(t('tl.chuaLuuDuoc'))
+  if (!henLuu) henLuu = setTimeout(luuNgay, 3000)
+}
 function luuSau() { clearTimeout(henLuu); henLuu = setTimeout(luuNgay, 500) }
 tieuDoc.addEventListener('input', luuSau)
 tieuDoc.addEventListener('blur', luuNgay)
@@ -169,8 +187,11 @@ async function nap() {
   const d = await window.taiLieu.lay()
   khay = d.khay || []
   if (!buoc.length || d.lanDau) {
-    buoc = (d.buoc || []).map((b) => ({ khoa: b.khoa, ten: b.ten, thumb: b.thumb, moTa: b.moTa || '' }))
+    buoc = (d.buoc || []).map((b) => ({ khoa: b.khoa, ten: b.ten, thumb: b.thumb, moTa: b.moTa || '', mat: !!b.mat }))
     if (d.tieuDe != null && !tieuDoc.value) tieuDoc.value = d.tieuDe
+  } else { // cua so dang mo: chi cap nhat anh con hay mat (cam lai o dia thi anh hien lai)
+    const moi = new Map((d.buoc || []).map((b) => [b.khoa, b]))
+    for (const b of buoc) { const m = moi.get(b.khoa); if (m) { b.mat = !!m.mat; if (m.thumb) b.thumb = m.thumb } }
   }
   if (d.anhMat) thongBaoLoi(t('tl.anhMat', { n: d.anhMat }))
   veAll()

@@ -60,4 +60,34 @@ function pngTuDataUrl(s, toiDa) {
   return b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 ? b : null
 }
 
-module.exports = { duocNapLai, quyetDinhPhimChup, taoBoVeSan, taoCoGif, pngTuDataUrl }
+/* 28/12 (soat): dai Storyboard keo ra ngoai la file PNG that trong thu muc anh, ten co dinh theo dai. Lan truoc dia day thi con lai file CUT mang dung ten do;
+   ban cu chi hoi "co file chua" nen lan sau keo luon file cut. datPng tra duong dan mot file CHAC CHAN du:
+     - chua co -> ghi; co va tron ven (12 byte cuoi la khoi IEND) -> dung lai, KE CA khi nguoi dung da sua no;
+     - la khuc DAU cua chinh anh nay (file cut cua minh) -> ghi lai cho du;
+     - con lai (dang bi khoa, chua doc duoc, noi dung la) -> KHONG dung toi, lay ten khac `_2`, `_3`...
+   ghiQuaTam: ghi ra ten tam, du roi moi doi ten; hong thi go ten tam + nem loi. */
+const DUOI_PNG = Buffer.from([0, 0, 0, 0, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82])
+function datPng(thuMuc, ten, buf, fs = require('fs')) {
+  const goc = require('path').join(thuMuc, ten.replace(/\.png$/i, ''))
+  for (let i = 1; i < 1000; i++) {
+    const f = goc + (i > 1 ? '_' + i : '') + '.png'
+    let co = null
+    try { co = fs.readFileSync(f) } catch (e) {
+      if (!e || e.code !== 'ENOENT') continue
+      ghiQuaTam(f, buf, fs)
+      return f
+    }
+    if (co.length >= 57 && co.subarray(co.length - 12).equals(DUOI_PNG)) return f
+    if (co.length < buf.length && buf.subarray(0, co.length).equals(co)) { ghiQuaTam(f, buf, fs); return f }
+  }
+  throw new Error('khong dat duoc ten file')
+}
+function ghiQuaTam(file, buf, fs = require('fs')) {
+  const tam = file + '.tam-' + process.pid
+  try { fs.writeFileSync(tam, buf); fs.renameSync(tam, file) } catch (e) {
+    try { fs.unlinkSync(tam) } catch (e2) {}
+    throw e
+  }
+}
+
+module.exports = { duocNapLai, quyetDinhPhimChup, taoBoVeSan, taoCoGif, pngTuDataUrl, datPng }

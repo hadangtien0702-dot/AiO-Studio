@@ -46,25 +46,47 @@ function khoiTao(deps) {
 
   const laCuaSoNay = (e) => win && !win.isDestroyed() && e.sender.id === win.webContents.id
 
-  /* ── ban nhap ── */
+  /* ── ban nhap ──
+     28/12 (soat): docHong = lan doc gan nhat gap file KHONG MO DUOC / hong. Doc ra rong luc do khong co nghia la chua co ban nhap: truoc khi ghi phai
+     cat file cu sang ben, khong thi luot tu luu ke tiep xoa sach cac buoc da go. chuaLuu = ban nhap ghi khong duoc (dia day, file bi khoa): giu trong
+     RAM de dong cua so roi mo lai van con. */
+  let docHong = false
+  let chuaLuu = null
   function docNhap() {
+    if (chuaLuu) return { tieuDe: chuaLuu.tieuDe, buoc: chuaLuu.buoc.map((b) => ({ khoa: giaiKhoa(b.khoa), moTa: b.moTa })) }
+    let txt = ''
+    try { txt = fs.readFileSync(fileNhap(), 'utf8') } catch (e) {
+      docHong = !!e && e.code !== 'ENOENT'
+      if (docHong) log('tai-lieu: KHONG DOC DUOC ban nhap (' + e.code + '), se cat sang ben truoc khi ghi')
+      return { tieuDe: '', buoc: [] }
+    }
     try {
-      const j = JSON.parse(fs.readFileSync(fileNhap(), 'utf8'))
+      const j = JSON.parse(txt.charCodeAt(0) === 0xFEFF ? txt.slice(1) : txt)
+      docHong = false
       return {
         tieuDe: typeof j.tieuDe === 'string' ? j.tieuDe.slice(0, 120) : '',
         buoc: (Array.isArray(j.buoc) ? j.buoc : []).slice(0, TOI_DA_BUOC).filter((b) => b && typeof b.khoa === 'string').map((b) => ({ khoa: giaiKhoa(b.khoa.slice(0, 1000)), moTa: typeof b.moTa === 'string' ? b.moTa.slice(0, 200) : '' })),
       }
-    } catch (e) { return { tieuDe: '', buoc: [] } }
+    } catch (e) { docHong = true; log('tai-lieu: ban nhap HONG (' + e.message + '), se cat sang ben truoc khi ghi'); return { tieuDe: '', buoc: [] } }
   }
   function luuNhap(d) {
+    const tieuDe = d && typeof d.tieuDe === 'string' ? d.tieuDe.slice(0, 120) : ''
+    const buoc = (d && Array.isArray(d.buoc) ? d.buoc : []).slice(0, TOI_DA_BUOC).filter((b) => b && typeof b.khoa === 'string' && !b.khoa.startsWith('ram:'))
+      .map((b) => ({ khoa: giaiKhoa(b.khoa.slice(0, 1000)), moTa: typeof b.moTa === 'string' ? b.moTa.slice(0, 200) : '' })) // anh chua luu (ram:) khong ghi nho qua lan mo app
     try {
-      const tieuDe = d && typeof d.tieuDe === 'string' ? d.tieuDe.slice(0, 120) : ''
-      const buoc = (d && Array.isArray(d.buoc) ? d.buoc : []).slice(0, TOI_DA_BUOC).filter((b) => b && typeof b.khoa === 'string' && !b.khoa.startsWith('ram:'))
-        .map((b) => ({ khoa: giaiKhoa(b.khoa.slice(0, 1000)), moTa: typeof b.moTa === 'string' ? b.moTa.slice(0, 200) : '' })) // anh chua luu (ram:) khong ghi nho qua lan mo app
       fs.mkdirSync(deps.thuMucDuLieu, { recursive: true })
+      if (docHong) {
+        try { fs.renameSync(fileNhap(), path.join(deps.thuMucDuLieu, 'nhap.cat-' + Date.now() + '.json')) } catch (e) { if (!e || e.code !== 'ENOENT') throw e }
+        docHong = false
+      }
       ghiBen(fileNhap(), JSON.stringify({ v: 1, tieuDe, buoc }))
+      chuaLuu = null
       return true
-    } catch (e) { log('tai-lieu: KHONG GHI DUOC ban nhap ' + ((e && e.code) || e)); return false }
+    } catch (e) {
+      chuaLuu = { tieuDe, buoc }
+      log('tai-lieu: KHONG GHI DUOC ban nhap ' + ((e && e.code) || e))
+      return false
+    }
   }
 
   /* ── anh ── */
@@ -130,10 +152,11 @@ function khoiTao(deps) {
         }
       }
       if (k && !b.khoa.startsWith('ram:') && !fs.existsSync(b.khoa)) k = null // anh da xoa sau khi luu ban nhap
-      if (!k) { mat++; continue }
+      /* 28/12 (soat): khong thay anh thi GIU buoc + mo ta, chi danh dau. Truoc day buoc bi bo va ban nhap bi ghi de ngay luc mo cua so: rut o dia
+         roi mot lan la mat sach mo ta da go, cam lai cung khong con. Bo hay khong la viec cua nguoi dung (nut x o tung buoc). */
+      if (!k) { mat++; buoc.push({ khoa: b.khoa, ten: tenCua(b.khoa), thumb: '', moTa: b.moTa, mat: true }); continue }
       buoc.push({ khoa: k.khoa, ten: k.ten, thumb: k.thumb, moTa: b.moTa })
     }
-    if (mat) luuNhap({ tieuDe: nhap.tieuDe, buoc: buoc.map((x) => ({ khoa: x.khoa, moTa: x.moTa })) })
     return { tieuDe: nhap.tieuDe, khay: ds, buoc, anhMat: mat }
   }
 
@@ -179,6 +202,30 @@ function khoiTao(deps) {
     fs.mkdirSync(deps.thuMucDuLieu, { recursive: true })
     ghiBen(fileXuatMd(), JSON.stringify({ v: 1, ds }))
   }
+  /* 28/12 (soat): thay CA BO file (anh + .md) hoac khong thay gi. Truoc day anh moi ghi de anh cu tung cai roi moi ghi .md: dia day o buoc cuoi thi app
+     bao that bai nhung tai lieu da xuat truoc do mo ra da sai anh. Nay ghi DU ra ten tam truoc, xong het moi doi ten; doi ten hong giua chung thi tra lai ban cu.
+     File CUOI (.md) la cai chot: doi ten de thang len ban cu (mot buoc, hong thi ban cu con nguyen), cac file truoc no moi can cat ban cu sang ben. */
+  function thayCaBo(viec) {
+    const TAM = '.moi-' + process.pid, CU = '.cu-' + process.pid
+    const daDung = []
+    try {
+      for (const v of viec) ghiBen(v.f + TAM, v.buf)
+      for (const v of viec.slice(0, -1)) {
+        if (fs.existsSync(v.f)) { fs.renameSync(v.f, v.f + CU); v.coCu = true }
+        daDung.push(v)
+        fs.renameSync(v.f + TAM, v.f); v.daThay = true
+      }
+      const chot = viec[viec.length - 1]
+      fs.renameSync(chot.f + TAM, chot.f)
+    } catch (e) {
+      for (const v of daDung.reverse()) {
+        try { if (v.coCu) fs.renameSync(v.f + CU, v.f); else if (v.daThay) fs.unlinkSync(v.f) } catch (e2) { log('tai-lieu: KHONG tra lai duoc ' + v.f + ' (' + ((e2 && e2.code) || e2) + ')' + (v.coCu ? ', ban cu nam o ' + path.basename(v.f) + CU : '')) }
+      }
+      for (const v of viec) { try { fs.unlinkSync(v.f + TAM) } catch (e2) {} }
+      throw e
+    }
+    for (const v of viec) if (v.coCu) { try { fs.unlinkSync(v.f + CU) } catch (e) {} }
+  }
   function ghiMarkdown(dich, tieuDe, lang, dau) {
     const ten = path.basename(dich, path.extname(dich))
     const dirMd = path.dirname(dich)
@@ -202,8 +249,14 @@ function khoiTao(deps) {
     ds[kd] = Array.from(new Set(truoc.concat(moi))) // ghi danh sach TRUOC khi ghi anh: tat dien giua chung van biet file nao la cua minh
     luuXuatMd(ds)
     fs.mkdirSync(dirAnh, { recursive: true })
-    dau.forEach((x, i) => { fs.writeFileSync(moi[i], x.buf) })
-    ghiBen(dich, res.md)
+    try {
+      thayCaBo(moi.map((f, i) => ({ f, buf: dau[i].buf })).concat([{ f: dich, buf: Buffer.from(res.md, 'utf8') }]))
+    } catch (e) {
+      ds[kd] = truoc // khong co gi moi duoc dua vao cho: danh sach file cua minh nhu truoc luot nay
+      try { luuXuatMd(ds) } catch (e2) {}
+      try { fs.rmdirSync(dirAnh) } catch (e2) {} // chi go duoc khi RONG (thu muc luot nay vua tao)
+      throw e
+    }
     const conKet = [] // anh cu dang bi khoa: giu trong danh sach de lan xuat sau go tiep, khong quen no
     for (const f of truoc) {
       if (setMoi.has(khoaDuong(f))) continue

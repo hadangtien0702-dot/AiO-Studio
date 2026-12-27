@@ -64,6 +64,8 @@
   flex: none; width: 112px; height: 64px; border-radius: 10px; object-fit: cover;
   border: 1px solid rgb(255 255 255 / 6%); background: #0c0c0d; pointer-events: none;
 }
+/* 28/12: buoc con ma file anh khong thay (o dia da rut / da xoa) */
+.thu-buoc.mat { display: grid; place-items: center; color: var(--text-3); border-style: dashed; border-color: rgb(255 255 255 / 16%); pointer-events: auto; }
 /* O mo ta: cung ho .o-cv nhung thap hon (36 / bo 10) vi nam trong hang; chu 13 nhu nut */
 .mo-ta {
   flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 10px; user-select: text;

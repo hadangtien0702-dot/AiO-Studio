@@ -142,7 +142,7 @@ function docMac(duong) {
    bang Tesseract vie+eng (tesseract.js 5.1.1, WASM trong worker thread — khong khoa luong chinh, khong module native).
    Du lieu best_int dong goi san trong assets/ocr (vie 1,7 MB + eng 5,2 MB, da giai nen), KHONG tai tu mang, KHONG ghi.
    Do 29/09 vung chat 1447x666: 0,8-0,9 s/lan + nap 1,1 s lan dau; 3/4 cau tieng Viet khop tung chu (Windows: 0/4). */
-let tess = null // { w: Promise<Worker>, tatHen }
+let tess = null // { w: Promise<Worker>, tatHen, san } san = da khoi dong xong
 // Ban dong goi: tesseract.js chay trong worker_threads -> luong phu phai nap file THAT tren dia (package.json asarUnpack
 // node_modules/** + assets/ocr/**), khong nap tu ben trong app.asar.
 const moAsar = (p) => p.replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep)
@@ -150,8 +150,10 @@ function thuMucDuLieu() { return moAsar(path.join(__dirname, '..', 'assets', 'oc
 function duongWorker() {
   return moAsar(path.join(path.dirname(require.resolve('tesseract.js/package.json')), 'src', 'worker-script', 'node', 'index.js'))
 }
-function tatTess() {
-  if (!tess) return
+/* Dang khoi dong (hoac khoi dong bi TREO) thi khong bo: chua co worker de ma tat, bo di la lan sau mo them mot luong nua (~100 MB moi luong), qua han bao nhieu lan
+   la ro bay nhieu luong (28/12). ep = tat ca app. */
+function tatTess(ep) {
+  if (!tess || (!tess.san && ep !== true)) return
   const t = tess; tess = null
   clearTimeout(t.tatHen)
   t.w.then((w) => w.terminate()).catch(() => {})
@@ -165,16 +167,25 @@ function layTess() {
     // Duong chay dung: doc qua BO DEM (fs.readFile, truoc moi nhanh fetch), che do chi doc, tro vao assets/ocr
     // (vie.traineddata + eng.traineddata da giai nen).
     const w = createWorker(['vie', 'eng'], 1, { cachePath: thuMucDuLieu(), cacheMethod: 'readOnly', workerPath: duongWorker() })
-    tess = { w, tatHen: null }
-    w.catch(() => { if (tess && tess.w === w) tess = null })
+    const t = tess = { w, tatHen: null, san: false }
+    w.then(() => { t.san = true }, () => { if (tess === t) tess = null })
   }
   clearTimeout(tess.tatHen)
   tess.tatHen = setTimeout(tatTess, NGU_MS)
   return tess.w
 }
+/* 28/12 (soat): luong phu chet / treo thi `recognize` khong bao gio tra loi. Truoc day khong co han: vong doc chu nen cua Tim anh dung o tam do toi khi tat app,
+   bam 5 thi bang quay mai. Qua han -> nem loi; ben goi (docChu / docChuTu) bo bo doc do, lan sau mo cai moi. 120 giay: anh cuon dai tren may yeu van kip. */
+const TESS_HAN_MS = Number(process.env.AIO_OCR_HAN_MS) > 0 ? Number(process.env.AIO_OCR_HAN_MS) : 120000
+function nhanDang(png) {
+  let hen = null
+  const viec = (async () => { const w = await layTess(); return w.recognize(png) })()
+  viec.catch(() => {}) // loi den SAU khi da qua han: khong con ai nghe
+  const han = new Promise((_, rj) => { hen = setTimeout(() => rj(new Error('doc chu qua ' + Math.round(TESS_HAN_MS / 1000) + ' giay')), TESS_HAN_MS) })
+  return Promise.race([viec, han]).finally(() => clearTimeout(hen))
+}
 async function docTess(png) {
-  const w = await layTess()
-  const { data } = await w.recognize(png)
+  const { data } = await nhanDang(png)
   return { ok: true, dong: String(data.text || '').split('\n'), boDoc: 'tesseract' }
 }
 
@@ -218,8 +229,7 @@ async function docChuTu(png) {
   const t0 = Date.now()
   if (process.platform !== 'win32' && process.platform !== 'darwin') return { ok: false, loi: 'he dieu hanh chua ho tro' }
   try {
-    const w = await layTess()
-    const { data } = await w.recognize(png)
+    const { data } = await nhanDang(png)
     const dong = []
     for (const l of (data.lines || [])) {
       const tu = []
@@ -243,6 +253,6 @@ async function docChuTu(png) {
   }
 }
 
-function tatHet() { tatHost(); tatTess() }
+function tatHet() { tatHost(); tatTess(true) }
 
 module.exports = { docChu, docChuTu, tatHost: tatHet }

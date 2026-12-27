@@ -29,7 +29,7 @@ async function mayChu(kieu) {
     }
     if (req.url === '/tai') {
       dem.tai++
-      const du = kieu.hong ? Buffer.concat([BO_CAI.subarray(0, 1000), Buffer.from('X'), BO_CAI.subarray(1001)]) : BO_CAI
+      const du = kieu.hong ? Buffer.concat([BO_CAI.subarray(0, 1000), Buffer.from([BO_CAI[1000] ^ 255]), BO_CAI.subarray(1001)]) /* dao byte: thay bang 'X' thi 1/256 lan trung dung byte cu, file khong hong ma bai bao truot (28/12) */ : BO_CAI
       res.writeHead(200, { 'content-length': du.length })
       if (kieu.treo) { res.write(du.subarray(0, 500000)); return } // gui mot nua roi im
       let i = 0

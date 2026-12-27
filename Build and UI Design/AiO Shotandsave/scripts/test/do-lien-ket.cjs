@@ -174,7 +174,8 @@ function dung(duongNguon) {
     }
     kiem('6 link mau trong Cai dat deu chay (voi ten anh that)', hong.length === 0 && m.mod.MAU_LIEN_KET.length === 6, hong.join(' ; '))
     const settings = fs.readFileSync(path.join(ROOT, 'src', 'settings', 'settings.js'), 'utf8')
-    kiem('(chi kiem chu) Cai dat liet ke du 6 link giong module', m.mod.MAU_LIEN_KET.every((x) => settings.includes("'" + x.lenh + "'")), '')
+    // 23/11 anh bo muc "Dieu khien bang link" khoi Cai dat (28/12 sua bai do: truoc doi Cai dat liet ke du 6 link)
+    kiem('(chi kiem chu) Cai dat khong con liet ke link (anh bo 23/11)', !settings.includes('aioshot://'), '')
   }
 
   console.log('[6] Doi chung: bo hai chot chan "ngoai thu muc anh" trong lien-ket.js thi link doc hai PHAI lot')

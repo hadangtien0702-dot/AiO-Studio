@@ -157,11 +157,52 @@ function taoNhap(hien, treMs) {
 }
 window.luong.onNhap((d) => { if (dangQuay && dangQuay.nhap) dangQuay.nhap.them(d) })
 
+/* 28/12 HAM NONG bo nen H.264. Do tren may nha (RTX 3060): lan quay DAU TIEN sau khi mo app, bo nen cua card can ~1 giay moi ra byte dau. Trong luc do
+   trinh duyet chi giu ~11 khung roi vut cac khung sau -> video dung hinh 0,8-1,3 giay ngay tu giay 0,35 (3/3 lan nguoi deu bi, 4/4 lan da ham nong thi
+   khong). Nen cho bo nen chay thu tren mot canvas nho toi khi ra byte dau roi moi ghi that. Chay SONG SONG voi luc mo nguon man hinh: chi lan dau cham
+   them ~0,7 giay (dong ho dem chua chay nen nguoi quay biet), cac lan sau ~0,1 giay. Khong ton gi khi khong quay. Khong co H.264 / loi: bo qua. */
+let daNong = false
+async function hamNong() {
+  if (daNong) return
+  const mime = ['video/mp4;codecs=avc1.640033', 'video/mp4;codecs=avc1.640028'].find((t) => MediaRecorder.isTypeSupported(t))
+  if (!mime) return
+  const cv = document.createElement('canvas')
+  cv.width = 320; cv.height = 180
+  const cx = cv.getContext('2d', { alpha: false })
+  const luongThu = cv.captureStream(30)
+  let iv = null, hen = null
+  try {
+    const rec = new MediaRecorder(luongThu, { mimeType: mime, videoBitsPerSecond: 1500000 })
+    await new Promise((res) => {
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) { daNong = true; res() } }
+      rec.onerror = () => res()
+      hen = setTimeout(res, 6000) // do that: thuong 1,0-1,3 giay, co luc card ban toi hon 3 giay
+      rec.start(50)
+      let n = 0
+      iv = setInterval(() => { cx.fillStyle = n++ & 1 ? '#ffffff' : '#000000'; cx.fillRect(0, 0, 8, 8) }, 16) // canvas dung yen thi khong ra khung
+    })
+    if (rec.state !== 'inactive') rec.stop()
+  } catch (e) { /* khong ham nong duoc thi quay nhu cu */ } finally {
+    clearInterval(iv); clearTimeout(hen)
+    luongThu.getTracks().forEach((t) => t.stop())
+  }
+}
+
+const dangMo = new Map() // 28/12: id luot quay DANG MO NGUON -> ham bo ngay (main het han cho): dong moi nguon da mo, nguon den muon thi dong luc no toi, khong ghi
+
 window.batDauQuay = async function (q) {
   if (dangQuay) return { ok: false, loi: 'dang quay' }
   const t0 = performance.now()
+  const nong = q.hamNong === false ? null : hamNong()
   let st = null
   let mic = null, micLoi = null
+  let daBo = false, boNgay = null
+  const bo = new Promise((_, rj) => { boNgay = () => { daBo = true; rj(new Error('luot quay da bi bo luc dang mo nguon')) } })
+  bo.catch(() => {})
+  dangMo.set(q.id, boNgay)
+  const tatNguon = (s) => { if (s && s.getTracks) s.getTracks().forEach((t) => t.stop()) }
+  /** Cho mot buoc mo nguon, nhung bi bo thi thoi cho ngay; buoc do xong MUON thi dong luon thu no mo ra */
+  const doi = (p) => { p = Promise.resolve(p); p.then((x) => { if (daBo) tatNguon(x) }, () => {}); return Promise.race([p, bo]) }
   /* ☠️ 01/10 anh xem lai video thay "giut, nhu thieu fps". Do: file ghi 30 khung/giay nhung HINH THAT chi doi 5 lan/giay
      (bang dem: so nhay moi 12 lan man ve lai; file that cua anh: hinh doi moi 6 khung, 13 % khung co hinh moi).
      Goc: luong chay san cua CUNG man hinh dang xin toi da 5 khung/giay, va Chromium chia chung mot bo chup cho moi
@@ -172,16 +213,16 @@ window.batDauQuay = async function (q) {
   const trackNen = nen && nen.v.srcObject && nen.v.srcObject.getVideoTracks()[0]
   if (trackNen && q.nang !== false) {
     try {
-      await trackNen.applyConstraints({ frameRate: { max: q.fps } })
+      await doi(trackNen.applyConstraints({ frameRate: { max: q.fps } }))
       haNen = () => { trackNen.applyConstraints({ frameRate: { max: nen.c.fps } }).catch(() => {}) }
     } catch (e) { /* khong nang duoc thi van quay, chi la hinh se thua khung */ }
   }
   try {
-    st = await navigator.mediaDevices.getDisplayMedia({
+    st = await doi(navigator.mediaDevices.getDisplayMedia({
       // Tieng may: tat xu ly giong noi (khu vang/khu on/tu chinh am luong) + xin 2 kenh — mac dinh ra MONO da xu ly (do 01/10)
       audio: q.tieng ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 } : false,
       video: { width: { ideal: q.w }, height: { ideal: q.h }, frameRate: { ideal: q.fps, max: q.fps } },
-    })
+    }))
     /* 05/11 MICRO: xin thiet bi thu am. Loi (khong co micro / bi chan) KHONG lam hong luot quay: bo tieng micro, bao ve main. */
     if (q.mic && q.micGia) {
       /* CHI BAI DO: nguon am gia tao trong trang (bip 1 kHz theo mau cho truoc) thay cho thiet bi that — di tiep dung duong tron / tre / ghi nhu micro that. */
@@ -197,14 +238,16 @@ window.batDauQuay = async function (q) {
       } catch (e) { micLoi = (e && e.name) || 'loi' }
     } else if (q.mic) {
       try {
-        mic = await navigator.mediaDevices.getUserMedia({ video: false, audio: q.micXuLy === false
+        mic = await doi(navigator.mediaDevices.getUserMedia({ video: false, audio: q.micXuLy === false
           ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-          : { echoCancellation: false, noiseSuppression: true, autoGainControl: true } })
+          : { echoCancellation: false, noiseSuppression: true, autoGainControl: true } }))
       } catch (e) { micLoi = (e && e.name) || 'loi' }
     }
     const v = document.createElement('video')
     v.srcObject = st; v.muted = true
-    await v.play()
+    await doi(v.play())
+    await doi(nong)
+    dangMo.delete(q.id) // cho doi CUOI CUNG truoc khi ghi: tu day toi rec.start khong con await, bo luot nay la viec cua lenh dung thuong
     const vw = v.videoWidth || q.w, vh = v.videoHeight || q.h
     const kx = vw / q.dipW, ky = vh / q.dipH
     const sx = Math.max(0, Math.round(q.rect.x * kx)), sy = Math.max(0, Math.round(q.rect.y * ky))
@@ -345,15 +388,15 @@ window.batDauQuay = async function (q) {
     dangQuay = o
     return { ok: true, w: ow, h: oh, mime: rec.mimeType, duoi: /^video\/mp4/.test(rec.mimeType) ? 'mp4' : 'webm', tieng: coAm, mic: !!mic, micLoi, t0Epoch: o.t0Epoch, treHinh, msMo: Math.round(performance.now() - t0), nhip: !theoKhung ? 'dongho' : (q.nhip !== 'khung' && typeof MediaStreamTrackProcessor === 'function' ? 'xuly' : 'khung'), fps: q.fps, treTieng: treMs }
   } catch (e) {
-    if (st) st.getTracks().forEach((t) => t.stop())
-    if (mic) mic.getTracks().forEach((t) => t.stop())
-    haNen()
+    dangMo.delete(q.id)
+    tatNguon(st); tatNguon(mic)
+    if (!dangQuay) haNen() // co luot quay moi dang chay (luot nay mo xong muon) thi khong ha nhip nguon cua no
     return { ok: false, loi: (e && e.name) + ': ' + (e && e.message) }
   }
 }
 
 window.luong.onDungQuay(({ id }) => {
   const o = dangQuay
-  if (!o || o.id !== id) { window.luong.quayXong({ id, loi: 'khong co luot quay ' + id, ms: 0, khung: 0 }); return }
+  if (!o || o.id !== id) { const f = dangMo.get(id); if (f) f(); window.luong.quayXong({ id, loi: 'khong co luot quay ' + id, ms: 0, khung: 0 }); return }
   if (o.rec.state !== 'inactive') o.rec.stop()
 })

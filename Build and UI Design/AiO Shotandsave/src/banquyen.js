@@ -218,11 +218,10 @@ function taoBanQuyen({ doc, ghi, fetch, now = () => Date.now(), tenMay = 'May', 
       return daLuu ? { ok: true, trangThai: trangThai() } : { ok: true, chuaLuu: true, trangThai: trangThai() }
     }
     if (s.key === key && s.activationId && !s.thuHoi) return { ok: true, trangThai: trangThai() }
-    /* Dang giu ma KHAC tren may nay -> tra cho may cu truoc (khong thi mat 1 trong 2 cho). */
-    if (s.key && s.activationId && s.key !== key) {
-      const h = await huyTrong()
-      if (!h.ok) return { ok: false, loi: h.loi, trangThai: trangThai() }
-    }
+    /* Dang giu ma KHAC tren may nay: xin ma MOI truoc, duoc roi moi tra cho cua ma cu.
+       28/12 (soat): ban cu tra ma cu TRUOC -> ma moi go sai mot chu / rot mang la khach mat luon ma dang dung tot (het dung thu thi khoa chup). */
+    const maCu = s.key && s.activationId && s.key !== key ? { key: s.key, activationId: s.activationId, lan: 0 } : null
+    const xepTraCho = (moi) => { if (maCu) moi.choTra = (Array.isArray(moi.choTra) ? moi.choTra : []).concat([maCu]).slice(-5) }
     const r = await goi('activate', { key, label: String(tenMay).slice(0, 100), meta })
     if (r.mang && r.status >= 200 && r.status < 300 && r.json && r.json.id) {
       const lk = r.json.license_key || {}
@@ -232,7 +231,9 @@ function taoBanQuyen({ doc, ghi, fetch, now = () => Date.now(), tenMay = 'May', 
         hetHan: lk.expires_at || null, kiemLanCuoi: now(), thuHoi: false, lyDoMatMa: null,
         vinhVienKhongMay: false, sangLap: false,
       })
+      xepTraCho(moi)
       const daLuu = luu(moi)
+      if (daLuu) await traChoCu() // chua ghi duoc xuong dia (dia day) thi CHUA tra cho ma cu: app tat luc nay la mat ca hai ma. Lan kiemTra sau tra
       /* Polar da giu cho cua may nay. Chua ghi duoc xuong dia (dia day / mat quyen ghi): van dung duoc trong luot chay nay va
          lan doc sau ghi lai, nhung PHAI noi that — mo lai app truoc khi ghi duoc la mat kich hoat. */
       return daLuu ? { ok: true, trangThai: trangThai() } : { ok: true, chuaLuu: true, trangThai: trangThai() }
@@ -244,10 +245,33 @@ function taoBanQuyen({ doc, ghi, fetch, now = () => Date.now(), tenMay = 'May', 
         key, activationId: null, maHienThi: anMa(key), hetHan: null, kiemLanCuoi: now(),
         thuHoi: false, lyDoMatMa: null, vinhVienKhongMay: true, sangLap: false,
       })
+      xepTraCho(moi)
       const daLuu = luu(moi)
+      if (daLuu) await traChoCu()
       return { ok: true, canhBao: 'ma-het-han', chuaLuu: !daLuu, trangThai: trangThai() }
     }
     return { ok: false, loi, trangThai: trangThai() }
+  }
+
+  /* 28/12: tra cho tren Polar cho nhung ma CU da duoc thay bang ma moi (danh sach choTra trong file trang thai). Khong duoc (rot mang, may chu ban) thi giu
+     lai, lan kiemTra sau thu tiep; 404 = cho do khong con, coi nhu xong. Qua 30 lan van khong duoc thi thoi (khach go duoc bang trang khach hang cua Polar). */
+  let dangTra = null
+  function traChoCu() {
+    if (!dangTra) dangTra = traTrong().finally(() => { dangTra = null })
+    return dangTra
+  }
+  async function traTrong() {
+    for (const c of (napTrangThai().choTra || []).slice()) {
+      if (!c || !c.key || !c.activationId) continue
+      const r = await goi('deactivate', { key: c.key, activation_id: c.activationId })
+      const xong = r.mang && ((r.status >= 200 && r.status < 300) || r.status === 404)
+      const moi = napTrangThai() // doc lai: trong luc cho mang trang thai co the da doi
+      const ds = Array.isArray(moi.choTra) ? moi.choTra : []
+      const con = ds.map((x) => (x && x.activationId === c.activationId ? (xong || (x.lan || 0) >= 29 ? null : Object.assign({}, x, { lan: (x.lan || 0) + 1 })) : x)).filter(Boolean)
+      if (con.length) moi.choTra = con; else delete moi.choTra
+      luu(moi)
+      if (!r.mang) return // dang mat mang: khong thu tiep cac ma con lai
+    }
   }
 
   /** Go ma khoi may nay (tra cho cho may khac). */
@@ -275,6 +299,7 @@ function taoBanQuyen({ doc, ghi, fetch, now = () => Date.now(), tenMay = 'May', 
 
   /** Hoi lai Polar (toi da 3 ngay/lan, ep = bo qua han). Mat mang = giu nguyen. */
   async function kiemTra(ep = false) {
+    if (!dangKichHoat && (napTrangThai().choTra || []).length && !choGhi) await traChoCu() // napTrangThai vua thu ghi lai; van chua ghi duoc thi doi
     const s = napTrangThai()
     if (!s.key || !s.activationId || s.thuHoi) return { daHoi: false, trangThai: trangThai() }
     if (!ep && s.kiemLanCuoi && now() - s.kiemLanCuoi < KIEM_MOI && now() >= s.kiemLanCuoi) {

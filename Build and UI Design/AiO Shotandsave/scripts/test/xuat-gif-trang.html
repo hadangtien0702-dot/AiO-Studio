@@ -1,6 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>bai do xuat GIF</title></head>
 <body>
+<script src="ham-nong.js"></script>
 <script>
 'use strict'
 /* Trang cua bai do xuat GIF (06/10), nap trong cua so AN boi scripts/test/xuat-gif-main.cjs. Hai viec:
@@ -27,6 +28,7 @@ const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s +
 const tuB64 = (t) => { const s = atob(t); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u }
 
 window.taoMau = async (giay) => {
+  await window.hamNongThu()
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H
   const cx = cv.getContext('2d')
   veNen(cx); veSo(cx, 0)
