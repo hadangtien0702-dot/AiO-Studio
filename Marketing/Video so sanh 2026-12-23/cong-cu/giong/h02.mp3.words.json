@@ -1,0 +1,287 @@
+[
+ {
+  "w": "Round",
+  "start": 0.16,
+  "end": 0.4
+ },
+ {
+  "w": "two.",
+  "start": 0.56,
+  "end": 1.12
+ },
+ {
+  "w": "Stay",
+  "start": 1.28,
+  "end": 1.52
+ },
+ {
+  "w": "on",
+  "start": 1.6,
+  "end": 1.76
+ },
+ {
+  "w": "top!",
+  "start": 1.84,
+  "end": 2.48
+ },
+ {
+  "w": "Your",
+  "start": 2.8,
+  "end": 2.88
+ },
+ {
+  "w": "director",
+  "start": 3.08,
+  "end": 3.28
+ },
+ {
+  "w": "writes:",
+  "start": 3.36,
+  "end": 3.96
+ },
+ {
+  "w": "match",
+  "start": 4.16,
+  "end": 4.4
+ },
+ {
+  "w": "this",
+  "start": 4.48,
+  "end": 4.64
+ },
+ {
+  "w": "reference.",
+  "start": 4.92,
+  "end": 5.4
+ },
+ {
+  "w": "Capture,",
+  "start": 5.68,
+  "end": 6.32
+ },
+ {
+  "w": "mark",
+  "start": 6.48,
+  "end": 6.64
+ },
+ {
+  "w": "up,",
+  "start": 6.8,
+  "end": 7.12
+ },
+ {
+  "w": "copy",
+  "start": 7.28,
+  "end": 7.52
+ },
+ {
+  "w": "text.",
+  "start": 7.6,
+  "end": 8.2
+ },
+ {
+  "w": "That's",
+  "start": 8.4,
+  "end": 8.56
+ },
+ {
+  "w": "Snipping",
+  "start": 8.6,
+  "end": 8.88
+ },
+ {
+  "w": "Tool's",
+  "start": 8.96,
+  "end": 9.2
+ },
+ {
+  "w": "list.",
+  "start": 9.28,
+  "end": 9.84
+ },
+ {
+  "w": "Pin",
+  "start": 10.208,
+  "end": 10.24
+ },
+ {
+  "w": "on",
+  "start": 10.32,
+  "end": 10.4
+ },
+ {
+  "w": "top?",
+  "start": 10.48,
+  "end": 11.08
+ },
+ {
+  "w": "Not",
+  "start": 11.28,
+  "end": 11.44
+ },
+ {
+  "w": "on",
+  "start": 11.52,
+  "end": 11.6
+ },
+ {
+  "w": "it.",
+  "start": 11.68,
+  "end": 12.04
+ },
+ {
+  "w": "So",
+  "start": 12.24,
+  "end": 12.32
+ },
+ {
+  "w": "you",
+  "start": 12.4,
+  "end": 12.48
+ },
+ {
+  "w": "alt",
+  "start": 12.6,
+  "end": 12.72
+ },
+ {
+  "w": "tab.",
+  "start": 12.88,
+  "end": 13.44
+ },
+ {
+  "w": "And",
+  "start": 13.6,
+  "end": 13.76
+ },
+ {
+  "w": "alt",
+  "start": 13.84,
+  "end": 14.08
+ },
+ {
+  "w": "tab.",
+  "start": 14.24,
+  "end": 14.8
+ },
+ {
+  "w": "Again.",
+  "start": 15.04,
+  "end": 15.48
+ },
+ {
+  "w": "Now,",
+  "start": 15.84,
+  "end": 16.32
+ },
+ {
+  "w": "Shot",
+  "start": 16.4,
+  "end": 16.64
+ },
+ {
+  "w": "and",
+  "start": 16.72,
+  "end": 16.8
+ },
+ {
+  "w": "Save!",
+  "start": 16.88,
+  "end": 17.44
+ },
+ {
+  "w": "Click",
+  "start": 17.68,
+  "end": 17.84
+ },
+ {
+  "w": "a",
+  "start": 17.893,
+  "end": 17.947
+ },
+ {
+  "w": "shot,",
+  "start": 18,
+  "end": 18.36
+ },
+ {
+  "w": "and",
+  "start": 18.4,
+  "end": 18.48
+ },
+ {
+  "w": "it",
+  "start": 18.56,
+  "end": 18.64
+ },
+ {
+  "w": "floats",
+  "start": 18.76,
+  "end": 18.96
+ },
+ {
+  "w": "over",
+  "start": 19.16,
+  "end": 19.36
+ },
+ {
+  "w": "everything.",
+  "start": 19.64,
+  "end": 20.24
+ },
+ {
+  "w": "Premiere,",
+  "start": 20.32,
+  "end": 20.88
+ },
+ {
+  "w": "browser,",
+  "start": 21.12,
+  "end": 21.6
+ },
+ {
+  "w": "anything.",
+  "start": 21.88,
+  "end": 22.48
+ },
+ {
+  "w": "Knockout!",
+  "start": 22.72,
+  "end": 23.68
+ },
+ {
+  "w": "Shot",
+  "start": 23.84,
+  "end": 24
+ },
+ {
+  "w": "and",
+  "start": 24.08,
+  "end": 24.16
+ },
+ {
+  "w": "Save.",
+  "start": 24.24,
+  "end": 24.96
+ },
+ {
+  "w": "Every",
+  "start": 25.08,
+  "end": 25.2
+ },
+ {
+  "w": "shot,",
+  "start": 25.28,
+  "end": 25.84
+ },
+ {
+  "w": "within",
+  "start": 26,
+  "end": 26.16
+ },
+ {
+  "w": "reach.",
+  "start": 26.24,
+  "end": 26.96
+ }
+]

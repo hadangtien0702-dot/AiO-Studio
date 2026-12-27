@@ -1,0 +1,8 @@
+// node giong.mjs <ma,...|all> : thu giong tung hiep (bo qua hiep da co file). In so ky tu.
+import { existsSync, readFileSync } from "node:fs"; import { spawnSync, spawn } from "node:child_process"; import { homedir } from "node:os"; import { fileURLToPath } from "node:url"; import { dirname, join } from "node:path";
+const G = dirname(fileURLToPath(import.meta.url)); await import("./web/hiep.js"); const H = globalThis.HIEP, b = s => s.replace(/\*/g, "");
+export const loi = h => [`[announcer, energetic] Round ${h.so}. ${b(h.mo)}`, `[casual] ${b(h.kc)}`, h.ho ? `[deadpan] ${b(h.ho)}` : "", `[tired] ${h.dau.map(d => b(d[0])).join(" ")}`, "[confident, brighter] Now, Shot and Save!", `[warm] ${b(h.lam)}`, "[announcer, big] Knockout! [confident, warm] Shot and Save. Every shot, within reach."].filter(Boolean).join(" ");
+const ds = process.argv[2] === "all" ? Object.keys(H) : process.argv[2].split(","); let tong = 0, i = 0;
+await Promise.all([0, 1, 2].map(async () => { while (i < ds.length) { const m = ds[i++], f = join(G, "giong", `h${m}.mp3`); if (existsSync(f)) { console.log(m, "da co"); continue; } const t = loi(H[m]); tong += t.length;
+  const o = await new Promise(r => { let s = ""; const p = spawn(process.execPath, [join(homedir(), ".claude/skills/khung-video/tools/am-thanh/tts-timestamps.mjs"), t, f]); p.stdout.on("data", d => s += d); p.stderr.on("data", d => s += d); p.on("close", () => r(s.trim())); }); const w = existsSync(f + ".words.json") ? JSON.parse(readFileSync(f + ".words.json")) : []; console.log(m, w.length, "tu, het", w.at(-1)?.end, o.startsWith("OK") ? "" : o.slice(0, 160)); } }));
+console.log("tong ky tu gui:", tong);

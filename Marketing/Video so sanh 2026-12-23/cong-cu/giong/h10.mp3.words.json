@@ -1,0 +1,282 @@
+[
+ {
+  "w": "Round",
+  "start": 0.16,
+  "end": 0.4
+ },
+ {
+  "w": "ten.",
+  "start": 0.56,
+  "end": 1.16
+ },
+ {
+  "w": "Bring",
+  "start": 1.36,
+  "end": 1.52
+ },
+ {
+  "w": "it",
+  "start": 1.6,
+  "end": 1.76
+ },
+ {
+  "w": "back!",
+  "start": 2,
+  "end": 2.44
+ },
+ {
+  "w": "You",
+  "start": 2.8,
+  "end": 2.88
+ },
+ {
+  "w": "need",
+  "start": 2.96,
+  "end": 3.04
+ },
+ {
+  "w": "a",
+  "start": 3.12,
+  "end": 3.16
+ },
+ {
+  "w": "screenshot",
+  "start": 3.2,
+  "end": 3.76
+ },
+ {
+  "w": "from",
+  "start": 3.84,
+  "end": 3.92
+ },
+ {
+  "w": "yesterday.",
+  "start": 4,
+  "end": 4.76
+ },
+ {
+  "w": "Lightshot",
+  "start": 5.24,
+  "end": 5.52
+ },
+ {
+  "w": "says:",
+  "start": 5.76,
+  "end": 6.16
+ },
+ {
+  "w": "to",
+  "start": 6.32,
+  "end": 6.4
+ },
+ {
+  "w": "find",
+  "start": 6.48,
+  "end": 6.64
+ },
+ {
+  "w": "them",
+  "start": 6.72,
+  "end": 6.8
+ },
+ {
+  "w": "all,",
+  "start": 6.88,
+  "end": 7.24
+ },
+ {
+  "w": "you",
+  "start": 7.36,
+  "end": 7.44
+ },
+ {
+  "w": "need",
+  "start": 7.52,
+  "end": 7.6
+ },
+ {
+  "w": "an",
+  "start": 7.64,
+  "end": 7.68
+ },
+ {
+  "w": "account.",
+  "start": 7.76,
+  "end": 8.52
+ },
+ {
+  "w": "Sign",
+  "start": 8.88,
+  "end": 9.12
+ },
+ {
+  "w": "up.",
+  "start": 9.28,
+  "end": 9.68
+ },
+ {
+  "w": "Log",
+  "start": 9.84,
+  "end": 10.08
+ },
+ {
+  "w": "in.",
+  "start": 10.24,
+  "end": 10.773
+ },
+ {
+  "w": "Then",
+  "start": 10.827,
+  "end": 10.88
+ },
+ {
+  "w": "start",
+  "start": 11.04,
+  "end": 11.28
+ },
+ {
+  "w": "looking.",
+  "start": 11.72,
+  "end": 12.167
+ },
+ {
+  "w": "Now,",
+  "start": 12.24,
+  "end": 12.76
+ },
+ {
+  "w": "Shot",
+  "start": 12.8,
+  "end": 12.96
+ },
+ {
+  "w": "and",
+  "start": 13.04,
+  "end": 13.2
+ },
+ {
+  "w": "Save!",
+  "start": 13.4,
+  "end": 13.76
+ },
+ {
+  "w": "Shot",
+  "start": 14,
+  "end": 14.16
+ },
+ {
+  "w": "and",
+  "start": 14.24,
+  "end": 14.32
+ },
+ {
+  "w": "Save",
+  "start": 14.4,
+  "end": 14.64
+ },
+ {
+  "w": "needs",
+  "start": 14.72,
+  "end": 14.96
+ },
+ {
+  "w": "no",
+  "start": 15.12,
+  "end": 15.2
+ },
+ {
+  "w": "account.",
+  "start": 15.36,
+  "end": 16.08
+ },
+ {
+  "w": "Open",
+  "start": 16.16,
+  "end": 16.24
+ },
+ {
+  "w": "the",
+  "start": 16.32,
+  "end": 16.4
+ },
+ {
+  "w": "app,",
+  "start": 16.48,
+  "end": 16.747
+ },
+ {
+  "w": "and",
+  "start": 16.773,
+  "end": 16.8
+ },
+ {
+  "w": "your",
+  "start": 16.88,
+  "end": 17.04
+ },
+ {
+  "w": "latest",
+  "start": 17.16,
+  "end": 17.28
+ },
+ {
+  "w": "shots",
+  "start": 17.36,
+  "end": 17.68
+ },
+ {
+  "w": "come",
+  "start": 17.76,
+  "end": 18
+ },
+ {
+  "w": "right",
+  "start": 18.08,
+  "end": 18.24
+ },
+ {
+  "w": "back.",
+  "start": 18.32,
+  "end": 18.76
+ },
+ {
+  "w": "Knockout!",
+  "start": 19.04,
+  "end": 19.88
+ },
+ {
+  "w": "Shot",
+  "start": 20.16,
+  "end": 20.32
+ },
+ {
+  "w": "and",
+  "start": 20.4,
+  "end": 20.48
+ },
+ {
+  "w": "Save.",
+  "start": 20.56,
+  "end": 21.16
+ },
+ {
+  "w": "Every",
+  "start": 21.2,
+  "end": 21.44
+ },
+ {
+  "w": "shot,",
+  "start": 21.52,
+  "end": 22
+ },
+ {
+  "w": "within",
+  "start": 22.16,
+  "end": 22.32
+ },
+ {
+  "w": "reach.",
+  "start": 22.4,
+  "end": 23.04
+ }
+]

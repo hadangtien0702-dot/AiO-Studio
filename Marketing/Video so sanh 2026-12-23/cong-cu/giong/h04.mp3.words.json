@@ -1,0 +1,292 @@
+[
+ {
+  "w": "Round",
+  "start": 0.08,
+  "end": 0.32
+ },
+ {
+  "w": "four.",
+  "start": 0.48,
+  "end": 1.08
+ },
+ {
+  "w": "Go",
+  "start": 1.28,
+  "end": 1.52
+ },
+ {
+  "w": "long!",
+  "start": 1.68,
+  "end": 2.44
+ },
+ {
+  "w": "Your",
+  "start": 2.72,
+  "end": 2.8
+ },
+ {
+  "w": "client",
+  "start": 2.88,
+  "end": 3.12
+ },
+ {
+  "w": "wants",
+  "start": 3.2,
+  "end": 3.36
+ },
+ {
+  "w": "the",
+  "start": 3.44,
+  "end": 3.52
+ },
+ {
+  "w": "whole",
+  "start": 3.6,
+  "end": 3.84
+ },
+ {
+  "w": "page,",
+  "start": 4.04,
+  "end": 4.36
+ },
+ {
+  "w": "in",
+  "start": 4.48,
+  "end": 4.64
+ },
+ {
+  "w": "one",
+  "start": 4.72,
+  "end": 4.8
+ },
+ {
+  "w": "image.",
+  "start": 4.88,
+  "end": 5.52
+ },
+ {
+  "w": "Snipping",
+  "start": 5.84,
+  "end": 6.16
+ },
+ {
+  "w": "Tool",
+  "start": 6.24,
+  "end": 6.48
+ },
+ {
+  "w": "has",
+  "start": 6.56,
+  "end": 6.88
+ },
+ {
+  "w": "five",
+  "start": 7,
+  "end": 7.12
+ },
+ {
+  "w": "snip",
+  "start": 7.2,
+  "end": 7.44
+ },
+ {
+  "w": "types.",
+  "start": 7.52,
+  "end": 8.24
+ },
+ {
+  "w": "They're",
+  "start": 8.28,
+  "end": 8.48
+ },
+ {
+  "w": "all",
+  "start": 8.56,
+  "end": 8.64
+ },
+ {
+  "w": "on",
+  "start": 8.72,
+  "end": 8.8
+ },
+ {
+  "w": "this",
+  "start": 8.88,
+  "end": 9.04
+ },
+ {
+  "w": "page.",
+  "start": 9.24,
+  "end": 9.84
+ },
+ {
+  "w": "None",
+  "start": 10,
+  "end": 10.16
+ },
+ {
+  "w": "of",
+  "start": 10.2,
+  "end": 10.24
+ },
+ {
+  "w": "them",
+  "start": 10.32,
+  "end": 10.4
+ },
+ {
+  "w": "scrolls.",
+  "start": 10.48,
+  "end": 11.52
+ },
+ {
+  "w": "So",
+  "start": 11.56,
+  "end": 11.6
+ },
+ {
+  "w": "you",
+  "start": 11.68,
+  "end": 11.84
+ },
+ {
+  "w": "snip.",
+  "start": 11.92,
+  "end": 12.64
+ },
+ {
+  "w": "Scroll.",
+  "start": 12.92,
+  "end": 13.52
+ },
+ {
+  "w": "Snip.",
+  "start": 13.6,
+  "end": 14.32
+ },
+ {
+  "w": "And",
+  "start": 14.44,
+  "end": 14.56
+ },
+ {
+  "w": "glue",
+  "start": 14.72,
+  "end": 14.88
+ },
+ {
+  "w": "it",
+  "start": 14.92,
+  "end": 14.96
+ },
+ {
+  "w": "together.",
+  "start": 15.04,
+  "end": 15.84
+ },
+ {
+  "w": "Now,",
+  "start": 16,
+  "end": 16.48
+ },
+ {
+  "w": "Shot",
+  "start": 16.56,
+  "end": 16.72
+ },
+ {
+  "w": "and",
+  "start": 16.8,
+  "end": 16.88
+ },
+ {
+  "w": "Save!",
+  "start": 16.96,
+  "end": 17.68
+ },
+ {
+  "w": "Box",
+  "start": 17.76,
+  "end": 18
+ },
+ {
+  "w": "it,",
+  "start": 18.08,
+  "end": 18.4
+ },
+ {
+  "w": "press",
+  "start": 18.52,
+  "end": 18.64
+ },
+ {
+  "w": "nine,",
+  "start": 18.72,
+  "end": 19.12
+ },
+ {
+  "w": "and",
+  "start": 19.16,
+  "end": 19.2
+ },
+ {
+  "w": "scroll.",
+  "start": 19.36,
+  "end": 20.16
+ },
+ {
+  "w": "One",
+  "start": 20.24,
+  "end": 20.48
+ },
+ {
+  "w": "long",
+  "start": 20.64,
+  "end": 20.88
+ },
+ {
+  "w": "image.",
+  "start": 20.96,
+  "end": 21.6
+ },
+ {
+  "w": "Knockout!",
+  "start": 21.92,
+  "end": 22.64
+ },
+ {
+  "w": "Shot",
+  "start": 23.04,
+  "end": 23.2
+ },
+ {
+  "w": "and",
+  "start": 23.28,
+  "end": 23.36
+ },
+ {
+  "w": "Save.",
+  "start": 23.44,
+  "end": 24
+ },
+ {
+  "w": "Every",
+  "start": 24.16,
+  "end": 24.4
+ },
+ {
+  "w": "shot,",
+  "start": 24.48,
+  "end": 24.96
+ },
+ {
+  "w": "within",
+  "start": 25.12,
+  "end": 25.28
+ },
+ {
+  "w": "reach.",
+  "start": 25.36,
+  "end": 26.08
+ }
+]
