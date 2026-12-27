@@ -24,6 +24,7 @@ function polarGia(o = {}) {
     }
     if (url.includes('/customer-portal/downloadables/')) {
       if (opt.headers.Authorization !== 'Bearer phien') return j(401, {})
+      if (o.trang) return j(200, { items: o.trang[Number(new URL(url).searchParams.get('page')) - 1] || [], pagination: { max_page: o.trang.length } })
       return j(200, { items: o.files || [
         { file: { name: 'AiO-Shot-and-Save-Setup-0.11.2.exe', size: 96000000, checksum_sha256_hex: 'ab'.repeat(32), last_modified_at: '2026-11-23T05:00:00Z', download: { url: 'https://s3/gia/0.11.2', expires_at: 'x' } } },
         { file: { name: 'AiO-Shot-and-Save-0.11.2.dmg', size: 1, checksum_sha256_hex: 'cd', download: { url: 'https://s3/mac' } } },
@@ -67,6 +68,17 @@ async function chay(o, method, body, env = { POLAR_ACCESS_TOKEN: 'tok' }) {
   r = await chay({}, 'POST', 'khong phai json'); kiem('json hong -> 400', r.rs.statusCode === 400)
   r = await chay({}, 'POST', { key: '' }); kiem('thieu ma -> 400', r.rs.statusCode === 400)
   r = await chay({}, 'POST', 'x'.repeat(5000)); kiem('than qua to -> 400', r.rs.statusCode === 400)
+  // 28/12/2026: chon dung bo cai Shot & Save + dung so ban app xin
+  const tep = (name, ngay) => ({ file: { name, size: 1, checksum_sha256_hex: 'ef', created_at: ngay, download: { url: 'https://s3/' + encodeURIComponent(name) } } })
+  r = await chay({ files: [tep('AiO-Shot-and-Save-Setup-0.11.4.exe', '2026-12-01'), tep('AiO-Autocut-Setup-2.0.0.exe', '2026-12-20')] }, 'POST', { key: 'AIOSS-THAT' })
+  kiem('khach co them bo cai cua san pham khac, moi hon -> van tra Shot & Save', r.rs.body.ten === 'AiO-Shot-and-Save-Setup-0.11.4.exe', r.rs.body)
+  r = await chay({ files: [tep('AiO-Shot-and-Save-Setup-0.11.20.exe', '2026-12-20'), tep('AiO-Shot-and-Save-Setup-0.11.2.exe', '2026-11-23'), tep('AiO-Shot-and-Save-Setup-10.11.2.exe', '2026-12-25')] }, 'POST', { key: 'AIOSS-THAT', phien_ban: '0.11.2' })
+  kiem('xin 0.11.2 -> dung 0.11.2 (khong nham 0.11.20 / 10.11.2)', r.rs.body.ten === 'AiO-Shot-and-Save-Setup-0.11.2.exe', r.rs.body)
+  r = await chay({ files: [tep('AiO-Shot-and-Save-Setup-0.11.4.exe', '2026-12-01')] }, 'POST', { key: 'AIOSS-THAT', phien_ban: '0.12.0' })
+  kiem('ban xin chua co -> tra ban moi nhat dang co (app tu thay lech ban, khong cai)', r.rs.statusCode === 200 && r.rs.body.ten === 'AiO-Shot-and-Save-Setup-0.11.4.exe', r.rs.body)
+  r = await chay({ trang: [[tep('AiO-Shot-and-Save-Setup-0.11.4.exe', '2026-12-01')], [tep('AiO-Shot-and-Save-Setup-0.12.0.exe', '2026-12-27')]] }, 'POST', { key: 'AIOSS-THAT', phien_ban: '0.12.0' })
+  kiem('ban can nam o trang 2 cua danh sach -> van tim thay', r.rs.body.ten === 'AiO-Shot-and-Save-Setup-0.12.0.exe', r.rs.body)
+  r = await chay({}, 'POST', { key: 'AIOSS-THAT', phien_ban: '../../x' }); kiem('so ban la khong hop le -> bo qua, khong loi', r.rs.statusCode === 200)
   // doi chung: Polar gia het gio
   const xl = taoXuLy({ env: { POLAR_ACCESS_TOKEN: 'tok' }, hetGioMs: 200, fetch: (u, o) => new Promise((_, rj) => o.signal.addEventListener('abort', () => rj(new Error('abort')))) })
   const rs = res(); await xl(req('POST', { key: 'AIOSS-THAT' }), rs); await rs.cho

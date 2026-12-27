@@ -3,11 +3,12 @@
   Anh Tien: "khi co ban cap nhat moi... hien chu update now... bam vao chi can cho vai giay la ban moi tu dong update".
   Anh chon: CHI KHACH CO MA moi tai duoc (bo cai nam sau Polar, khong dat cong khai).
 
-  Luong: app POST { key, activation_id } (ma ban quyen dang dung tren may)
+  Luong: app POST { key, activation_id, phien_ban } (ma ban quyen dang dung tren may; phien_ban = so ban app muon tai, tu 28/12/2026, co the thieu)
      -> hoi Polar ma co that khong: POST /v1/customer-portal/license-keys/validate (cong khai, khong can token)
      -> ma "granted", thuoc mot trong 2 quyen loi ma cua minh -> lay customer_id
      -> tao phien khach bang POLAR_ACCESS_TOKEN: POST /v1/customer-sessions/ (can quyen customer_sessions:write)
-     -> doc file khach duoc tai: GET /v1/customer-portal/downloadables/ -> chon file .exe (Windows)
+     -> doc file khach duoc tai: GET /v1/customer-portal/downloadables/ -> chon bo cai .exe cua Shot & Save, uu tien DUNG so ban app xin,
+        khong co thi lay cai moi nhat (app tu so lai so ban + sha256, lech thi khong cai)
      -> tra { ten, kichThuoc, sha256, url, hetHan }. Link do Polar ky, song ~1 gio.
   Ham KHONG tra ma, khong ghi log ma (chi 6 ky tu cuoi).
   App tu so sha256 voi ban-moi.json tren web (nguon thu hai) truoc khi chay bo cai.
@@ -39,6 +40,10 @@ function doc(req, toiDa) {
   })
 }
 const duoi = (k) => String(k || '').slice(-6)
+/* Khach co the co file cua san pham khac hoac nhieu ban cu trong cung danh sach tai cua Polar: chi nhan bo cai Shot & Save. */
+const laBoCai = (x) => !!x && /shot.*save.*\.exe$/i.test(x.name || '') && !!x.download && !!x.download.url
+/* Ten file co DUNG so ban nay (0.11.2 khong khop 0.11.20 hay 10.11.2)? */
+const dungBan = (ten, ban) => new RegExp('(^|[^0-9.])' + ban.replace(/\./g, '\\.') + '(?!\\.?[0-9])').test(String(ten || ''))
 
 function taoXuLy(tuy = {}) {
   const d = Object.assign({ env: process.env, fetch: (...a) => fetch(...a), hetGioMs: 8000 }, tuy)
@@ -56,6 +61,7 @@ function taoXuLy(tuy = {}) {
     try { body = JSON.parse((await doc(req, TOI_DA_BYTE)).toString('utf8')) } catch (_) { return tra(res, 400, { loi: 'json-sai' }) }
     const key = body && typeof body.key === 'string' ? body.key.trim() : ''
     const act = body && typeof body.activation_id === 'string' ? body.activation_id.trim() : ''
+    const ban = body && typeof body.phien_ban === 'string' && /^\d{1,4}(\.\d{1,4}){1,3}$/.test(body.phien_ban.trim()) ? body.phien_ban.trim() : ''
     if (!key || key.length > 200 || act.length > 100) return tra(res, 400, { loi: 'thieu-ma' })
     const e = d.env
     if (!e.POLAR_ACCESS_TOKEN) { console.error('thieu POLAR_ACCESS_TOKEN'); return tra(res, 503, { loi: 'chua-cau-hinh' }) }
@@ -82,11 +88,16 @@ function taoXuLy(tuy = {}) {
       })
       if (s.status !== 201 && s.status !== 200 || !s.j || !s.j.token) { console.error('customer-sessions ' + s.status); return tra(res, 502, { loi: 'polar-loi' }) }
       // 3. File khach duoc tai
-      const f = await goi(API + '/customer-portal/downloadables/?limit=50', { headers: { Accept: 'application/json', Authorization: 'Bearer ' + s.j.token } })
-      if (f.status !== 200 || !f.j) { console.error('downloadables ' + f.status); return tra(res, 502, { loi: 'polar-loi' }) }
-      const ds = (f.j.items || []).map((x) => x && x.file).filter((x) => x && /\.exe$/i.test(x.name || '') && x.download && x.download.url)
+      let ds = []
+      for (let trang = 1, het = 1; trang <= het && trang <= 5; trang++) {
+        const f = await goi(API + '/customer-portal/downloadables/?limit=100&page=' + trang, { headers: { Accept: 'application/json', Authorization: 'Bearer ' + s.j.token } })
+        if (f.status !== 200 || !f.j) { console.error('downloadables ' + f.status); return tra(res, 502, { loi: 'polar-loi' }) }
+        ds = ds.concat((f.j.items || []).map((x) => x && x.file).filter(laBoCai))
+        if (ban && ds.some((x) => dungBan(x.name, ban))) break
+        het = (f.j.pagination && f.j.pagination.max_page) || 1
+      }
       ds.sort((a, b) => String(b.created_at || b.last_modified_at || '').localeCompare(String(a.created_at || a.last_modified_at || '')))
-      const file = ds[0]
+      const file = (ban && ds.find((x) => dungBan(x.name, ban))) || ds[0]
       if (!file) { console.log('ma ...' + duoi(key) + ': khong thay bo cai Windows'); return tra(res, 404, { loi: 'khong-co-bo-cai' }) }
       console.log('ma ...' + duoi(key) + ': cap link ' + file.name)
       return tra(res, 200, { ten: file.name, kichThuoc: file.size, sha256: file.checksum_sha256_hex || null, url: file.download.url, hetHan: file.download.expires_at || null })

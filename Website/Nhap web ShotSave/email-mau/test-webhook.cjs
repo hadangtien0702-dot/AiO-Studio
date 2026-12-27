@@ -94,7 +94,7 @@ const mauMa = (o = {}) => Object.assign({ customer_id: 'cus-1', key: KHOA, statu
   k = await chay({ type: 'order.paid', data: order({ product: { name: 'AiO Shot & Save Tester' } }) })
   t('don san pham Tester -> thu ghi 1 may (HTML + ban chu), khong con 2 may', k.gui[0] && k.gui[0].thu.html.includes('Dùng trên 1 máy') && !k.gui[0].thu.html.includes('2 máy') && k.gui[0].thu.text.includes('1 máy') && !k.gui[0].thu.text.includes('2 máy'))
   k = await chay({ type: 'order.paid', data: order({ product: { name: 'AiO Shot & Save' }, billing_address: { country: 'US' } }) })
-  t('don san pham ban that -> van ghi 2 may', k.gui[0] && k.gui[0].thu.html.includes('Works on 2 computers') && !k.gui[0].thu.html.includes('1 computer'))
+  t('don san pham ban that -> ghi 1 may (anh chot 07/11: mot ma la mot may)', k.gui[0] && k.gui[0].thu.html.includes('Works on 1 computer') && !k.gui[0].thu.html.includes('2 computers'))
   k = await chay({ type: 'order.paid', data: order({ product: { name: 'aio shot & save TESTER' }, billing_address: { country: 'US' } }) })
   t('Tester tieng Anh -> Works on 1 computer', k.gui[0] && k.gui[0].thu.html.includes('Works on 1 computer') && !k.gui[0].thu.html.includes('2 computers'))
   k = await chay({ type: 'order.created', data: order() })
@@ -108,7 +108,7 @@ const mauMa = (o = {}) => Object.assign({ customer_id: 'cus-1', key: KHOA, statu
 
   let lan = 0
   k = await chay({ type: 'order.paid', data: order() }, { fetch: async () => ({ ok: true, json: async () => ({ items: ++lan < 3 ? [] : [mauMa()], pagination: { max_page: 1 } }) }), d: { nganSachMs: 2000 } })
-  t('ma tao cham (xuat hien o lan thu 3) van lay duoc va gui', k.code === 200 && k.gui.length === 1 && lan === 3, 'code=' + k.code + ' lan=' + lan)
+  t('duong lui: ma tao cham (chua co ngay lan hoi dau) van lay duoc va gui', k.code === 200 && k.gui.length === 1 && lan === 3, 'code=' + k.code + ' lan=' + lan)
   k = await chay({ type: 'order.paid', data: order() }, { fetch: khoKey([]) })
   t('khong bao gio thay ma -> 500 (de Polar thu lai), khong gui', k.code === 500 && k.gui.length === 0)
   k = await chay({ type: 'order.paid', data: order() }, { fetch: khoKey([mauMa({ customer_id: 'cus-KHAC' })]) })
@@ -116,7 +116,55 @@ const mauMa = (o = {}) => Object.assign({ customer_id: 'cus-1', key: KHOA, statu
   k = await chay({ type: 'order.paid', data: order() }, { fetch: khoKey([mauMa({ created_at: new Date(Date.now() - 3600e3).toISOString() })]) })
   t('ma cu hon don 1 gio (cua lan mua truoc) khong lay nham, 500', k.code === 500 && k.gui.length === 0)
   k = await chay({ type: 'order.paid', data: order() }, { fetch: khoKey([mauMa({ key: 'AIOSS-CU', created_at: new Date(Date.now() - 60e3).toISOString() }), mauMa({ key: 'AIOSS-MOI' })]) })
-  t('co nhieu ma cua khach -> lay ma MOI nhat', k.gui[0] && k.gui[0].thu.html.includes('AIOSS-MOI') && !k.gui[0].thu.html.includes('AIOSS-CU'))
+  t('duong lui: ma cap TRUOC khi don nay ra doi 1 phut (cua don truoc) bi bo, lay dung ma cua don nay', k.gui[0] && k.gui[0].thu.text.includes('AIOSS-MOI') && !k.gui[0].thu.text.includes('AIOSS-CU'), k.code + ' gui ' + k.gui.length)
+  k = await chay({ type: 'order.paid', data: order() }, { fetch: khoKey([mauMa({ key: 'AIOSS-CU', created_at: new Date(Date.now() - 60e3).toISOString() })]) })
+  t('duong lui: ma cua don nay chua cap, chi co ma cua don truoc 1 phut -> KHONG gui nham, 500', k.code === 500 && k.gui.length === 0, k.code + ' gui ' + k.gui.length)
+  k = await chay({ type: 'order.paid', data: order() }, { fetch: khoKey([mauMa({ key: 'AIOSS-1' }), mauMa({ key: 'AIOSS-2' })]) })
+  t('duong lui: hai ma cap cung luc -> KHONG doan, 500 (truoc 28/12: lay cai moi nhat)', k.code === 500 && k.gui.length === 0, k.code + ' gui ' + k.gui.length)
+  {
+    const r0 = Readable.from([Buffer.from('{"a":')]); const treo = new Readable({ read() {} }); treo.push(Buffer.from('{"type":')); treo.method = 'POST'; treo.headers = {}
+    const luc0 = Date.now(), rr = res(); await hook.taoXuLy({ env: ENV, docMs: 200 })(treo, rr); r0.destroy(); treo.destroy()
+    t('ben gui giu ket noi khong gui het than -> tra 408 dung han, khong treo', rr.statusCode === 408 && Date.now() - luc0 < 1000, rr.statusCode + ' ' + (Date.now() - luc0) + ' ms')
+  }
+
+  // 28/12/2026: Polar gia day du (phien khach + quyen loi theo don + ma theo id)
+  const polar = (o) => async (u, opt) => {
+    const j = (s, b) => ({ ok: s < 400, status: s, json: async () => b })
+    const url = new URL(u)
+    if (url.pathname === '/v1/customer-sessions/') {
+      if (o.phienLoi) return j(o.phienLoi, {})
+      return opt.method === 'POST' && JSON.parse(opt.body).customer_id === 'cus-1' && opt.headers.Authorization === 'Bearer oat_test' ? j(201, { token: 'phien-1' }) : j(401, {})
+    }
+    if (url.pathname === '/v1/customer-portal/benefit-grants/') {
+      if (opt.headers.Authorization !== 'Bearer phien-1') return j(401, {})
+      const ds = o.cap.filter((x) => x.order_id === url.searchParams.get('order_id'))
+      return j(200, { items: ds.map((x) => ({ order_id: x.order_id, is_granted: !x.chua, is_revoked: !!x.thuHoi, properties: { license_key_id: x.kid } })), pagination: { max_page: 1 } })
+    }
+    const m = /^\/v1\/customer-portal\/license-keys\/([^/]+)$/.exec(url.pathname)
+    if (m) { const x = o.cap.find((y) => y.kid === m[1]); return x && opt.headers.Authorization === 'Bearer phien-1' ? j(200, { id: x.kid, key: x.key, status: 'granted' }) : j(404, {}) }
+    if (url.pathname === '/v1/license-keys/') return j(200, { items: o.cap.map((x) => mauMa({ key: x.key })), pagination: { max_page: 1 } })
+    return j(500, {})
+  }
+  const A = '7f1c2a9e-0000-4000-8000-00000000000a', B = '7f1c2a9e-0000-4000-8000-00000000000b'
+  const cap = [{ order_id: A, kid: 'k-a', key: 'AIOSS-CUA-A' }, { order_id: B, kid: 'k-b', key: 'AIOSS-CUA-B' }]
+  const kA = await chay({ type: 'order.paid', data: order({ id: A }) }, { fetch: polar({ cap }) })
+  const kB = await chay({ type: 'order.paid', data: order({ id: B }) }, { fetch: polar({ cap }) })
+  t('hai don sat nhau cua cung khach: thu nao mang dung ma cua don do', kA.gui[0] && kB.gui[0] && kA.gui[0].thu.text.includes('AIOSS-CUA-A') && !kA.gui[0].thu.text.includes('AIOSS-CUA-B') && kB.gui[0].thu.text.includes('AIOSS-CUA-B') && !kB.gui[0].thu.text.includes('AIOSS-CUA-A'))
+  k = await chay({ type: 'order.paid', data: order({ id: B }) }, { fetch: polar({ cap: [cap[0], Object.assign({ chua: true }, cap[1])] }) })
+  t('ma cua don nay chua cap xong -> 500 cho lan sau, KHONG gui nham ma cua don truoc', k.code === 500 && k.gui.length === 0, k.code + ' gui ' + k.gui.length)
+  k = await chay({ type: 'order.paid', data: order({ id: A }) }, { fetch: polar({ cap: [cap[0]], phienLoi: 403 }) })
+  t('token thieu quyen tao phien khach -> di duong lui, van gui dung ma duy nhat', k.code === 200 && k.gui[0].thu.text.includes('AIOSS-CUA-A'), k.code)
+  let t0 = Date.now()
+  k = await chay({ type: 'order.paid', data: order() }, { fetch: () => new Promise(() => {}), d: { tongMs: 500, nganSachMs: 300, deSmtpMs: 100 } })
+  t('Polar khong tra loi -> dung han, tra 500 (khong treo qua 10 giay)', k.code === 500 && Date.now() - t0 < 1500, (Date.now() - t0) + ' ms')
+  t0 = Date.now()
+  k = await chay({ type: 'order.paid', data: order() }, { fetch: async () => ({ ok: true, json: () => new Promise(() => {}) }), d: { tongMs: 500, nganSachMs: 300, deSmtpMs: 100 } })
+  t('Polar tra dau roi dung giua than -> dung han, tra 500', k.code === 500 && Date.now() - t0 < 1500, (Date.now() - t0) + ' ms')
+  let hanNhan = null
+  k = await chay({ type: 'order.paid', data: order({ id: A }) }, { fetch: polar({ cap }), d: { tongMs: 2000, deSmtpMs: 500, guiSmtp: async (c, th2, tuy) => { hanNhan = tuy } } })
+  t('phan gui thu nhan dung thoi gian CON LAI cua han chung', k.code === 200 && hanNhan && hanNhan.hanMs > 0 && hanNhan.hanMs <= 2000, JSON.stringify(hanNhan))
+  const maThu = (x) => (/Message-ID: <([^>]+)>/.exec(hook.mimeThu(Object.assign({ from: 'gui@example.com', to: 'a@b.c', ten: 'x' }, x))) || [])[1]
+  t('cung don + cung ngay -> cung Message-ID; khong co don thi ngau nhien', kA.gui[0].thu.maThu && maThu(kA.gui[0].thu) === maThu(kA.gui[0].thu) && kA.gui[0].thu.maThu !== kB.gui[0].thu.maThu && maThu({ subject: '', html: '', text: '' }) !== maThu({ subject: '', html: '', text: '' }), kA.gui[0].thu.maThu)
   k = await chay({ type: 'order.paid', data: order() }, { fetch: async () => ({ ok: false, status: 401, json: async () => ({}) }) })
   t('Polar tu choi token (401) -> 500, khong gui', k.code === 500 && k.gui.length === 0)
   k = await chay({ type: 'order.paid', data: order() }, { smtpLoi: true })
@@ -153,7 +201,7 @@ const mauMa = (o = {}) => Object.assign({ customer_id: 'cus-1', key: KHOA, statu
   })
   await new Promise(r => srv.listen(0, '127.0.0.1', r))
   const cong = srv.address().port
-  const cfg = { host: '127.0.0.1', port: cong, user: 'gui@example.com', pass: 'mat khau 16 ky tu', ten: 'AiO Studio', bcc: 'toi@example.com', tls: { rejectUnauthorized: false } }
+  const cfg = { host: '127.0.0.1', port: cong, user: 'gui@example.com', pass: 'mat khau 16 ky tu', ten: 'AiO Studio', bcc: 'toi@example.com', tls: { rejectUnauthorized: false, servername: 'localhost' } } // Node 26 khong nhan dia chi IP lam servername
   const dd = hook.dungThu(order(), KHOA, {})
   await hook.guiSmtp(cfg, dd)
   await new Promise(r => setTimeout(r, 150))   // QUIT con tren duong toi may chu gia khi ham vua tra ve
@@ -176,6 +224,13 @@ const mauMa = (o = {}) => Object.assign({ customer_id: 'cus-1', key: KHOA, statu
   let loiDuoc = false
   try { await hook.guiSmtp(Object.assign({}, cfg, { port: cong }), dd, { timeoutMs: 800 }) } catch (e) { loiDuoc = true }
   t('may chu tat -> bao loi (khong treo)', loiDuoc)
+  // 28/12: may chu cham nhung van NOI CHUYEN deu (moi 100 ms mot dong) -> timeout im lang khong bao gio no, chi han tuyet doi moi cuu
+  const lai = tls.createServer({ key: fs.readFileSync(path.join(tam, 'k.pem')), cert: fs.readFileSync(path.join(tam, 'c.pem')) }, s => { s.on('error', () => {}); s.write('220 gia\r\n'); s.once('data', () => { const iv = setInterval(() => { if (s.destroyed) clearInterval(iv); else s.write('250-cham\r\n') }, 100) }) })
+  await new Promise(r => lai.listen(0, '127.0.0.1', r))
+  const luc = Date.now(); let ly = ''
+  try { await hook.guiSmtp(Object.assign({}, cfg, { port: lai.address().port }), dd, { timeoutMs: 5000, hanMs: 600 }) } catch (e) { ly = e.message }
+  t('may chu noi chuyen deu ma khong xong -> dung dung han tuyet doi', ly === 'SMTP qua han' && Date.now() - luc < 1500, ly + ' ' + (Date.now() - luc) + ' ms')
+  lai.close()
   fs.rmSync(tam, { recursive: true, force: true })
 
   console.log('\nKET QUA: ' + dat + ' DAT / ' + hong + ' HONG')
