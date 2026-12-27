@@ -125,3 +125,6 @@ scripts/brain-map/server.log
 # 21/09/2026: thu muc tai ve cua panel Video Download khi test (video bi chan boi *.mp4, con lai la .autocut-nghe.json vo dung khi thieu video)
 /Test Media/file pr for test/AiO Studio Download/
 /Test Media/file pr for test/Video Download/
+
+# Tri nho rieng cua anh Tien (kho cong khai, khong dua len)
+tri-nho/
