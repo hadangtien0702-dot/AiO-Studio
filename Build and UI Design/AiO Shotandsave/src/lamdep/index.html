@@ -6,6 +6,9 @@
         content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline' 'self' file:; font-src file:; script-src 'self'" />
   <title>AiO Shot &amp; Save</title>
   <link rel="stylesheet" href="../../assets/tokens.css" />
+  <link rel="stylesheet" href="../../assets/phim.css" />
+  <link rel="stylesheet" href="../../assets/chuan-canvas.css" />
+  <link rel="stylesheet" href="../../assets/bo-nut.css" />
   <link rel="stylesheet" href="lamdep.css" />
 </head>
 <body>
@@ -55,21 +58,23 @@
         </div>
 
         <div class="nhom">
-          <label class="hang"><span class="nhan-hang" data-i18n="ld.le"></span><input id="s-le" type="range" min="0" max="30" step="1" /><output id="o-le"></output></label>
-          <label class="hang"><span class="nhan-hang" data-i18n="ld.bo"></span><input id="s-bo" type="range" min="0" max="20" step="1" /><output id="o-bo"></output></label>
-          <label class="hang"><span class="nhan-hang" data-i18n="ld.bong"></span><input id="s-bong" type="range" min="0" max="100" step="1" /><output id="o-bong"></output></label>
+          <label class="hang"><span class="nhan-hang" data-i18n="ld.le"></span><input id="s-le" type="range" class="truot" min="0" max="30" step="1" /><output id="o-le"></output></label>
+          <label class="hang"><span class="nhan-hang" data-i18n="ld.bo"></span><input id="s-bo" type="range" class="truot" min="0" max="20" step="1" /><output id="o-bo"></output></label>
+          <label class="hang"><span class="nhan-hang" data-i18n="ld.bong"></span><input id="s-bong" type="range" class="truot" min="0" max="100" step="1" /><output id="o-bong"></output></label>
         </div>
       </div>
 
       <footer id="chan">
         <div id="tt" role="status"><span id="tt-nhan"></span><span id="tt-ten"></span></div>
         <div class="nut-hang">
-          <button id="btn-chep" class="nut" data-i18n="ld.chep"></button>
-          <button id="btn-luu" class="nut chinh" data-i18n="ld.luu"></button>
+          <!-- icon + chu: chu nam trong span de cho dich khong xoa icon -->
+          <button id="btn-chep" class="nut"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="ld.chep"></span></button>
+          <button id="btn-luu" class="nut chinh"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span data-i18n="ld.luu"></span></button>
         </div>
       </footer>
     </aside>
   </main>
+  <script src="../../assets/truot.js"></script>
   <script src="render.js"></script>
   <script src="lamdep.js"></script>
 </body>

@@ -6,6 +6,9 @@
         content="default-src 'none'; img-src data: blob: file:; style-src 'unsafe-inline' 'self' file:; font-src file:; script-src 'self'" />
   <title>AiO Shot &amp; Save</title>
   <link rel="stylesheet" href="../../assets/tokens.css" />
+  <link rel="stylesheet" href="../../assets/phim.css" />
+  <link rel="stylesheet" href="../../assets/chuan-canvas.css" />
+  <link rel="stylesheet" href="../../assets/bo-nut.css" />
   <link rel="stylesheet" href="tim-anh.css" />
 </head>
 <body>
@@ -26,7 +29,10 @@
   </header>
 
   <div id="toolbar">
-    <input id="o-tim" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="ta.timGoiY" />
+    <div class="o-tim-hop">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="o-tim" class="o-cv" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="ta.timGoiY" />
+    </div>
     <div class="hang-chon">
       <div class="chon-nhom" id="nhom-loai">
         <button class="chon-nut active" data-loai="tat-ca" data-i18n="ta.loaiTatCa">Tất cả</button>

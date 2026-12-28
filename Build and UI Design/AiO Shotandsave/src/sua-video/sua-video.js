@@ -207,6 +207,7 @@ function capNhatThanhNen() {
   $('r-le').value = nen.le; $('v-le').textContent = nen.le + '%'
   $('r-bo').value = nen.bo; $('v-bo').textContent = nen.bo + '%'
   $('r-bong').value = nen.bong; $('v-bong').textContent = nen.bong
+  if (window.toTruot) window.toTruot() // assets/truot.js: to cam phan da keo
 }
 for (const [id, k, vid] of [['r-le', 'le', 'v-le'], ['r-bo', 'bo', 'v-bo'], ['r-bong', 'bong', 'v-bong']]) {
   $(id).addEventListener('input', () => { nen[k] = Number($(id).value); $(vid).textContent = nen[k] + (k === 'bong' ? '' : '%'); datBoVe() })

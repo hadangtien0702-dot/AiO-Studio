@@ -276,7 +276,7 @@ const gioiHanXo = () => { const r = frame.getBoundingClientRect(); return { top:
 const LAM_LAI_DUOC = () => mode === 've'
 /* Dat pop canh nut: xuong duoi neu du cho, khong thi len tren (cho nao rong hon); keo ngang cho khong tran gioi han. */
 function xepXo(nut, pop) {
-  const gh = gioiHanXo(), gap = 10
+  const gh = gioiHanXo(), gap = 14
   pop.classList.remove('len', 'ngang'); pop.style.removeProperty('--dx')
   const r = nut.getBoundingClientRect()
   let cao = pop.offsetHeight

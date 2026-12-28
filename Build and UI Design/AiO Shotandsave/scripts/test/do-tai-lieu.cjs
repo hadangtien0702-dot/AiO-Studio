@@ -228,7 +228,8 @@ app.whenReady().then(async () => {
     headerH: document.getElementById('tieu-de').getBoundingClientRect().height, body: cs('body').fontFamily, nut: cs('#xuat-html').fontFamily, o: cs('#tieu-doc').fontFamily,
     chinh: document.querySelectorAll('.nut.chinh').length, nutH: document.getElementById('xuat-md').getBoundingClientRect().height, bg: cs('#xuat-html').backgroundColor, bgMd: cs('#xuat-md').backgroundColor } })()`)
   // 07/12 anh doi chuan sang CANVAS (assets/chuan-canvas.css): thanh tren 72 (khoi noi 40 + le 16 x 2), nut trong thanh vien thuoc 32. Truoc: header 46 nhu man Cai dat.
-  ok('4.2 thanh tren cao 72px, nut xuat phu cao 32px (chuan Canvas)', Math.round(kieu.headerH) === 72 && Math.round(kieu.nutH) === 32, kieu.headerH + 'px / ' + kieu.nutH + 'px')
+  // 28/12: nut lay tu bo chung assets/bo-nut.css, cao 34
+  ok('4.2 thanh tren cao 72px, nut xuat phu cao 34px (bo nut chung)', Math.round(kieu.headerH) === 72 && Math.round(kieu.nutH) === 34, kieu.headerH + 'px / ' + kieu.nutH + 'px')
   ok('4.3 nut + o nhap ke thua font cua trang (khong bi Arial)', kieu.nut === kieu.body && kieu.o === kieu.body, kieu.nut)
   ok('4.4 chi MOT nut chinh (cam): Xuat HTML; hai nut kia khong cam', kieu.chinh === 1 && kieu.bg !== kieu.bgMd, kieu.bg + ' vs ' + kieu.bgMd)
   const tran = await js2("({ ngang: document.documentElement.scrollWidth <= window.innerWidth, doc: document.documentElement.scrollHeight <= window.innerHeight + 1 })")

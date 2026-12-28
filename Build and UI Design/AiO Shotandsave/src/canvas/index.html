@@ -6,6 +6,7 @@
         content="default-src 'none'; media-src file:; img-src data: aioshot: file:; style-src 'unsafe-inline' 'self' file:; font-src file:; script-src 'self'" />
   <title>AiO Shot &amp; Save · Canvas</title>
   <link rel="stylesheet" href="../../assets/tokens.css" />
+  <link rel="stylesheet" href="../../assets/phim.css" />
   <!-- 12/10 CANVAS Y TUONG (main: src/main.js khoi "CANVAS Y TUONG" + src/canvas-kho.js). Anh duyet ban mau nhap/canvas-miro.html
        ("ok roi ... build di em") sau khi che ban o mau phang "xau qua creative hon di em". Giu dung 4 y cua ban mau:
        KHUNG la THU MUC (tai thu muc mau rieng mang ten, so dem nay khi tha anh vao) · ANH la TAM IN (vien trang, nam hoi nghieng,
@@ -56,13 +57,14 @@
     .o.nang { cursor: grabbing; transition: none; transform: rotate(0deg) scale(1.06); box-shadow: 0 18px 40px rgb(0 0 0 / 60%); z-index: 900001 !important; }
     .o.chon { outline: 2px solid var(--accent); outline-offset: 4px; transform: rotate(0deg); }
     .o.bay { transform: translate(var(--ix, 0px), var(--iy, 0px)) scale(.12) rotate(50deg); opacity: 0; }
-    .noi { position: fixed; z-index: 20; background: rgb(24 24 24 / 90%); border: 1px solid rgb(255 255 255 / 10%); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgb(0 0 0 / 45%); }
+    /* 28/12: thanh, nut, bang noi mac ao "mat phim" chung (assets/phim.css). Kich thuoc giu nguyen: bai test:canvas* do chong lan theo so nay. */
+    .noi { position: fixed; z-index: 20; background: var(--ban-nen); border: 1px solid transparent; background-clip: border-box; box-shadow: var(--ban-bong); }
     .ten { left: 16px; top: 16px; height: 40px; border-radius: 12px; display: flex; align-items: center; gap: 9px; padding: 0 14px 0 11px; }
     .ten b { font-size: 14px; font-weight: 800; }
     .ten span { color: var(--text-3); }
     .thanh { left: 50%; bottom: 18px; transform: translateX(-50%); height: 46px; border-radius: 23px; display: flex; align-items: center; gap: 4px; padding: 0 8px; }
     .thanh button { height: 32px; padding: 0 12px; border-radius: 16px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; gap: 7px; font-weight: 600; white-space: nowrap; }
-    .thanh button:hover { background: var(--bg-5); }
+    .thanh button:hover { background: var(--phim-nen-re); box-shadow: var(--phim-bong-nho); }
     .thanh .vach { width: 1px; height: 20px; background: rgb(255 255 255 / 10%); margin: 0 4px; }
     .thanh .ti { min-width: 46px; text-align: center; color: var(--text-3); font-variant-numeric: tabular-nums; }
     .ntr { position: fixed; z-index: 21; right: 22px; bottom: 20px; width: 58px; height: 58px; border-radius: 29px; border: 0; cursor: pointer; background: radial-gradient(circle at 34% 28%, #3a3a42, #19191c 62%); box-shadow: 0 6px 16px rgb(0 0 0 / 60%), 0 0 0 2px rgb(248 104 32 / 75%); display: flex; align-items: center; justify-content: center; color: var(--accent); transition: transform .15s; }
@@ -76,8 +78,8 @@
     .trong b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--text-1); }
     .trong span { color: var(--text-2); font-size: 14px; line-height: 1.5; }
     .trong small { color: var(--text-3); font-size: 12.5px; line-height: 1.5; }
-    .trong .nut-chinh { margin-top: 6px; height: 40px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-on, #fff); font: 700 14px/1 Inter, sans-serif; cursor: pointer; }
-    .trong .nut-chinh:hover { filter: brightness(1.08); }
+    .trong .nut-chinh { margin-top: 6px; height: 40px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--cam-nen); box-shadow: var(--cam-bong); color: var(--accent-on, #fff); text-shadow: 0 1px 1px rgb(120 40 0 / 45%); font: 700 14px/1 Inter, sans-serif; cursor: pointer; }
+    .trong .nut-chinh:hover { background: var(--cam-nen-re); }
     body.rong .tieu { opacity: 0; }
     /* Nhan chu cho nut tron goc duoi-phai ("Chup them"): ben trai nut khi du cho, tren nut khi cua so hep. */
     .ntr-nhan { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); height: 32px; padding: 0 14px; border-radius: 16px; background: rgb(24 24 24 / 92%); border: 1px solid rgb(255 255 255 / 12%); color: var(--text-1); font: 600 13px/30px Inter, sans-serif; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 16px rgb(0 0 0 / 45%); }
@@ -133,8 +135,8 @@
     .cong { left: 16px; top: 50%; transform: translateY(-50%); width: 48px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; }
     .cong button, .ni, .tim button { border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .cong button { width: 36px; height: 36px; border-radius: 11px; color: var(--text-2, #cfcfd4); }
-    .cong button:hover, .ni:hover, .tim button:hover { background: var(--bg-5); }
-    .cong button.dang { background: var(--accent); color: #fff; }
+    .cong button:hover, .ni:hover, .tim button:hover { background: rgb(255 255 255 / 9%); }
+    .cong button.dang { background: linear-gradient(var(--accent), var(--accent)) 3px 50% / 2.5px 16px no-repeat, radial-gradient(60% 75% at -6% 50%, rgb(248 104 32 / 55%), transparent), var(--phim-nen); box-shadow: var(--phim-bong-nho); color: #fff; }
     .cong .vach { width: 22px; height: 1px; margin: 4px 0; background: rgb(255 255 255 / 10%); }
     .tim { right: 16px; top: 16px; height: 40px; border-radius: 12px; display: flex; align-items: center; gap: 6px; padding: 0 6px; }
     .tim > button { width: 30px; height: 30px; border-radius: 9px; }
@@ -143,7 +145,7 @@
     .tim .timDem { display: none; color: var(--text-3); font-size: 12px; white-space: nowrap; padding-right: 6px; }
     .tim .timDem.khong { color: #ff8a8a; }
     .tim.mo .timDem { display: block; }
-    .timChip { position: fixed; right: 16px; top: 62px; z-index: 20; display: none; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: rgb(24 24 24 / 92%); border: 1px solid rgb(255 255 255 / 10%); }
+    .timChip { position: fixed; right: 16px; top: 62px; z-index: 20; display: none; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; background: var(--ban-nen); border: 1px solid transparent; box-shadow: var(--ban-bong); }
     .tim.mo ~ .timChip { display: flex; }
     .timChip .nhom { display: flex; gap: 4px; flex-wrap: wrap; }
     .cp { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid rgb(255 255 255 / 12%); background: transparent; color: var(--text-2, #cfcfd4); cursor: pointer; font-size: 12px; }
@@ -155,7 +157,7 @@
     .ngu { position: fixed; z-index: 22; display: flex; align-items: center; gap: 3px; padding: 5px; border-radius: 14px; max-width: calc(100vw - 16px); flex-wrap: wrap; }
     .ngu[hidden], .banDoHop[hidden], .mq[hidden], .xem[hidden] { display: none; }
     .ni { width: 30px; height: 30px; border-radius: 9px; color: var(--text-2, #cfcfd4); }
-    .ni.dang { background: var(--bg-5); color: var(--accent); }
+    .ni.dang { background: var(--phim-nen-re); box-shadow: var(--phim-bong-nho); color: #ff9a5f; }
     .ni.chu { width: auto; padding: 0 9px; font-size: 12px; font-weight: 700; }
     .ni.do { width: auto; padding: 0 10px; background: #5a1c1c; color: #ffd9dc; gap: 6px; }
     .ni .chu2 { font-size: 12px; font-weight: 700; }

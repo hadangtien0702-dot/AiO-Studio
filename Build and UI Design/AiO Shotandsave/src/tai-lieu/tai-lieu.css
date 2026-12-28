@@ -19,10 +19,10 @@
 #luoi-khay::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 14%); background-clip: padding-box; border: 3px solid transparent; border-radius: var(--r-pill); }
 .o-khay {
   position: relative; display: block; padding: 0; height: 74px; overflow: hidden; cursor: pointer;
-  border: 1px solid rgb(255 255 255 / 6%); border-radius: 10px; background: #0c0c0d;
-  transition: border-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  border: 0; border-radius: 11px; background: #0c0c0d; box-shadow: 0 0 0 1px rgb(0 0 0 / 60%), 0 3px 8px rgb(0 0 0 / 30%);
+  transition: opacity var(--dur) var(--ease);
 }
-.o-khay:hover { border-color: var(--text-3); }
+.o-khay:hover { box-shadow: 0 0 0 2px var(--accent); }
 .o-khay img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .o-khay.da { opacity: .4; }
 .o-khay .nhan-da {
@@ -48,8 +48,8 @@
 .buoc-hang:first-child { border-radius: 12px 12px 0 0; }
 .buoc-hang:last-child { border-radius: 0 0 12px 12px; }
 .buoc-hang:only-child { border-radius: 12px; }
-.buoc-hang + .buoc-hang { border-top: 1px solid rgb(255 255 255 / 6%); }
-.buoc-hang.keo { background: #242424; border-radius: 12px; box-shadow: 0 10px 30px rgb(0 0 0 / 45%); position: relative; z-index: 1; }
+.buoc-hang + .buoc-hang { border-top: 1px solid rgb(0 0 0 / 55%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%); }
+.buoc-hang.keo { background: var(--phim-nen-re); border-radius: 12px; box-shadow: var(--phim-bong), 0 16px 34px rgb(0 0 0 / 50%); position: relative; z-index: 1; }
 .tay {
   flex: none; width: 20px; align-self: stretch; display: flex; align-items: center; justify-content: center;
   color: var(--text-3); cursor: grab; border-radius: 9px;
@@ -57,26 +57,26 @@
 .tay:hover { color: var(--text-1); background: var(--bg-5); }
 .buoc-hang.keo .tay { cursor: grabbing; }
 .so-buoc {
-  flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgb(255 255 255 / 8%); color: var(--text-1);
-  font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+  flex: none; width: 26px; height: 26px; border-radius: 9px; background: var(--phim-nen); box-shadow: var(--phim-bong-nho); color: #ffb27f;
+  font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center;
 }
 .thu-buoc {
   flex: none; width: 112px; height: 64px; border-radius: 10px; object-fit: cover;
-  border: 1px solid rgb(255 255 255 / 6%); background: #0c0c0d; pointer-events: none;
+  border: 0; box-shadow: 0 0 0 1px rgb(0 0 0 / 60%), 0 3px 8px rgb(0 0 0 / 30%); background: #0c0c0d; pointer-events: none;
 }
 /* 28/12: buoc con ma file anh khong thay (o dia da rut / da xoa) */
-.thu-buoc.mat { display: grid; place-items: center; color: var(--text-3); border-style: dashed; border-color: rgb(255 255 255 / 16%); pointer-events: auto; }
+.thu-buoc.mat { display: grid; place-items: center; color: var(--text-3); border: 1px dashed rgb(255 255 255 / 20%); pointer-events: auto; }
 /* O mo ta: cung ho .o-cv nhung thap hon (36 / bo 10) vi nam trong hang; chu 13 nhu nut */
 .mo-ta {
-  flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 10px; user-select: text;
-  border: 1px solid rgb(255 255 255 / 10%); background: #0c0c0d; font: 500 13px/1 var(--font-ui); letter-spacing: 0;
+  flex: 1; min-width: 0; height: 38px; padding: 0 13px; border-radius: 11px; user-select: text;
+  border: 0; background: var(--ranh-nen); box-shadow: var(--ranh-bong); font: 500 13.5px/1 var(--font-ui); letter-spacing: 0;
 }
 /* 3 nut cua mot buoc = nut trong khoi .tim cua Canvas: 30 x 30 / bo 9, khong vien */
 .nut-buoc { flex: none; display: flex; gap: 2px; }
-.nut-buoc .nut.icon { width: 30px; height: 30px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); }
-.nut-buoc .nut.icon:hover { background: var(--bg-5); color: var(--text-1); }
-.nut-buoc .nut.icon[disabled] { opacity: .3; cursor: default; background: transparent; }
-.nut-buoc .nut.icon.bo:hover { color: var(--danger-strong, #ff5a5a); }
+.nut-buoc .nut.icon { width: 30px; height: 30px; border-radius: 9px; background: transparent; box-shadow: none; color: var(--text-2); }
+.nut-buoc .nut.icon:hover { background: var(--phim-nen); box-shadow: var(--phim-bong-nho); color: var(--text-1); }
+.nut-buoc .nut.icon[disabled] { opacity: .3; cursor: default; background: transparent; box-shadow: none; }
+.nut-buoc .nut.icon.bo:hover { background: var(--do-nen); box-shadow: var(--do-bong); color: #fff; }
 
 /* Cua so hep (min 760): cot trai rong hon truoc 20 px (256, de nut "Add images from computer" 223 px nam vua) nen o mo ta hep di;
    thu nho anh buoc 112 -> 88 de tra lai cho o mo ta. */
@@ -88,3 +88,5 @@
 #thong-bao { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 #mo-thu-muc { font-size: 13px; flex: none; }
 #mo-thu-muc[hidden] { display: none; }
+/* o mo ta dang go: vien cam cua .o-cv (khuon-cu.css con luat .bq-o:focus rieng) */
+.mo-ta:focus, #tieu-doc:focus { outline: none; box-shadow: inset 0 1px 2px rgb(0 0 0 / 80%), 0 0 0 1.5px var(--accent), 0 0 0 5px rgb(248 104 32 / 14%); }

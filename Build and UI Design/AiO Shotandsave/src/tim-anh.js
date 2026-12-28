@@ -429,7 +429,7 @@ function dangKy(ctx) {
       width: w, height: h, minWidth: 640, minHeight: 460,
       frame: false, show: false,
       title: 'AiO Shot & Save - ' + (ctx.tieuDe || 'Find past shots'),
-      backgroundColor: '#181818',
+      backgroundColor: '#0c0c0d',
       icon: path.join(__dirname, '..', 'assets', 'app.ico'),
       webPreferences: { preload: path.join(__dirname, 'preload-tim-anh.js'), contextIsolation: true, sandbox: false },
     })

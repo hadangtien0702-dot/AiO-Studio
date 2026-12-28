@@ -367,7 +367,7 @@ function khoiTao(deps) {
     win = new BrowserWindow({
       x: wa.x + Math.round((wa.width - w) / 2), y: wa.y + Math.round((wa.height - h) / 2),
       width: w, height: h, minWidth: 760, minHeight: 520,
-      frame: false, show: false, title: 'AiO Shot & Save', backgroundColor: '#181818', icon: deps.icon,
+      frame: false, show: false, title: 'AiO Shot & Save', backgroundColor: '#0c0c0d', icon: deps.icon,
       webPreferences: { preload: path.join(__dirname, 'preload-tai-lieu.js'), contextIsolation: true, sandbox: false },
     })
     win.setAlwaysOnTop(true, 'screen-saver') // anh ghim nam o cap 'screen-saver': cua so nay phai noi tren no

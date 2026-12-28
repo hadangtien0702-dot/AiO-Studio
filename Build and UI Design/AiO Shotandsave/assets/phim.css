@@ -1,0 +1,42 @@
+/* MAT PHIM (28/12/2026) — chat lieu cua moi nut, ranh, the, ban noi trong app. MOT nguon so.
+   Anh: "cai nut nay no chua co duoc dep lam, nhung cai nut nhung cai giao dien cua minh thi em co the giup anh la update"; hom sau: "Hom qa a bao e update ui ma"
+   (28/12 11:25, vi luc do moi co trang Storyboard doi) -> chat lieu nay dem sang TAT CA cua so.
+
+   Hinh dung: mat ban toi, nut la phim noi, cum lua chon la ranh khoet xuong, o dang chon la phim noi trong ranh, nut chinh la phim cam co den ben trong.
+   Cach dung: nap ngay SAU tokens.css, roi viet `background: var(--phim-nen); box-shadow: var(--phim-bong)`. Moi bien nen deu kem mot mau dac o cuoi, de noi nao
+   khong ve duoc chuyen sac va bai do tuong phan van co mau nen that.
+   Lop (nut, cum chon, thanh truot...): assets/bo-nut.css. Thanh cong cu cua man chup + anh ghim: assets/thanh-cong-cu.css. */
+:root {
+  /* Phim thuong */
+  --phim-nen: linear-gradient(180deg, #353537, #252526 55%, #1f1f20) #262627;
+  --phim-nen-re: linear-gradient(180deg, #424245, #303032 55%, #29292a) #313133;
+  --phim-nen-bam: linear-gradient(180deg, #1a1a1b, #232324) #1f1f20;
+  --phim-bong: 0 0 0 1px rgb(0 0 0 / 72%), inset 0 1px 0 rgb(255 255 255 / 15%), inset 0 0 0 1px rgb(255 255 255 / 4%), 0 4px 10px rgb(0 0 0 / 36%);
+  --phim-bong-nho: 0 0 0 1px rgb(0 0 0 / 55%), inset 0 1px 0 rgb(255 255 255 / 15%), 0 2px 5px rgb(0 0 0 / 45%);
+  --phim-bong-bam: 0 0 0 1px rgb(0 0 0 / 75%), inset 0 2px 5px rgb(0 0 0 / 60%), 0 1px 0 1px rgb(255 255 255 / 4%);
+
+  /* Phim cam: MOT cai moi man hinh */
+  --cam-nen: linear-gradient(180deg, #ff7a32, #f0590f 52%, #e24d06) #ec5a12;
+  --cam-nen-re: linear-gradient(180deg, #ff8a47, #f8661c 52%, #ea5710) #f4641c;
+  --cam-nen-bam: linear-gradient(180deg, #d64a07, #e4530b) #dc4e09;
+  --cam-bong: 0 0 0 1px rgb(120 38 0 / 70%), inset 0 1px 0 rgb(255 226 205 / 60%), inset 0 0 9px rgb(255 190 145 / 42%), inset 0 -1px 0 rgb(255 205 170 / 45%),
+    0 8px 24px rgb(248 104 32 / 34%), 0 2px 5px rgb(0 0 0 / 45%);
+  --cam-bong-gon: 0 0 0 1px rgb(120 38 0 / 70%), inset 0 1px 0 rgb(255 226 205 / 60%), inset 0 0 8px rgb(255 190 145 / 38%), 0 2px 6px rgb(0 0 0 / 45%);
+  --cam-bong-bam: 0 0 0 1px rgb(110 34 0 / 80%), inset 0 2px 6px rgb(110 34 0 / 65%), 0 3px 12px rgb(248 104 32 / 22%);
+
+  /* Phim do: dong, xoa */
+  --do-nen: linear-gradient(180deg, #e0505c, #b9333f 55%, #a52a36) #bd3844;
+  --do-bong: 0 0 0 1px rgb(70 8 14 / 80%), inset 0 1px 0 rgb(255 200 205 / 45%), 0 4px 10px rgb(0 0 0 / 36%);
+
+  /* Ranh khoet xuong: cum lua chon, o nhap, thanh truot */
+  --ranh-nen: linear-gradient(180deg, #0a0a0b, #161617) #101011;
+  --ranh-bong: inset 0 1px 2px rgb(0 0 0 / 80%), 0 0 0 1px rgb(0 0 0 / 60%), 0 1px 0 1px rgb(255 255 255 / 5%);
+
+  /* The nam trong cua so */
+  --the-nen: linear-gradient(180deg, #202021, #191919) #1c1c1d;
+  --the-bong: inset 0 1px 0 rgb(255 255 255 / 9%), inset 0 0 0 1px rgb(255 255 255 / 4%), 0 16px 40px rgb(0 0 0 / 40%);
+
+  /* Ban noi tren man hinh cua nguoi dung (thanh cong cu, bang mau, bang chu, khay): gan nhu dac, vi phia sau la bat ky mau gi */
+  --ban-nen: linear-gradient(180deg, rgb(41 41 43 / 98%), rgb(24 24 25 / 98%)) rgb(28 28 29 / 60%);
+  --ban-bong: 0 0 0 1px rgb(0 0 0 / 70%), inset 0 1px 0 rgb(255 255 255 / 15%), inset 0 0 0 1px rgb(255 255 255 / 5%), 0 14px 36px rgb(0 0 0 / 50%);
+}

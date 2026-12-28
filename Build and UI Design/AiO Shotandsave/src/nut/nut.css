@@ -20,7 +20,7 @@
 .nut .so {
   position: absolute; right: -5px; top: -5px;
   min-width: 20px; height: 20px; padding: 0 6px;
-  border-radius: 10px; background: var(--accent); color: #fff;
+  border-radius: 10px; background: #c9480a; color: #fff; /* 28/12: chu 11 px trang tren --accent chi 3,0:1, nen sam nay 4,8:1 */
   font: 700 11px/20px var(--font-ui); font-style: normal; text-align: center;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 0 0 2px rgb(14 14 14 / 92%);

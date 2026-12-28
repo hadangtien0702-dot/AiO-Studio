@@ -163,7 +163,7 @@ function moCuaSo(id) {
   const win = new BrowserWindow({
     x: wa.x + Math.round((wa.width - w) / 2), y: wa.y + Math.round((wa.height - h) / 2), width: w, height: h,
     minWidth: 720, minHeight: 560,
-    frame: false, title: 'AiO Shot & Save - Sua video', backgroundColor: '#181818', show: false, alwaysOnTop: true,
+    frame: false, title: 'AiO Shot & Save - Sua video', backgroundColor: '#0c0c0d', show: false, alwaysOnTop: true,
     icon: path.join(__dirname, '..', 'assets', 'app.ico'),
     webPreferences: { preload: path.join(__dirname, 'preload-sua-video.js'), contextIsolation: true, sandbox: false },
   })

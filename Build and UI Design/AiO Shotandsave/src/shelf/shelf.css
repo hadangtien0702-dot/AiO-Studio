@@ -20,8 +20,10 @@ html, body {
 #shelf {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
-  background: #171717;
-  border: 1px solid rgb(255 255 255 / 10%);
+  /* 28/12 mat phim: chuyen sac dac + mot vach sang tren mep (inset). KHONG bong ngoai: cua so lap kin, bong bi chat canh (bai hoc 25/08 o tren) */
+  background: linear-gradient(180deg, #29292b, #1a1a1b 46px, #161617);
+  border: 1px solid rgb(0 0 0 / 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 0 0 1px rgb(255 255 255 / 7%);
   border-radius: 18px;
   overflow: hidden;
 }
@@ -55,17 +57,16 @@ body.an #shelf { opacity: 0; pointer-events: none; }
 #logo svg { width: 15px; height: 14px; }
 
 /* Ten khay nhu chip ten cua Canvas: dam 800, mau chu chinh, khong gian chu */
-#title {
-  font-size: 13px; font-weight: 800;
+#title { font-size: 13px; font-weight: 700;
   color: var(--text-1); letter-spacing: 0;
 }
 
 #count {
-  min-width: 20px; height: 17px; padding: 0 6px;
+  min-width: 20px; height: 18px; padding: 0 6px;
   display: inline-flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: var(--fw-bold);
-  color: var(--accent-text); background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
+  font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--accent-text); background: rgb(0 0 0 / 38%);
+  box-shadow: inset 0 1px 1px rgb(0 0 0 / 60%), 0 1px 0 rgb(255 255 255 / 7%);
   border-radius: var(--r-pill);
 }
 
@@ -78,12 +79,11 @@ body.an #shelf { opacity: 0; pointer-events: none; }
   border: none; border-radius: 8px;
   background: transparent; color: var(--text-2);
   cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 #bar button svg { width: 15px; height: 15px; flex: none; }
-#bar button:hover { background: var(--bg-5); color: var(--text-1); }
-#bar button:active { transform: scale(0.92); }
-#bar #storyboard:hover, #bar #video:hover, #bar #tai-lieu:hover { background: var(--bg-5); color: var(--accent); }
+#bar button:hover { background: var(--phim-nen-re); box-shadow: var(--phim-bong-nho); color: var(--text-1); }
+#bar button:active { background: var(--phim-nen-bam); box-shadow: var(--phim-bong-bam); }
+#bar #storyboard:hover, #bar #video:hover, #bar #tai-lieu:hover { color: #ff9a5f; }
 /* 01/10: them nut Khay video -> khay DOC (252 px) het cho, tieu de "Khay anh" bi bop con 38/48 px (do tren trang that,
    so dem 3 chu so). Khay doc: 5 nut dung sat nhau hon (khe 2 px thay vi 6) = tra lai 16 px. Khay ngang giu nguyen. */
 body.doc #bar button + button { margin-left: -4px; }
@@ -100,7 +100,7 @@ body.doc #bar button + button { margin-left: -4px; }
   #title { font-size: 11px; }
   #count { min-width: 17px; height: 15px; padding: 0 5px; font-size: var(--fs-2xs); }
 }
-#bar #clear:hover { background: var(--danger-strong); color: #fff; }
+#bar #clear:hover { background: var(--do-nen); box-shadow: var(--do-bong); color: #fff; }
 
 /* ── Day anh ─────────────────────────────────────────────────────────── */
 /* 14/09 anh Tien: khay keo to la de THAY NHIEU ANH HON (them hang/cot), KHONG phong
@@ -132,14 +132,17 @@ body.doc #bar button + button { margin-left: -4px; }
 .item {
   position: relative; flex: none;
   height: 64px; /* o CO DINH — khay to ra la them hang/cot, khong phong anh (anh Tien 14/09) */
-  border-radius: 10px; /* 07/12 chuan Canvas: o anh bo 10 (cung so voi o anh cua cua so Storyboard / Step by step) */
-  border: 1px solid var(--line-2);
+  border-radius: 11px;
+  border: 1px solid rgb(0 0 0 / 60%);
   background: var(--bg-0);
   overflow: hidden;
   cursor: pointer;
-  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  transition: transform var(--dur) var(--ease);
 }
-.item:hover { border-color: var(--accent); transform: translateY(-2px); }
+.item:hover { transform: translateY(-2px); }
+/* 28/12: vien nam TREN anh (truoc: vien cua hop, anh sang mau thi khong thay). Binh thuong mot net sang mong, re chuot = vien cam */
+.item::after { content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 11%); }
+.item:hover::after { box-shadow: inset 0 0 0 2px var(--accent); }
 .item:active { transform: translateY(0); }
 .item img { display: block; height: 100%; width: auto; -webkit-user-drag: element; }
 
@@ -152,33 +155,27 @@ body.doc #bar button + button { margin-left: -4px; }
 
 /* Nut bo khoi khay — goc tren phai moi o. */
 .item .rm {
-  position: absolute; top: 3px; right: 3px;
-  width: 16px; height: 16px;
+  position: absolute; top: 4px; right: 4px; z-index: 3;
+  width: 20px; height: 20px;
   display: flex; align-items: center; justify-content: center;
-  border: none; border-radius: var(--r-pill);
-  background: rgb(10 10 10 / 74%); color: var(--text-2);
+  border: none; border-radius: 7px;
+  background: rgb(16 16 17 / 86%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%); color: #fff;
   cursor: pointer; opacity: 0;
-  transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease);
 }
 .item:hover .rm { opacity: 1; }
-.item .rm:hover { background: var(--danger-strong); color: #fff; }
+.item .rm:hover { background: var(--do-nen); color: #fff; }
 
 /* So thu tu o anh — goc duoi trai moi o */
 .item .stt {
-  position: absolute; bottom: 3px; left: 4px;
+  position: absolute; bottom: 5px; left: 5px;
   display: inline-flex; align-items: center; justify-content: center;
-  height: 14px; min-width: 14px; padding: 0 4px;
-  font-family: var(--font-ui); font-size: 9px; font-weight: 700; line-height: 1;
-  color: var(--text-2); background: rgba(9, 10, 13, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 5px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-  pointer-events: none; z-index: 2; white-space: nowrap; letter-spacing: 0.2px;
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  height: 16px; min-width: 16px; padding: 0 5px;
+  font: 600 10px/1 var(--font-ui); font-variant-numeric: tabular-nums;
+  color: #fff; background: rgb(16 16 17 / 82%);
+  border-radius: 6px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%);
+  pointer-events: none; z-index: 2; white-space: nowrap;
 }
-.item:hover .stt {
-  color: var(--accent);
-  border-color: var(--accent-line);
-}
+.item:hover .stt { color: #ffb27f; }
 
 /* ── Trang khi chua co anh ───────────────────────────────────────────── */
 #empty {
@@ -190,22 +187,19 @@ body.doc #bar button + button { margin-left: -4px; }
 /* Phim tat kieu "phim ban phim" — tach ro khoi chu, do dep. */
 #empty .phim-chip {
   display: inline-flex; align-items: center;
-  padding: 2px 8px; margin: 0 2px;
-  background: var(--accent-soft); color: var(--accent-text);
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-sm);
-  font-weight: 700; font-size: 11px; white-space: nowrap;
+  height: 24px; padding: 0 9px; margin: 0 3px;
+  color: var(--text-1); border-radius: 7px;
+  background: var(--phim-nen); box-shadow: 0 0 0 1px rgb(0 0 0 / 72%), inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 -2px 0 rgb(0 0 0 / 35%), 0 2px 4px rgb(0 0 0 / 40%);
+  font: 600 11.5px/1 var(--font-ui); white-space: nowrap;
 }
 #empty { flex-direction: column; gap: 8px; }
 #empty .dong-chu { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; line-height: 1.5; }
 /* 06/11: nut Chup ngay cua khay trong = nut chinh (cam, chu >= 12px bold) cung khuon .nut.chinh cua Cai dat */
 #empty .chup-ngay {
-  /* 07/12 chuan Canvas: nut chinh la vien thuoc (Canvas 40 bo 20), thang gon cua khay 28 bo 14 */
-  height: 28px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 14px;
-  background: var(--accent); color: var(--accent-on, #fff); font: 700 12px/1 var(--font-ui); cursor: pointer; white-space: nowrap;
-  transition: filter var(--dur) var(--ease);
+  height: 30px; padding: 0 16px; border: 0; border-radius: 10px;
+  background: var(--cam-nen); box-shadow: var(--cam-bong-gon); color: var(--accent-on, #fff); font: 700 13px/1 var(--font-ui); text-shadow: 0 1px 1px rgb(120 40 0 / 45%); cursor: pointer; white-space: nowrap;
 }
-#empty .chup-ngay:hover { filter: brightness(1.08); }
+#empty .chup-ngay:hover { background: var(--cam-nen-re); }
 body.trong #list { display: none; }
 body.trong #empty { display: flex; }
 

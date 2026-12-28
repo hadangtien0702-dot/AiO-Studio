@@ -76,6 +76,7 @@ function dongBo() {
     $(THANH[k][0]).value = o[k]
     $(THANH[k][1]).textContent = o[k] + (k === 'bong' ? '' : '%')
   }
+  if (window.toTruot) window.toTruot() // assets/truot.js: to cam phan da keo
 }
 
 /* --- ve --- */

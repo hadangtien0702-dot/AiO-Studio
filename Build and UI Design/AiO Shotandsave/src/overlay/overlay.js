@@ -132,7 +132,7 @@ const gioiHanXo = () => ({ top: 0, bottom: window.innerHeight, left: 0, right: w
 const LAM_LAI_DUOC = () => mode === 'annotate'
 /* Dat pop canh nut: xuong duoi neu du cho, khong thi len tren (cho nao rong hon); keo ngang cho khong tran gioi han. */
 function xepXo(nut, pop) {
-  const gh = gioiHanXo(), gap = 10
+  const gh = gioiHanXo(), gap = 14
   pop.classList.remove('len', 'ngang'); pop.style.removeProperty('--dx')
   const r = nut.getBoundingClientRect()
   let cao = pop.offsetHeight

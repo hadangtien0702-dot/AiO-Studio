@@ -6,6 +6,7 @@
         content="default-src 'none'; style-src 'unsafe-inline' 'self' file:; font-src file:; script-src 'self'" />
   <title>AiO Shot &amp; Save · Quay video</title>
   <link rel="stylesheet" href="../../assets/tokens.css" />
+  <link rel="stylesheet" href="../../assets/phim.css" />
   <style>
     /* 01/10 DONG HO QUAY VIDEO: cung vien thuoc voi thuoc quay 3 giay (index.html) — "● 0:07 | ■ Dung".
        Cua so trong suot 240x40 nam NGOAI vung dang quay, bam duoc (main khong setIgnoreMouseEvents), khong lay focus.
@@ -15,8 +16,8 @@
     #thuoc {
       position: absolute; left: 6px; top: 6px; height: 28px; box-sizing: border-box;
       display: inline-flex; align-items: center; gap: 8px; padding: 0 3px 0 10px;
-      background: rgb(20 20 20 / 94%); border: 1px solid rgb(255 255 255 / 12%); border-radius: 999px;
-      box-shadow: 0 3px 8px rgb(0 0 0 / 45%);
+      background: var(--ban-nen); border-radius: 10px;
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 70%), inset 0 1px 0 rgb(255 255 255 / 16%), inset 0 0 0 1px rgb(255 255 255 / 5%), 0 2px 4px rgb(0 0 0 / 45%); /* le cua so 6 px: lech + nhoe <= 6 */
       font-size: 12px; font-weight: 600; color: var(--text-1); white-space: nowrap;
     }
     #rec { width: 8px; height: 8px; border-radius: 50%; background: rgb(255 255 255 / 30%); flex: none; }
@@ -30,12 +31,11 @@
     body.tieng #loa { display: block; }
     .chia { width: 1px; height: 14px; background: rgb(255 255 255 / 14%); flex: none; }
     #dung {
-      height: 22px; padding: 0 10px 0 8px; border: none; border-radius: 999px; cursor: pointer;
+      height: 22px; padding: 0 10px 0 8px; border: none; border-radius: 7px; cursor: pointer;
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgb(255 255 255 / 10%); color: var(--text-1); font-size: 12px; font-weight: 700;
-      transition: background 120ms;
+      background: var(--phim-nen-re); box-shadow: var(--phim-bong-nho); color: var(--text-1); font-size: 12px; font-weight: 600;
     }
-    #dung:hover { background: #ff3b30; color: #fff; }
+    #dung:hover { background: var(--do-nen); box-shadow: var(--do-bong); color: #fff; }
     #dung i { width: 8px; height: 8px; border-radius: 2px; background: currentColor; flex: none; }
     #dung:disabled { opacity: .5; cursor: default; }
   </style>

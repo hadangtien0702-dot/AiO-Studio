@@ -1,7 +1,7 @@
 {
   "name": "aio-shot-and-save",
   "productName": "AiO Shot & Save",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "AiO Shot & Save — chup vung chon + ghim noi (sticky) len man hinh, cho he thong AiO Studio.",
   "author": "AiO Studio",
   "license": "UNLICENSED",
@@ -63,6 +63,7 @@
     "test:tailieu": "electron scripts/test/do-tai-lieu.cjs",
     "test:caidatluuxuat": "electron scripts/test/do-cai-dat-luu-xuat.cjs",
     "test:khovideo": "node scripts/test/do-kho-video.cjs",
+    "test:matphim": "node scripts/test/do-mat-phim.cjs",
     "test:quayvideo": "node scripts/test/do-quay-video.mjs",
     "test:quayapp": "node scripts/test/do-quay-app.mjs",
     "test:saugop2": "node scripts/test/do-sau-gop-2.cjs",

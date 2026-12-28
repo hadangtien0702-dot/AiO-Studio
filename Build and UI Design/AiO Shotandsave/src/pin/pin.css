@@ -34,13 +34,10 @@ html, body {
 
 /* Thanh cong cu — hien khi re chuot. */
 #bar {
-  position: absolute; top: var(--sp-2); right: var(--sp-2);
-  display: flex; gap: var(--sp-1);
-  padding: 3px;
-  background: rgb(20 20 20 / 82%);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-sm);
-  box-shadow: var(--shadow-md);
+  position: absolute; top: var(--sp-3); right: var(--sp-3);
+  display: flex; gap: 2px;
+  padding: 4px;
+  background: var(--ban-nen); border-radius: 13px; box-shadow: var(--ban-bong);
   opacity: 0; transform: translateY(-4px);
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
   pointer-events: none;
@@ -49,16 +46,15 @@ html, body {
 #frame:hover #bar { opacity: 1; transform: none; pointer-events: auto; }
 
 #bar button, #bar #drag-file {
-  width: 26px; height: 26px;
+  width: 30px; height: 30px;
   display: flex; align-items: center; justify-content: center;
-  border: none; border-radius: var(--r-xs);
+  border: 0; border-radius: 9px;
   background: transparent; color: var(--text-2); cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 #bar #drag-file { cursor: grab; }
 #bar #drag-file:active { cursor: grabbing; }
-#bar button:hover, #bar #drag-file:hover { background: var(--bg-hover); color: var(--text-1); }
-#bar #close:hover { background: var(--danger-strong, #ff5a5a); color: #fff; }
+#bar button:hover, #bar #drag-file:hover { background: rgb(255 255 255 / 9%); color: var(--text-1); }
+#bar #close:hover { background: var(--do-nen); box-shadow: var(--do-bong); color: #fff; }
 
 /* 14/09 anh Tien: "bam chuot chon vao thi khong duoc" — sau khi bo nut but chi
    (10/09) chi con phim 1/2/3 de vao che do ve, cam chuot thi KHONG co duong vao.
@@ -76,17 +72,8 @@ html, body {
 #frame:not(.dang-ve) #toolbar #huy,
 #frame:not(.dang-ve) #toolbar #xong { display: none; }
 
-#bar button {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 24px; height: 24px;
-  border: none; border-radius: var(--r-sm);
-  background: transparent; color: var(--text-2);
-  cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-#bar button:hover { background: var(--bg-hover); color: var(--text-1); }
-#bar #close:hover { background: var(--danger-strong); color: #fff; }
-#bar button:active { transform: scale(0.94); }
+#bar button:active { background: var(--phim-nen-bam); box-shadow: var(--phim-bong-bam); }
+#bar svg { width: 16px; height: 16px; flex: none; }
 
 /* ── Che do VE (khung / mui ten len anh ghim) ─────────────────────────── */
 
@@ -105,51 +92,15 @@ html, body {
 
 /* Thanh cong cu ve — day duoi anh, giua. Tai dung style tu overlay.css. */
 #toolbar {
-  position: absolute; z-index: 10;
-  left: 50%; bottom: var(--sp-2);
+  position: absolute; z-index: 10; /* mat, nut, menu: assets/thanh-cong-cu.css (chung voi man chup) */
+  left: 50%; bottom: var(--sp-3);
   transform: translateX(-50%);
-  display: flex; align-items: center; gap: 2px;
   flex-wrap: wrap; justify-content: center;
   width: max-content; /* left:50% lam bo rong co theo nua khung -> xuong hang som (anh 300 px: thanh cao 220 px) */
   max-width: calc(100% - 12px);
-  padding: 5px;
-  background: rgb(22 22 22 / 97%);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-md);
-  box-shadow: var(--shadow-md);
 }
-.cong-cu {
-  width: 40px; height: 40px;
-  display: flex; align-items: center; justify-content: center;
-  border: none; border-radius: var(--r-sm);
-  background: transparent; color: var(--text-2); cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.cong-cu:hover { background: var(--bg-hover); color: var(--text-1); }
-.cong-cu.chon { background: var(--accent-soft); color: var(--accent-text); }
-.cong-cu.xong { color: var(--ok, #35c46a); }
-.cong-cu.xong:hover { background: var(--ok, #35c46a); color: #fff; }
-.cong-cu.huy:hover { background: var(--danger-strong, #ff5a5a); color: #fff; }
-.chia { width: 1px; height: 24px; background: var(--line-2); margin: 0 3px; }
-
-#mau-nhom { display: flex; align-items: center; gap: 4px; padding: 0 2px; }
-.mau {
-  width: 18px; height: 18px; padding: 0;
-  border: 2px solid transparent; border-radius: 50%;
-  cursor: pointer; box-shadow: 0 0 0 1px rgb(255 255 255 / 20%) inset;
-  transition: transform var(--dur) var(--ease);
-}
-.mau:hover { transform: scale(1.15); }
-.mau.chon { border-color: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 40%); }
 
 /* So nho goc tren nut = phim tat 1/2/3 (anh Tien 10/09). */
-.cong-cu { position: relative; }
-.cong-cu .so {
-  position: absolute; top: 3px; right: 4px;
-  font: 600 9px/1 Inter, "Segoe UI", sans-serif; font-style: normal;
-  color: var(--text-3); pointer-events: none;
-}
-.cong-cu.chon .so { color: var(--accent-text); }
 /* O go chu (cong cu 3): trong suot, chu dam, co vien dut de biet dang go. */
 .go-chu {
   position: absolute; z-index: 11;
@@ -164,79 +115,9 @@ html, body {
 
 /* ── 12/11 THANH CONG CU: icon to hon (nut 40 px, icon 20 px), 1 cham mau xo bang 7 mau, 1 nut but xo menu, Lam lai ──
    ☠️ .cong-cu{display:flex} (luat tac gia) de len [hidden] cua trinh duyet -> moi phan tu moi co an/hien deu co luat [hidden] rieng. */
-.cong-cu svg { width: 20px; height: 20px; flex: none; }
-.cong-cu:disabled { opacity: .35; cursor: default; }
-.cong-cu:disabled:hover { background: transparent; color: var(--text-2); }
-.nhom-xo, #mau-nhom { position: relative; }
 /* 06/11: cham nho o goc duoi-phai nut nhom = con lua chon khac (giong overlay.css) */
-.nhom-xo.co-xo > .cong-cu::before {
-  content: ''; position: absolute; right: 5px; bottom: 5px; width: 5px; height: 5px; border-radius: 50%;
-  background: var(--text-3); pointer-events: none;
-}
-.nhom-xo.co-xo > .cong-cu.chon::before { background: var(--accent-text); }
-#but-nhom.dq .ic-but, #but-nhom:not(.dq) .ic-dq { display: none; }
 /* so phim cua nut but doi theo loai dang dung (7 / 8) */
-.cong-cu[data-so]::after {
-  content: attr(data-so); position: absolute; top: 3px; right: 4px;
-  font: 600 9px/1 Inter, "Segoe UI", sans-serif; color: var(--text-3); pointer-events: none;
-}
-.cong-cu.chon[data-so]::after { color: var(--accent-text); }
 
-.mau-hien {
-  width: 40px; height: 40px; padding: 0;
-  display: flex; align-items: center; justify-content: center; gap: 3px;
-  border: none; border-radius: var(--r-sm); background: transparent; cursor: pointer;
-  transition: background var(--dur) var(--ease);
-}
-.mau-hien:hover, .mau-hien[aria-expanded="true"] { background: var(--bg-hover); }
-.mau-hien .cham {
-  width: 20px; height: 20px; border-radius: 50%;
-  background: #f86820; border: 2px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
-}
-.mau-hien::after { content: ''; border: 3.5px solid transparent; border-top-color: var(--text-3); margin-top: 3px; }
-
-#mau-pop, .menu-xo {
-  position: absolute; z-index: 20;
-  padding: 6px;
-  background: rgb(22 22 22 / 98%);
-  border: 1px solid var(--line-2); border-radius: var(--r-md);
-  box-shadow: var(--shadow-md);
-  animation: mo-vao 120ms ease both;
-}
-#mau-pop[hidden], .menu-xo[hidden] { display: none !important; }
-#mau-pop {
-  left: 50%; top: calc(100% + 8px);
-  transform: translateX(calc(-50% + var(--dx, 0px)));
-  display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 8px;
-}
-#mau-pop.len { top: auto; bottom: calc(100% + 8px); }
-#mau-pop.ngang { flex-direction: row; }
-#mau-pop .mau { width: 24px; height: 24px; flex: none; }
 /* 06/11 tuy chon ve trong bang mau (ve tay, mep cat, xoa ban sach): nut icon 24 px, dang bat = xam noi nhu man Cai dat */
 /* bang mau cao dung 7 mau: nut tuy chon nam o COT THU HAI (luoi 7 hang), khong keo cao bang (bai thanhcu: bang xo len/xuong theo chieu cao) */
-#mau-pop { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 24px); gap: 7px 8px; justify-items: center; align-items: start; }
-#mau-pop.ngang { grid-template-rows: none; }
-#mau-pop .tuy { width: 24px; height: 24px; flex: none; display: grid; place-items: center; padding: 0; border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-2); cursor: pointer; font-family: inherit; }
-#mau-pop .tuy:hover { background: var(--bg-hover); color: var(--text-1); }
-#mau-pop .tuy[aria-pressed="true"] { background: var(--bg-5); color: var(--text-1); }
-#mau-pop .tuy[hidden] { display: none !important; }
-.menu-xo {
-  left: 0; top: calc(100% + 8px);
-  transform: translateX(var(--dx, 0px));
-  min-width: 160px; display: flex; flex-direction: column; gap: 2px;
-}
-.menu-xo.len { top: auto; bottom: calc(100% + 8px); }
 /* cau noi trong suot: re chuot tu nut xuong menu khong qua vung "ngoai nhom" nen menu khong dong */
-.menu-xo::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
-.menu-xo.len::before { top: auto; bottom: -10px; }
-.muc-xo {
-  height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 10px;
-  border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-2);
-  font: 600 13px/1 var(--font-ui); white-space: nowrap; text-align: left; cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.muc-xo svg { width: 20px; height: 20px; flex: none; }
-.muc-xo .so { margin-left: auto; padding-left: 14px; font: 600 10px/1 Inter, "Segoe UI", sans-serif; font-style: normal; color: var(--text-3); }
-.muc-xo:hover { background: var(--bg-hover); color: var(--text-1); }
-.muc-xo.chon { background: var(--accent-soft); color: var(--accent-text); }
-.muc-xo.chon .so { color: var(--accent-text); }

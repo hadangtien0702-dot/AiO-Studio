@@ -108,7 +108,7 @@ function khoiTao(deps) {
       minWidth: 760, minHeight: 540,
       frame: false, show: false,
       title: 'AiO Shot & Save',
-      backgroundColor: '#141414',
+      backgroundColor: '#0c0c0d',
       icon: deps.icon,
       webPreferences: {
         preload: path.join(__dirname, 'preload-lamdep.js'),

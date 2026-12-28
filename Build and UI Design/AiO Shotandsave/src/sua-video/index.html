@@ -6,9 +6,13 @@
         content="default-src 'none'; media-src file:; img-src data: blob: file:; style-src 'unsafe-inline' 'self' file:; font-src file:; script-src 'self'" />
   <title>AiO Shot &amp; Save · Sửa video</title>
   <link rel="stylesheet" href="../../assets/tokens.css" />
+  <link rel="stylesheet" href="../../assets/phim.css" />
   <!-- 06/11: man SUA VIDEO (cat dau cuoi · tu phong to theo con tro · nen va khung). Khuon giao dien = man Cai dat qua
        storyboard.css (header, .chon-nhom/.chon-nut, .nut/.nut.chinh); sua-video.css chi them phan rieng, khong khai token. -->
   <link rel="stylesheet" href="../storyboard/storyboard.css" />
+  <!-- 28/12: ao moi = bo chung cua app, nap SAU khuon cu storyboard.css -->
+  <link rel="stylesheet" href="../../assets/chuan-canvas.css" />
+  <link rel="stylesheet" href="../../assets/bo-nut.css" />
   <link rel="stylesheet" href="sua-video.css" />
 </head>
 <body>
@@ -77,9 +81,9 @@
         </div>
         <div id="mau-chon" class="mau-chon" hidden></div>
         <div id="thanh-nen" hidden>
-          <label class="truot"><span data-i18n="sv.le"></span><input id="r-le" type="range" min="0" max="30" step="1" /><b id="v-le"></b></label>
-          <label class="truot"><span data-i18n="sv.bo"></span><input id="r-bo" type="range" min="0" max="20" step="1" /><b id="v-bo"></b></label>
-          <label class="truot"><span data-i18n="sv.bong"></span><input id="r-bong" type="range" min="0" max="100" step="5" /><b id="v-bong"></b></label>
+          <label class="truot"><span data-i18n="sv.le"></span><input id="r-le" class="truot" type="range" min="0" max="30" step="1" /><b id="v-le"></b></label>
+          <label class="truot"><span data-i18n="sv.bo"></span><input id="r-bo" class="truot" type="range" min="0" max="20" step="1" /><b id="v-bo"></b></label>
+          <label class="truot"><span data-i18n="sv.bong"></span><input id="r-bong" class="truot" type="range" min="0" max="100" step="5" /><b id="v-bong"></b></label>
         </div>
       </section>
     </aside>
@@ -104,6 +108,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="../../assets/truot.js"></script>
   <script src="may-quay.js"></script>
   <script src="../lamdep/render.js"></script>
   <script src="render.js"></script>
