@@ -128,7 +128,7 @@ const VIEC = {
     khayKieu = 'ngang'; c = await mo('shelf/index.html', 'preload-shelf.js', 380, 128, null, true); await chup(c, '09-khay-trong'); c.destroy()
   },
   async caidat() {
-    const c = await mo('settings/index.html', 'preload-settings.js', 440, 700)
+    const c = await mo('settings/index.html', 'preload-settings.js', 440, 700); await cho(700) // cho cong tac chay xong chuyen dong
     await chup(c, '10-cai-dat-1'); await c.js("document.querySelector('main').scrollTop = 560"); await cho(200); await chup(c, '11-cai-dat-2')
     await c.js("document.querySelector('main').scrollTop = 1180"); await cho(200); await chup(c, '12-cai-dat-3'); c.destroy()
   },
