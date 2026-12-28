@@ -34,7 +34,7 @@ if (!process.versions.electron) {
     const p = spawn(require('electron'), [__filename, 'tuy=' + Buffer.from(JSON.stringify(tuy)).toString('base64')], { env }); let ra = ''
     p.stdout.on('data', (d) => { ra += d }); p.stderr.on('data', (d) => { ra += d })
     const h = setTimeout(() => p.kill(), 100000)
-    p.on('exit', (ma) => { clearTimeout(h); const m = /KQ=(\{.*\})/.exec(ra); res(m ? JSON.parse(m[1]) : { loi: 'ma thoat ' + ma + ' ' + ra.split('\n').filter((l) => /LOI|Error/.test(l)).slice(0, 4).join(' | '), kq: [] }) })
+    p.on('exit', (ma) => { clearTimeout(h); setTimeout(() => fs.rm(path.join(os.tmpdir(), 'aio-bocnem-ud-' + p.pid), { recursive: true, force: true }, () => {}), 600); const m = /KQ=(\{.*\})/.exec(ra); res(m ? JSON.parse(m[1]) : { loi: 'ma thoat ' + ma + ' ' + ra.split('\n').filter((l) => /LOI|Error/.test(l)).slice(0, 4).join(' | '), kq: [] }) })
   })
   const chi = process.argv[2]
   const banSao = (kieu) => { // chep src + vai file trong assets, sua hong dung cho da khai
@@ -55,7 +55,7 @@ if (!process.versions.electron) {
     for (const { l, p } of viec) { const r = await p; console.log('\n== ' + l.ten + ' =='); if (r.loi) in_(false, 'chay duoc (' + r.loi + ')'); for (const c of r.kq) in_(c.ok, c.ten + (c.ct ? ' (' + c.ct + ')' : '')); if (r.muot) console.log('  [do] ' + r.muot.join('\n  [do] ')) }
     if (ds.length) console.log('\n== DOI CHUNG: co y lam hong, bai do PHAI bat duoc ==')
     for (const { k, d, p } of ds) { const r = await p, t = r.kq.filter((c) => !c.ok && HONG[k].phai.test(c.ten)); in_(t.length > 0, 'lam hong "' + k + '" -> bat duoc ' + t.length + ' muc' + (r.loi ? ' (' + r.loi + ')' : '')); fs.rmSync(d, { recursive: true, force: true }) }
-    console.log('\nTONG: ' + dat + ' dat, ' + truot + ' truot, ' + Math.round((Date.now() - t0) / 1000) + ' giay'); process.exit(truot ? 1 : 0)
+    console.log('\nTONG: ' + dat + ' dat, ' + truot + ' truot, ' + Math.round((Date.now() - t0) / 1000) + ' giay'); setTimeout(() => process.exit(truot ? 1 : 0), 1500) // cho don het thu muc tam
   })()
   return
 }

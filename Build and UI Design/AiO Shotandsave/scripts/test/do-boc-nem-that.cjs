@@ -40,7 +40,7 @@ const con = []; let tayMay = null, thoat = false
 const env = Object.assign({}, process.env, { AIO_USERDATA: UD, AIO_THU_KHONG_MO: o.moai === '1' ? '' : '1' }); delete env.ELECTRON_RUN_AS_NODE
 const NK = path.join(GOC, '.run-log.txt'); let nkTu = 0
 const nk = () => { try { return fs.readFileSync(NK, 'utf8').slice(nkTu) } catch (e) { return '' } }
-const don = async () => { if (thoat) return; thoat = true; try { tayMay && tayMay.stdin.write('u\nq\n') } catch (e) {} for (const p of con) { try { process.platform === 'win32' ? spawn('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }) : p.kill() } catch (e) {} } await cho(900); try { fs.rmSync(TAM, { recursive: true, force: true }) } catch (e) {} }
+const don = async () => { if (thoat) return; thoat = true; try { tayMay && tayMay.stdin.write('u\nq\n') } catch (e) {} for (const p of con) { try { process.platform === 'win32' ? spawn('taskkill', ['/PID', String(p.pid), '/T', '/F'], { stdio: 'ignore' }) : p.kill() } catch (e) {} } await cho(900); for (const d of [TAM, ...con.map((p) => path.join(os.tmpdir(), 'aio-nen-' + p.pid))]) { try { fs.rmSync(d, { recursive: true, force: true }) } catch (e) {} } }
 const hong = async (m) => { console.log('DUNG: ' + m); await don(); process.exit(2) }
 setTimeout(() => hong('qua 105 giay'), 105000).unref()
 process.on('SIGINT', () => hong('Ctrl+C'))
