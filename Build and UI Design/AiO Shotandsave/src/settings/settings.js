@@ -497,6 +497,7 @@ btnOpen.addEventListener('click', () => window.settings.openFolder())
   const khoiNhap = document.getElementById('bq-nhap'), khoiCo = document.getElementById('bq-co')
   const o = document.getElementById('bq-ma'), nutKH = document.getElementById('bq-kich-hoat')
   const nutMua = document.getElementById('bq-mua'), nutHuy = document.getElementById('bq-huy'), msg = document.getElementById('bq-msg')
+  const nutQL = document.getElementById('bq-quan-ly'), nutMat = document.getElementById('bq-mat-ma')
   if (!the || !window.banQuyen) return
   o.placeholder = t(o.dataset.i18nPh)
   const ngay = (iso) => new Date(iso).toLocaleDateString(window.i18n.lang === 'en' ? 'en-US' : 'vi-VN', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -509,6 +510,8 @@ btnOpen.addEventListener('click', () => window.settings.openFolder())
     if (!s) { the.hidden = true; return }
     const co = s.loai === 'da-kich-hoat'
     khoiNhap.hidden = co; khoiCo.hidden = !co; nutMua.hidden = co
+    nutMat.hidden = co; nutQL.hidden = !!s.sangLap // ma nha sang lap khong nam tren Polar: khong co gi de quan ly o do
+    if (co) mayKhac(false)
     the.classList.toggle('het', s.loai === 'het-han-thu')
     const dungThu = !co && !s.biThuHoi && s.lyDoMatMa !== 'may-bi-go' && s.loai === 'dung-thu'
     ngayEl.textContent = dungThu ? t('bq.conNgay').replace('{n}', s.ngayConLai) : ''
@@ -530,6 +533,21 @@ btnOpen.addEventListener('click', () => window.settings.openFolder())
     }
   }
 
+  /* 28/12: ma dang nam o may khac. May cu con dung thi bam Huy o do; may cu hong / mat thi truoc day het duong. Dong chu nho thanh nut
+     "Go may cu", mo trang khach cua Polar; ma vua dan van nam trong o, go xong quay lai bam Kich hoat la duoc. */
+  function mayKhac(la) {
+    nutMat.className = la ? 'nut' : 'lien-ket'
+    nutMat.textContent = t(la ? 'bq.goMayCu' : 'bq.matMa')
+  }
+  async function moQuanLy() {
+    const dangGo = nutMat.className === 'nut'
+    let ok = false
+    try { const r = await window.banQuyen.quanLy(); ok = !!(r && r.ok) } catch (e) {}
+    bao(ok ? t(dangGo ? 'bq.daMoGoMay' : 'bq.daMoQuanLy') : t('bq.khongMoDuoc'), ok ? '' : 'err')
+  }
+  nutQL.addEventListener('click', moQuanLy)
+  nutMat.addEventListener('click', moQuanLy)
+
   async function kichHoat() {
     if (nutKH.disabled) return // 06/11: giu Enter khong duoc gui nhieu lan (o nhap van nhan Enter khi nut bi khoa)
     nutKH.disabled = true; nutKH.textContent = t('bq.dangKichHoat'); bao('')
@@ -539,6 +557,7 @@ btnOpen.addEventListener('click', () => window.settings.openFolder())
       if (r.ok && r.chuaLuu) { o.value = ''; bao(t('bq.okChuaLuu'), 'err') } // 06/11: Polar da nhan nhung chua ghi duoc xuong dia
       else if (r.ok) { o.value = ''; bao(r.canhBao === 'ma-het-han' ? t('bq.okHetHan') : t('bq.ok'), 'ok') }
       else bao(t('bq.loi.' + r.loi), 'err')
+      mayKhac(!r.ok && r.loi === 'het-may')
     } catch (e) { bao(t('bq.loi.mat-mang'), 'err') }
     nutKH.disabled = false; nutKH.textContent = t('bq.kichHoat')
   }

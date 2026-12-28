@@ -493,11 +493,13 @@
     } else { V.x -= e.deltaX; V.y -= e.deltaY; datNhin() }
   }, { passive: false })
   /** Dua mot hinh chu nhat (toa do bang) vao giua man hinh, vua khit (toi da maxS). */
-  const heSoVua = (r, maxS) => Math.min(maxS, Math.max(.05, Math.min((innerWidth - 80) / Math.max(1, r.w), (innerHeight - 154) / Math.max(1, r.h))))
+  /* 28/12: chua cho cho thanh cong cu ben trai (left 16 + rong 48). Truoc day hai ben deu 40 nen "Vua man hinh" de cot anh dau tien nam DUOI thanh. */
+  const LE_TRAI = 84, LE_PHAI = 40
+  const heSoVua = (r, maxS) => Math.min(maxS, Math.max(.05, Math.min((innerWidth - LE_TRAI - LE_PHAI) / Math.max(1, r.w), (innerHeight - 154) / Math.max(1, r.h))))
   function chieuVao(r, maxS) {
-    const leX = 40, tren = 70, duoi = 84
+    const tren = 70, duoi = 84
     V.s = heSoVua(r, maxS)
-    V.x = (innerWidth - r.w * V.s) / 2 - r.x * V.s; V.y = tren + (innerHeight - tren - duoi - r.h * V.s) / 2 - r.y * V.s
+    V.x = LE_TRAI + (innerWidth - LE_TRAI - LE_PHAI - r.w * V.s) / 2 - r.x * V.s; V.y = tren + (innerHeight - tren - duoi - r.h * V.s) / 2 - r.y * V.s
     datNhin()
   }
   X.chieuVao = chieuVao

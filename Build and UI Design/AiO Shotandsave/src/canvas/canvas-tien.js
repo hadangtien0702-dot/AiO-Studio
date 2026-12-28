@@ -500,8 +500,11 @@
     const W = bd.width, H = bd.height
     const hop = el('banDoHop')
     if (!X.mucs.length && !X.vat.length && !X.khung.length) { hop.hidden = true; return }
-    hop.hidden = false
     const vp = { x: -V.x / V.s, y: -V.y / V.s, w: innerWidth / V.s, h: innerHeight / V.s }
+    /* 28/12: da thay HET moi thu tren man thi ban do nho khong noi them gi, chi de len tam anh o goc phai duoi -> giau. Dang keo tren ban do thi giu. */
+    const het = X.hopTong([...X.mucs, ...X.vat, ...X.khung].map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h })))
+    hop.hidden = !keoBd && het.x >= vp.x && het.y >= vp.y && het.x + het.w <= vp.x + vp.w && het.y + het.h <= vp.y + vp.h
+    if (hop.hidden) return
     const b = X.hopTong([...X.mucs, ...X.vat, ...X.khung, vp].map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h })))
     const pad = 8, s = Math.min((W - pad * 2) / b.w, (H - pad * 2) / b.h)
     const ox = (W - b.w * s) / 2 - b.x * s, oy = (H - b.h * s) / 2 - b.y * s
@@ -528,7 +531,8 @@
   }
   bd.addEventListener('pointerdown', (e) => { keoBd = true; try { bd.setPointerCapture(e.pointerId) } catch (err) {} diBd(e); e.stopPropagation() })
   bd.addEventListener('pointermove', (e) => { if (keoBd) diBd(e) })
-  bd.addEventListener('pointerup', () => { keoBd = false })
+  const thaBd = () => { if (keoBd) { keoBd = false; X.veBanDo() } }
+  bd.addEventListener('pointerup', thaBd); bd.addEventListener('pointercancel', thaBd)
 
   // ---------- xuat khung ra PNG / PDF ----------
   const carga = (u) => new Promise((res) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = u })

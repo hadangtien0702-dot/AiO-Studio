@@ -240,6 +240,9 @@ const T = (key) => i18n.t(lang, key)
    File RIENG `ban-quyen.json` trong userData (khong chung cau-hinh.json: ghi atomic rieng,
    reset cai dat khong dung toi ban quyen). Selftest/harness bo qua kiem (khong khoa chup). */
 const WEB_MUA = 'https://aio-shotsave.vercel.app/#checkout'
+/* 28/12: trang khach hang cua Polar. Khach dang nhap bang email luc mua -> xem lai ma, GO MAY CU (may hong / mat thi khong con nut Huy kich hoat
+   nao de bam, ma 1 ma = 1 may tu 07/11). Da mo thu 28/12: 200; ten to chuc sai thi 404. */
+const TRANG_KHACH = 'https://polar.sh/aiostudio/portal'
 let bq = null
 function khoiTaoBanQuyen() {
   const file = path.join(app.getPath('userData'), 'ban-quyen.json')
@@ -1269,6 +1272,9 @@ ipcMain.handle('capnhat:tai', () => { const tt = capNhat && capNhat.trangThai();
 ipcMain.handle('capnhat:ngay', () => (taiBanMoi ? taiBanMoi.capNhatNgay() : { ok: false, loi: 'khong-tu-cai' }))
 ipcMain.handle('capnhat:tien-do', () => (taiBanMoi ? taiBanMoi.trangThai() : null))
 ipcMain.handle('bq:mua', () => shell.openExternal(WEB_MUA))
+ipcMain.handle('bq:quan-ly', async () => {
+  try { await shell.openExternal(TRANG_KHACH); ghiLog('ban-quyen: mo trang quan ly ma'); return { ok: true } } catch (e) { ghiLog('ban-quyen: KHONG mo duoc trang quan ly ma: ' + ((e && e.message) || e)); return { ok: false } }
+})
 
 /* ---------------------------------------------------------------------- */
 /* Chup: grab man hinh duoi con tro -> overlay chon vung                   */

@@ -60,6 +60,7 @@ contextBridge.exposeInMainWorld('banQuyen', {
   kichHoat: (ma) => ipcRenderer.invoke('bq:kich-hoat', ma),
   huy: () => ipcRenderer.invoke('bq:huy'),
   mua: () => ipcRenderer.invoke('bq:mua'),
+  quanLy: () => ipcRenderer.invoke('bq:quan-ly'), // 28/12: trang khach cua Polar (xem lai ma, go may cu)
 })
 
 /* Cap nhat phan mem (05/11) */
