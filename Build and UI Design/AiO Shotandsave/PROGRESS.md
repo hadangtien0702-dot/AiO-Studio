@@ -1,6 +1,12 @@
 # PROGRESS — AiO Shot & Save
 
 > **TRANG THAI HIEN TAI (phien sau doc dau tien)** — chot 2026-10-12 21:22 +0700 (/xong, may Mac)
+> - **2026-12-28 16:41 MAC: DA NAP 0.14.0 VAO MACBOOK CUA ANH (Intel, macOS 26.3), 0.10.1 -> 0.14.0, luc 16:31:00.** (Claude, lam tu may nha qua lien ket T3)
+>   Anh (T3, 16:1x): "em cai ban moi nhat tren may mac cho anh xai thu nha em". Kem: "vay thi mo link cho anh mua ten mien cho app nha em" (Porkbun, `aioshot.com`; trang bat tich "I'm not a robot" nen anh tu bam).
+>   Cach lam: dung + nap ngay tren Mac bang `scripts/cai-tai-cho-mac.mjs`. app.asar `f623aa24` -> `7015d58b`, 177 anh/video + 1 dai + cau hinh giong truoc, chu ky app khong doi, ma ban quyen con (****-C2E467), phim chup Alt+1. Ruot cu: `~/Library/Application Support/AiO-Studio/ban-cai-truoc/shotandsave-ruot-20261228-163059`.
+>   Ma sang Mac qua nhanh phu GitHub `mac-thu-0.14.0` (chi 5 muc cua app, 96 file, dua tren origin/main), DA XOA nhanh sau khi Mac lay xong. `main` chua push. Luot GitHub Actions 52264658500 xep hang hon 13 phut khong chay, da huy.
+>   DO TREN MAC (cua so an): `matphim`, `doimay` dat. `bocnem` chay don ca bo: 138 dat / 8 truot luc may tai 23,85; chay rieng tung phan: 56/56, 56/56, 55/55, 23/23 = 190/190 (phan man 150% luot dau truot 1 muc "vung 1440x900", chay lai dat). Nhip khung luc nem: cham nhat 17 ms, lop 2D khong card 33 ms. 11 ban co y lam hong: moi chay o luot don, bat 10/11.
+>   CHUA: anh chua chup tam nao bang ban nay tren Mac (run-log chua co luot chup) · chuot that, man Retina that, hai man · quyen Ghi man hinh chua co dong log xac nhan (chu ky khong doi nen du kien con) · link `aioshot://` tren Mac khong chay vi Info.plist van la ban 0.8.0.
 > - **2026-12-28 15:26 BAN 0.14.0: BOC VA NEM. DA NAP may nha 15:26:13 (app.asar md5 `29de08b6` -> `a3dddddf`, 151/151 file src + assets giong ma nguon, 615 anh/video + 1 dai + cau hinh giong truoc). CHUA push, CHUA dong goi.** (Claude)
 >   Anh (T3, 14:1x, sau khi xem 3 y tuong): "a thay A kha la hay do em rat la creative em giup anh lam va kiem tra do muot ma khi su dung ap / kiem tra xem co loi gi khong nha em". Kem: "ngoai ra anh can em siu nghi them giup anh cac update sap toi cua app minh nha em / tiep theo la se mua domain" -> `ROADMAP.md` 0p.
 >   Nguoi xai + builder + cho de hong: `CLAUDE.md` muc "BOC VA NEM". Cai dat > Chup anh: cong tac "Boc va nem" + chon AI de hoi (Claude / ChatGPT / Gemini), mac dinh BAT.
