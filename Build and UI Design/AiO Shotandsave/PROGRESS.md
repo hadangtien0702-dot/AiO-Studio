@@ -1,6 +1,7 @@
 # PROGRESS — AiO Shot & Save
 
 > **TRANG THAI HIEN TAI (phien sau doc dau tien)** — chot 2026-10-12 21:22 +0700 (/xong, may Mac)
+> - **2026-12-28 14:05 BA Y TUONG KHAC BIET, CHO ANH CHON (chua dung ma app).** Anh: "sang tao hon di em anh can ap chup hinh cua minh phai khac biet voi cac app khac", va anh tu neu y noi voi app AI. Dung 3 canh chay duoc (A boc va nem, B ban soi phim, C AI voi tay vao khay) + thu that C voi Claude Code va Codex tren khay mau: 3/3 dung, 0 nham. Bang + so do + cho chua biet: `ROADMAP.md` 0o. (Claude)
 > - **2026-12-28 13:50 BAN 0.13.1: KHACH MAT MA / MAY CU HONG CO DUONG GO; CANVAS "VUA MAN HINH" HET BI THANH CONG CU CHE. DA NAP may nha 13:50:18 (app.asar `9fd9ccac` -> `29de08b6`, 615 anh/video + 1 dai + cau hinh giong truoc). CHUA push, CHUA dong goi.** (Claude)
 >   Anh (T3, noi bang giong, 13:4x): "Anh can em giup anh update cai tai khoan cai cai cai app cua minh de ma no tot hon". CHUA RO "tai khoan" la phan ma ban quyen trong Cai dat hay la noi nham roi sua thanh "app". Em lam ca hai huong o muc nho, da hoi lai anh mot cau.
 >   Ban quyen: tu 07/11 MOT ma = MOT may, ma loi "dang dung tren may khac" chi bao "huy o may cu truoc" -> may cu hong / mat la khach ket. Nay: dong "Mat ma hoac doi may?" duoi o nhap ma; loi do thi dong nay thanh nut "Go may cu"; may da kich hoat co them nut "Quan ly ma". Ca ba mo `https://polar.sh/aiostudio/portal` (do 28/12: 200, ten to chuc sai thi 404; ma nguon Polar `LicenseKeyActivations.tsx` co nut X go tung may). Ma nha sang lap khong hien nut nay (khong nam tren Polar).

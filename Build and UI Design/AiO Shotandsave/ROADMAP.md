@@ -49,6 +49,21 @@ Nhom 3 - Claude khuyen CHUA lam:
 De xuat thu tu cua Claude: 1 -> 4 -> 3. Truoc khi lam cai moi con 2 viec cua ban dang co: anh bam phim 5 tren ban cai
 0.7.9, va do loi khung 1 den cua Storyboard tren video. Anh CHUA chot muc nao trong danh sach nay.
 
+### 0o. 28/12/2026 BA Y TUONG LAM APP KHAC HAN APP CHUP KHAC — anh CHUA chot
+
+Anh (T3, 28/12 13:5x): "sang tao hon di em anh can ap chup hinh cua minh phai khac biet voi cac app khac do em", roi anh TU neu y: "vi du ap chup hinh co the tuong tac voi cac app AI thi sao em".
+Ban dung chay duoc: `nhap/y-tuong-khac-biet_2026-12-28/` (ma) + `.selftest/y-tuong-28-12/xem.html` (co anh phim cua anh, chi tren may nha, khong vao git).
+
+| | Y | Nguoi dung thay gi | Chua biet |
+|---|---|---|---|
+| A | Boc va nem | Khoanh xong, manh hinh bong khoi man, cam tren tay, nem: xuong = khay, phai = hoi AI, trai = Canvas, len = ghim. Enter van nhu cu | May yeu, nhieu man, vung keo-chon la vung nguy hiem (so loi #8) |
+| B | Ban soi phim | Khay = ban den soi phim: anh la phim duong ban, tam moi roi xuong thi den bat, kinh lup soi | Khay that 128 px cao co du cho khong |
+| C | AI voi tay vao khay (tu y cua anh) | Trong app AI noi "lay 3 tam xe dua sang nay ghep storyboard": AI tu xem khay, lay dung tam, tra ket qua ve khay | App may tinh cua Claude / ChatGPT, Gemini: CHUA thu |
+
+DO THAT 28/12 14:0x (C): cong thu `cong.mjs` (MCP qua stdio, chi doc, 2 cong cu: danh sach, xem hinh) + khay mau 9 anh. Claude Code (Sonnet) va Codex CLI deu tu goi 2 cong cu va tra dung 3/3 tam xe dua, 0 tam nham. Khong ton tien API cua app: chay bang goi AI cua nguoi dung.
+Thi truong (tra 28/12): gui hinh SANG AI da co (Snap to AI tren Mac, vai tien ich Chrome). Chieu nguoc lai, app chup man hinh cho AI DOC khay: chua thay; day la "khong tim thay", khong phai "chac chan chua ai lam". GitHub anthropics/claude-ai-mcp #643 bao app Claude may tinh co luc khong thay hinh cong cu tra ve ngay trong luot do: phai do truoc khi hua voi khach.
+Neu lam C: mac dinh TAT, nguoi dung bat tung app AI, chi doc khay (khong ca o dia), co dong bao AI vua xem tam nao.
+
 ### 0n. 12/11/2026 anh: "tim them cho 5 tinh nang moi tren thi truong chua co" — Sonnet tra web (29 luot tim, 12 trang da mo), anh CHUA chot muc nao
 
 Dieu kien loc: khong tinh bat ky thu gi da nam trong muc 0b den 0m. "Chua ai co" o day = chua thay APP CHUP MAN HINH nao gan san; phan lon
