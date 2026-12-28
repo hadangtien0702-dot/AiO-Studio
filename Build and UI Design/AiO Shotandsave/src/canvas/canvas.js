@@ -656,6 +656,18 @@
   // ---------- nap ----------
   addEventListener('focus', () => lamMoi())                 // quay lai cua so: thu muc co the da doi trong Finder
   cv.onLamMoi(() => setTimeout(lamMoi, 200))                 // vua chup xong mot tam
+  /* 28/12: vua NEM mot manh hinh vao Canvas -> lay danh sach moi roi nhay toi dung tam do (khong thi no nam lan trong hang tram tam). */
+  const toiTam = async () => { // theo TEN file vua luu; khong thay thi lay tam moi nhat
+    const ten = cv.layToi && await cv.layToi(); if (!ten) return
+    if (!X.mO.has(ten)) { try { await lamMoiNgay() } catch (e) {} } // danh sach dang co chua co tam nay
+    if (X.dongXem) X.dongXem() // dang phong to mot tam cu: dong lai, khong thi tam moi nam khuat phia sau
+    const t = X.mO.get(ten) || tamMoiNhat(); if (t) X.nhayToi('o:' + t.khoa, { sMin: 1 })
+  }
+  if (cv.onToiTam) cv.onToiTam(async () => {
+    if (dangGo()) { document.activeElement.blur(); if (X.chotSua) X.chotSua() } // dang go do ghi chu: chot chu truoc khi ve lai
+    try { await lamMoiNgay() } catch (e) {}
+    toiTam()
+  })
   window.__cv = { V, vua, trangThai: () => ({ khung: X.khung, mucs: X.mucs, vat: X.vat, noi: X.noi, net: X.net, sel: [...X.sel] }), X }  // cho bai do
   datNhin()
   X.doiCongCu('chon')
@@ -666,6 +678,7 @@
     X.khung = r.tt.khung; X.mucs = r.tt.muc; X.vat = r.tt.vat || []; X.moBang()   // dat goc nhin TRUOC khi ve de luot chia bai bay dung cho
     nhanKetQua(r)
     X.moBang()
+    toiTam() // Canvas mo ra vi vua nem hinh vao thi nhay toi tam do
   })
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', napLanDau); else napLanDau()
 })()

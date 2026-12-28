@@ -46,6 +46,7 @@ const khayTuThuBox = document.getElementById('khay-tu-thu')
 const quayBox = { quayMic: document.getElementById('quay-mic'), quayHienChuot: document.getElementById('quay-chuot'), quayHienPhim: document.getElementById('quay-phim') }
 const lamMoBox = document.getElementById('lam-mo-kieu')
 const thanhNutBox = document.getElementById('thanh-nut')      // 05/11: chon nut hien tren thanh cong cu man chup
+const bocNemBox = document.getElementById('boc-nem-bat'), nemAIBox = document.getElementById('nem-ai'), hangNemAI = document.getElementById('hang-nem-ai') // 28/12 boc va nem
 const kinhLupBox = document.getElementById('kinh-lup-bat')    // 05/11: kinh lup khi chon vung
 const moCungBox = document.getElementById('mo-cung')
 const msgMoCung = document.getElementById('msg-mo-cung')
@@ -180,6 +181,7 @@ async function load() {
   for (const k of Object.keys(quayBox)) if (quayBox[k]) chonPill(quayBox[k], s[k] ? '1' : '0')
   if (thanhNutBox) thanhNutBox.querySelectorAll('.nut-chip').forEach((b) => b.classList.toggle('chon', !(s.anNut || []).includes(b.dataset.k)))
   if (kinhLupBox) chonPill(kinhLupBox, s.kinhLup === false ? '0' : '1')
+  if (bocNemBox) hienBocNem(s)
   if (tuChepBox) chonPill(tuChepBox, s.tuChepXong === false ? '0' : '1')
   napPhimPhu(s)
   capNhatNhanOcr()
@@ -287,6 +289,16 @@ if (thanhNutBox) {
     const an = [...thanhNutBox.querySelectorAll('.nut-chip:not(.chon)')].map((x) => x.dataset.k)
     await window.settings.setAnNut(an)
   })
+}
+function hienBocNem(s) { chonPill(bocNemBox, s.bocNem === false ? '0' : '1'); chonPill(nemAIBox, s.nemAI || 'claude'); hangNemAI.hidden = s.bocNem === false }
+if (bocNemBox) {
+  const gan = (box, thanh) => box.addEventListener('click', async (e) => {
+    const b = e.target.closest('.chon-nut')
+    if (!b || b.classList.contains('chon')) return
+    chonPill(box, b.dataset.v)
+    hienBocNem(await window.settings.setBocNem(thanh(b.dataset.v))) // hien dung cai app dang dung (ghi khong duoc thi bat ve cho cu)
+  })
+  gan(bocNemBox, (v) => ({ bocNem: v === '1' })); gan(nemAIBox, (v) => ({ nemAI: v }))
 }
 if (kinhLupBox) {
   kinhLupBox.addEventListener('click', async (e) => {

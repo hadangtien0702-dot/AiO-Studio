@@ -49,7 +49,29 @@ Nhom 3 - Claude khuyen CHUA lam:
 De xuat thu tu cua Claude: 1 -> 4 -> 3. Truoc khi lam cai moi con 2 viec cua ban dang co: anh bam phim 5 tren ban cai
 0.7.9, va do loi khung 1 den cua Storyboard tren video. Anh CHUA chot muc nao trong danh sach nay.
 
-### 0o. 28/12/2026 BA Y TUONG LAM APP KHAC HAN APP CHUP KHAC — anh CHUA chot
+### 0p. 28/12/2026 CAC BAN SAP TOI + TEN MIEN (anh 14:2x: "anh can em siu nghi them giup anh cac update sap toi cua app minh nha em, tiep theo la se mua domain") — anh CHUA chot thu tu, CHUA mua ten mien
+
+Cach xep: moi ban MOT chuyen de ke duoc trong mot clip ngan, va phai tra loi "app chup khac co chua". Nen tang la hai thu da do that: cu nem (0.14.0, da lam) va AI doc khay (0o muc C, da thu 3/3).
+
+| Ban | Ten | Nguoi dung thay gi | Vi sao xep o day | Phai do truoc khi hua |
+|---|---|---|---|---|
+| mo cua hang | Ten mien + tai dung thu 14 ngay ngay tren web | Khach vao web, de lai email, tai ve dung thu luon | Do 28/12: trang chu 0 cho nhac toi dung thu, 0 nut tai. Khach phai tra tien truoc khi duoc cham vao app. Anh chot muc nay tu 23/09, chua lam | Bo cai tai xuong chay duoc tren may la; Polar co file Mac chua (07/11 chi co Windows, web lai ghi co ban Mac) |
+| 0.15 | AI voi tay vao khay | Nem hinh sang phai la AI tu thay hinh, khoi Ctrl+V. Trong Claude / ChatGPT noi "lay 3 tam vua chup viet caption" la no tu lay | Noi tiep cu nem; chieu nguoc (AI doc khay) chua thay app chup nao lam; khong ton tien AI cua minh | App may tinh cua Claude, ChatGPT (moi thu ban dong lenh); mac dinh TAT, hien ro AI vua xem tam nao |
+| 0.16 | Nem thang vao Premiere | Nem xong, hinh nam san trong bin Reference cua project dang mo | Dung nghe cua anh, noi Shot & Save voi bo 11 panel (0n muc 4). Khong tim thay app nao lam | Can panel AiO mo san; thu tren Premiere that; Mac |
+| 0.17 | Mau cua khung phim | Chup mot khung phim, ra file mau (.cube) ap vao clip cua minh | Clip quang cao de hieu nhat (0n muc 1) | Sua anh luu lech mau truoc (so loi #32); ket qua chi la xap xi, phai noi ro |
+| 0.18 | Khay = ban soi phim | Khay thanh ban den, anh la phim duong ban, kinh lup soi | Y B anh da xem 28/12, dep nhung khong them viec lam duoc | Khay cao 128 px co du cho khong |
+
+Song song: ban Mac theo kip Windows (moi nhat 0.10.1, thieu tu 0.11 toi 0.14) truoc khi quang cao cho nguoi dung Mac.
+Van khuyen KHONG lam: cloud + link chia se, goi AI bang khoa API cua minh, dich thuat (trai gia ban mot lan).
+
+TEN MIEN (tra 28/12 bang RDAP cua nha quan ly duoi ten mien + bang gia API cua Porkbun, gia chua thue):
+- De xuat: `aioshot.com` lam dia chi chinh (con trong; $11,81 / nam, gia han y vay): ngan, doc duoc trong video, trung voi link `aioshot://` cua app. Mua kem `shotandsave.app` (con trong; $8,75 nam dau, $14,93 cac nam sau) roi cho chay ve dia chi chinh, giu ten day du.
+- `shotandsave.com` co nguoi giu tu 2021 toi 08/2027, trang gan nhu trong. `shotsave.com` dang rao ban o HugeDomains.
+- ☠️ KHONG mua ten kieu aiostudio luc nay: aiostudio.com (2010), aio.studio, aiostudio.co, .io, .dev deu co chu; .io / .co / .dev la cua mot san pham khac cung ten "AIO Studio", cung nghe (bo cong cu san xuat noi dung). Ten chung cua ca bo can nghi lai truoc khi ban bo tool Premiere.
+- Tra web 28/12: khong thay phan mem nao ten "aioshot" hay "Shot & Save". Day la tim tren web, CHUA tra so nhan hieu USPTO.
+- Anh tu mua va tra tien. Mua xong em lam: tro ten mien ve web dang chay, giu dia chi cu (app dang cai hoi ban moi qua `aio-shotsave.vercel.app/ban-moi.json`, bo dia chi cu la hong cap nhat), hop thu support@ chuyen ve email cua anh, doi link trong app, thu cam on, Polar, bio mang xa hoi.
+
+### 0o. 28/12/2026 BA Y TUONG LAM APP KHAC HAN APP CHUP KHAC — anh chon A 28/12 ("a thay A kha la hay do em rat la creative"), DA LAM o 0.14.0; B va C chua chot
 
 Anh (T3, 28/12 13:5x): "sang tao hon di em anh can ap chup hinh cua minh phai khac biet voi cac app khac do em", roi anh TU neu y: "vi du ap chup hinh co the tuong tac voi cac app AI thi sao em".
 Ban dung chay duoc: `nhap/y-tuong-khac-biet_2026-12-28/` (ma) + `.selftest/y-tuong-28-12/xem.html` (co anh phim cua anh, chi tren may nha, khong vao git).

@@ -105,7 +105,7 @@ function khoiTao(deps) {
       x: wa.x + Math.round((wa.width - w) / 2),
       y: wa.y + Math.round((wa.height - h) / 2),
       width: w, height: h,
-      minWidth: 760, minHeight: 540,
+      minWidth: 760, minHeight: 568, // 28/12: 540 thi luu xong bang dieu khien phai cuon 26 px moi thay het
       frame: false, show: false,
       title: 'AiO Shot & Save',
       backgroundColor: '#0c0c0d',

@@ -992,7 +992,7 @@ ipcMain.handle('settings:get', () => {
     lamMoKieu: kieuLamMo(c.lamMoKieu),
     quayMic: c.quayMic !== false, quayHienChuot: c.quayHienChuot === true, quayHienPhim: c.quayHienPhim === true,
     anNut: anNutHopLe(c.anNut),
-    kinhLup: c.kinhLup !== false,
+    kinhLup: c.kinhLup !== false, bocNem: c.bocNem !== false, nemAI: nemAIHopLe(c.nemAI),
     tuChepXong: tuChepMod.tuChepKhiXong(c),
     hotkeyLai: phimLaiCauHinh(), defLai: DEFAULT_HOTKEY_LAI,       // 06/11: Cai dat doi duoc phim chup lai + phim Canvas ('' = tat)
     phimCanvas: phimCanvasCauHinh(), defCanvas: PHIM_CANVAS_MAC_DINH,
@@ -1052,10 +1052,53 @@ function kieuLamMo(v) { return v === 'blur' || v === 'kin' ? v : 'mosaic' }
    V, mau, hoan tac / lam lai, huy, xong luon hien. Gia tri la bi bo, trung lap bi gop. */
 const NUT_AN_DUOC = ['rect', 'arrow', 'text', 'blur', 'ocr', 'so', 'but', 'cuon', 'storyboard', 'quay', 'do']
 function anNutHopLe(v) { return Array.isArray(v) ? NUT_AN_DUOC.filter((k) => v.includes(k)) : [] }
+/* 28/12 BOC VA NEM (src/overlay/boc-nem.js): nem sang phai = hoi AI. Mo trang web cua AI da chon, hinh nam san trong clipboard: app KHONG gui hinh di dau,
+   nguoi dung tu dan (Ctrl+V) vao tai khoan cua chinh ho. */
+const NEM_AI = {
+  claude: { ten: 'Claude', url: 'https://claude.ai/new' },
+  chatgpt: { ten: 'ChatGPT', url: 'https://chatgpt.com/' },
+  gemini: { ten: 'Gemini', url: 'https://gemini.google.com/app' },
+}
+function nemAIHopLe(v) { return typeof v === 'string' && Object.prototype.hasOwnProperty.call(NEM_AI, v) ? v : 'claude' }
+/** Khay (hoac nut tron) dang nam dau tren man `disp`: tam, toa do cuc bo DIP. null = man khac / chua hien -> manh hinh roi xuong mep duoi. */
+function diemKhayTrenMan(disp) {
+  try {
+    const nut = khayThu && khayThu._cuaSo().nut
+    for (const w of [shelfWin, nut]) {
+      if (!w || w.isDestroyed() || !w.isVisible()) continue
+      const b = w.getBounds(), x = b.x + b.width / 2 - disp.bounds.x, y = b.y + b.height / 2 - disp.bounds.y
+      if (x >= 0 && y >= 0 && x <= disp.bounds.width && y <= disp.bounds.height) return { x, y }
+    }
+  } catch (e) {}
+  return null
+}
+/** Manh hinh da luu xong, dua toi cho nguoi dung nem. Loi o day khong lam mat anh: anh da nam trong thu muc va trong khay. */
+function denNoiNem(nem, image, filePath, display) {
+  const den = nem && nem.den
+  ghiLog('nem -> ' + den)
+  if (den === 'ghim') {
+    const s = image.getSize(), sf = display.scaleFactor || 1, wa = display.workArea, c = nem.cho || {}
+    const dung = [c.x, c.y, c.w, c.h].every(Number.isFinite) && c.w >= 1 && c.h >= 1
+    const w = dung ? c.w : s.width / sf, h = dung ? c.h : s.height / sf
+    const x = Math.min(Math.max(display.bounds.x + (dung ? c.x : 40), wa.x + 8), Math.max(wa.x + 8, wa.x + wa.width - w - 8))
+    const y = Math.min(Math.max(display.bounds.y + (dung ? c.y : 40), wa.y + 8), Math.max(wa.y + 8, wa.y + wa.height - h - 8))
+    createPinWindow(image, Math.round(x), Math.round(y), Math.round(w), Math.round(h), filePath)
+  } else if (den === 'canvas') {
+    if (filePath) openCanvasWindow({ toi: path.basename(filePath) }) // khong luu duoc file thi Canvas khong co tam nay: da bao loi luu, khong mo ra chi nham anh cu
+  } else if (den === 'ai') {
+    const ai = NEM_AI[nemAIHopLe(kho.docCauHinh().nemAI)]
+    clipboard.writeImage(image)
+    if (process.env.AIO_THU_KHONG_MO === '1') { ghiLog('nem ai: [thu] khong mo ' + ai.url); return } // [do] bai do khong mo trinh duyet cua nguoi dung
+    shell.openExternal(ai.url).then(() => {
+      if (Notification.isSupported()) new Notification({ title: 'AiO Shot & Save', body: T('app.nemAI').replace('{ai}', ai.ten).replace('{phim}', process.platform === 'darwin' ? '⌘V' : 'Ctrl+V'), silent: true }).show()
+    }).catch((e) => { ghiLog('nem ai: khong mo duoc trinh duyet: ' + ((e && e.message) || e)); baoNguoiDung(T('app.nemAIHong').replace('{ai}', ai.ten)) })
+  }
+}
+
 /* Cau hinh gui cho man chup moi lan mo (overlay:init) va khi doi trong Cai dat (overlay:update-config). */
 function cauHinhOverlay() {
   const c = kho.docCauHinh()
-  return { lamMoKieu: kieuLamMo(c.lamMoKieu), anNut: anNutHopLe(c.anNut), kinhLup: c.kinhLup !== false, veTay: c.veTay === true, luuLopSua: c.luuLopSua !== false }
+  return { bocNem: c.bocNem !== false, nemAI: { id: nemAIHopLe(c.nemAI), ten: NEM_AI[nemAIHopLe(c.nemAI)].ten }, lamMoKieu: kieuLamMo(c.lamMoKieu), anNut: anNutHopLe(c.anNut), kinhLup: c.kinhLup !== false, veTay: c.veTay === true, luuLopSua: c.luuLopSua !== false }
 }
 function phatCauHinhOverlay(patch) {
   for (const w of overlayWins) {
@@ -1069,6 +1112,15 @@ ipcMain.handle('settings:set-an-nut', (_e, ds) => {
   ghiLog('doi nut an tren thanh cong cu: [' + val.join(',') + ']')
   phatCauHinhOverlay({ anNut: val })
   return { anNut: val }
+})
+
+ipcMain.handle('settings:set-boc-nem', (_e, d) => {
+  const patch = {}
+  if (d && typeof d.bocNem === 'boolean') patch.bocNem = d.bocNem
+  if (d && typeof d.nemAI === 'string') patch.nemAI = nemAIHopLe(d.nemAI)
+  if (Object.keys(patch).length) { const r = kho.ghiCauHinhChac(patch); ghiLog('doi boc va nem: ' + JSON.stringify(patch) + (r.ok ? '' : ' KHONG GHI DUOC')); const c = cauHinhOverlay(); phatCauHinhOverlay({ bocNem: c.bocNem, nemAI: c.nemAI }) }
+  const c = cauHinhOverlay() // tra cai dang THAT SU dung: ghi khong duoc thi nut trong Cai dat bat ve cho cu, khong hien sai
+  return { bocNem: c.bocNem, nemAI: c.nemAI.id }
 })
 
 ipcMain.handle('settings:set-kinh-lup', (_e, bat) => {
@@ -1294,6 +1346,7 @@ const GRAB_TRUOC = process.env.AIO_GRAB_TRUOC !== '0'
 let layersSanSang = null // layers cua the he hien tai — overlay nao nap xong SAU grab thi lay o day
 
 async function startCapture(opts) {
+  qlTat() // macOS: Quick Look dang mo giu phim Left / Right toan he thong, man chup can hai phim do de nem
   // 01/10: dang QUAY VIDEO -> phim tat chup / bam tray = DUNG quay (duong dung luon co, ke ca khi vung kin man
   // khong con cho dat nut Dung). Khong mo overlay luc dang quay: anh dong bang se lot vao video.
   const qd = luatMain.quyetDinhPhimChup({ ghiHinh: !!ghiHinh, cuon: !!cuon, dangQuay })
@@ -1864,6 +1917,8 @@ function kichHoatOverlay(win, disp, idx, sanSang) {
     // [do] 14/09: selftest co SHAPE (duong cat anh goc aioshot://raw) / VAT 2 MAN (composite raw)
     testShape: laSelftest && process.env.AIO_TEST_SHAPE === '1',
     testComposite: laSelftest && process.env.AIO_TEST_COMPOSITE === '1',
+    denKhay: diemKhayTrenMan(disp), // 28/12: nem xuong thi bay dung vao khay / nut tron
+    vungLam: { x: disp.workArea.x - disp.bounds.x, y: disp.workArea.y - disp.bounds.y, w: disp.workArea.width, h: disp.workArea.height }, // nem len: dap duoi thanh menu Mac / thanh tac vu dat tren
     ...cauHinhOverlay(), // lamMoKieu + anNut (nut an tren thanh cong cu) + kinhLup
   })
   // HIEN NGAY — cua so trong suot, thay man hinh that, lop mo fade vao (CSS).
@@ -2133,6 +2188,9 @@ async function handleConfirm(wcId, payload) {
     try { if (payload.rect && display && display.bounds) tam = { x: display.bounds.x + payload.rect.x + payload.rect.w / 2, y: display.bounds.y + payload.rect.y + payload.rect.h / 2 } } catch (e) {}
     tuDatTen.xepHang(filePath, { tam })
   }
+
+  // 28/12: manh hinh duoc nem -> anh da luu + vao khay xong moi dua toi noi
+  if (payload.nem && payload.nem.den) { try { denNoiNem(payload.nem, cropped, filePath, display) } catch (err) { ghiLog('LOI nem: ' + ((err && err.stack) || err)); baoNguoiDung(T('app.nemHong')) } }
 
   // [selftest] Van chay duong GHIM de kiem (that: bam thumbnail se goi ham nay).
   // Khoi selftest o day cung lo chup selftest-pin/shelf.png + thoat app.
@@ -2722,6 +2780,7 @@ function apDungDoiTen(cu, moi, chu) {
      khong thi anh moi khong mo sua tiep duoc va tai lieu rot buoc + mat mo ta. */
   try { const kq = lopSua.doiTen(cu, moi); if (kq && !kq.ok) ghiLog('doi ten: lop sua KHONG chuyen duoc (' + kq.loi + ')') } catch (e) { ghiLog('doi ten: lop sua LOI ' + e.message) }
   try { if (taiLieu) taiLieu.doiTen(cu, moi) } catch (e) { ghiLog('doi ten: tai lieu LOI ' + e.message) }
+  if (canvasToi && canvasToi === path.basename(cu)) canvasToi = path.basename(moi)
   canvasLamMoi()
 }
 const tuDatTen = tuDatTenMod.taoTuDatTen({
@@ -3330,8 +3389,21 @@ function canvasLamMoi() {
   setTimeout(canvasTaoSanAnhNho, 1500)   // A6: vua chup xong -> tao anh nho san (Canvas dong cung tao)
   if (canvasWin && !canvasWin.isDestroyed()) { try { canvasWin.webContents.send('canvas:lam-moi') } catch (e) {} }
 }
-function openCanvasWindow() {
-  if (canvasWin && !canvasWin.isDestroyed()) { canvasWin.show(); canvasWin.focus(); canvasLamMoi(); return }
+/* 28/12: ten file vua nem vao Canvas. Trang TU HOI (canvas:lay-toi) sau khi da co danh sach moi, hoi xong la xoa: trang dang nap do van khong lo, nap lai trang
+   (doi ngon ngu) khong nhay ve lan nua, file vua duoc tu dat ten thi apDungDoiTen doi theo. */
+let canvasToi = null
+ipcMain.handle('canvas:lay-toi', (e) => { if (!laCanvas(e)) return null; const t = canvasToi; canvasToi = null; return t })
+/** tuy.toi = ten file vua nem vao: mo / dua Canvas len roi nhay toi dung tam do. */
+function openCanvasWindow(tuy) {
+  const toi = tuy && tuy.toi
+  if (toi) canvasToi = toi
+  if (canvasWin && !canvasWin.isDestroyed()) {
+    if (canvasWin.isMinimized()) canvasWin.restore()
+    if (toi && process.platform === 'darwin') { qlTat(); try { canvasWin.closePreviewFile() } catch (e) {} } // Quick Look con mo thi che mat tam moi
+    canvasWin.show(); canvasWin.focus()
+    if (toi) canvasWin.webContents.send('canvas:toi-tam'); else canvasLamMoi()
+    return
+  }
   const wa = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea
   const w = Math.min(1500, Math.round(wa.width * 0.88)), h = Math.min(980, Math.round(wa.height * 0.88))
   canvasWin = new BrowserWindow({

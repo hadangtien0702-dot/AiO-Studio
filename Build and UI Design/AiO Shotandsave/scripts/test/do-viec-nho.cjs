@@ -208,7 +208,7 @@ async function phanAnNut() {
   // ── nguon cau hinh o main.js: loc nut hop le + mac dinh
   const mainSrc = fs.readFileSync(path.join(ROOT, 'src', 'main.js'), 'utf8').replace(/\r\n/g, '\n')
   const lay = (re) => { const m = mainSrc.match(re); if (!m) throw new Error('khong thay trong main.js: ' + re); return m[0] }
-  const khoiMa = lay(/const NUT_AN_DUOC = [^\n]+\n/) + lay(/function anNutHopLe\(v\)[^\n]+\n/) + lay(/function kieuLamMo\(v\)[^\n]+\n/) + lay(/function cauHinhOverlay\(\) \{[\s\S]*?\n\}\n/)
+  const khoiMa = lay(/const NUT_AN_DUOC = [^\n]+\n/) + lay(/function anNutHopLe\(v\)[^\n]+\n/) + lay(/function kieuLamMo\(v\)[^\n]+\n/) + lay(/const NEM_AI = \{[\s\S]*?\n\}\n/) + lay(/function nemAIHopLe\(v\)[^\n]+\n/) + lay(/function cauHinhOverlay\(\) \{[\s\S]*?\n\}\n/)
   const taoHam = (cauHinh) => new Function('kho', khoiMa + '; return { anNutHopLe, cauHinhOverlay }')({ docCauHinh: () => cauHinh })
   const mac = taoHam({}).cauHinhOverlay()
   const loc = taoHam({}).anNutHopLe(['ocr', 'khong-co', 'ocr', 'quay', 5, null, 'blur'])

@@ -16,6 +16,8 @@ const veEl = document.getElementById('ve')
 const toolbarEl = document.getElementById('toolbar')
 
 let isStoryboardMode = false
+let bocNem = null // 28/12 boc va nem (boc-nem.js), tao o cuoi file
+let escBoc = false // Esc vua dung de dan manh hinh lai
 
 function toggleStoryboardMode(force) {
   isStoryboardMode = typeof force === 'boolean' ? force : !isStoryboardMode
@@ -35,6 +37,7 @@ function toggleStoryboardMode(force) {
     sbBtn.classList.toggle('chon', isStoryboardMode)
   }
   capNhatChuXong()
+  if (bocNem) bocNem.capNhat()
 }
 
 /* 06/11 GOI Y SAU KHI KHOANH VUNG: nguoi moi khong biet "xong" la bam gi. Dong goi y tren cung doi thanh "Enter = luu · Esc = huy"
@@ -237,6 +240,7 @@ function ganCauHinh(d) {
   if (typeof d.luuLopSua === 'boolean') luuLopSuaBat = d.luuLopSua
   if (Array.isArray(d.anNut)) capNhatAnNut(d.anNut)
   if (typeof d.kinhLup === 'boolean') { kinhLupBat = d.kinhLup; if (!kinhLupBat) klAn() }
+  if (bocNem) bocNem.cauHinh(d)
 }
 
 // bam ra ngoai bang mau = dong (bat o pha capture: thanh cong cu chan noi bot mousedown)
@@ -330,6 +334,7 @@ let daVuotNguong = false    // da keo qua nguong bam -> la KEO, khong con la BAM
 let cheDoTest = {}
 window.overlay.onInit((data) => {
   clearTimeout(choNenHen); choNenHen = null; hetChoNen = false; theXong++ // man chup dung lai cho luot moi: bo viec cho cua luot truoc
+  if (bocNem) bocNem.an()
   if (data && data.origin) origin = data.origin
   if (data && data.lamMoKieu) curBlurType = data.lamMoKieu
   if (data) { cheDoTest = data; ganCauHinh(data) }
@@ -381,6 +386,7 @@ window.overlay.onFrozen((data) => {
     if (loaded < list.length) return
     layers = news
     layersReady = true
+    if (bocNem) setTimeout(() => bocNem.capNhat(), 0) // anh ve muon hon luc khoanh xong: gio moi co mat to giay
     const own = layers.find((L) => L.x === origin.x && L.y === origin.y)
     frozenImg = own ? own.img : null
     /* decode() XONG roi moi dan + fade (.co-anh) — dan anh 4K chua giai nen
@@ -600,6 +606,7 @@ function capNhatGiaoDienKhung() {
     redraw()
   }
   datViTriThanhCongCu()
+  if (bocNem) bocNem.capNhat()
 }
 
 function xuLyChinhKhung(e) {
@@ -696,6 +703,7 @@ function ketThucDoKeo() {
 /* ── Chon vung ────────────────────────────────────────────────────────── */
 window.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return
+  if (bocNem && bocNem.ban()) return // dang cam manh hinh tren tay
   if (biKhoa) return // man khac dang giu quyen keo
   window.overlay.lock()
   if (mode === 'annotate') { batDauVe(e); return }
@@ -713,6 +721,8 @@ window.addEventListener('mousedown', (e) => {
 })
 
 window.addEventListener('mousemove', (e) => {
+  if (bocNem && bocNem.ban()) return
+  chuotCuoi = { clientX: e.clientX, clientY: e.clientY }
   if (isAdjusting) { xuLyChinhKhung(e); return }
   if (mode === 'annotate') { veDangKeo(e); return }
   if (kinhLupBat) klCapNhat(e.clientX, e.clientY) // 05/11: chi gan toa do + hen mot lan ve moi khung hinh
@@ -749,12 +759,14 @@ window.addEventListener('mousemove', (e) => {
 })
 
 window.addEventListener('mouseup', (e) => {
+  if (bocNem && bocNem.ban()) return
   if (isAdjusting) {
     isAdjusting = false
     adjustType = null
     toolbarEl.style.opacity = '1'
     toolbarEl.style.pointerEvents = 'auto'
     datViTriThanhCongCu()
+    if (bocNem) bocNem.capNhat()
     return
   }
   if (mode === 'annotate') { ketThucVe(e); return }
@@ -776,6 +788,10 @@ window.addEventListener('mouseup', (e) => {
 })
 
 window.addEventListener('keydown', (e) => {
+  // 28/12 dang cam manh hinh: Esc = dan lai cho cu, phim khac cho xong da (Enter luc nay se luu hai lan)
+  if (bocNem && bocNem.ban()) { e.preventDefault(); if (e.key === 'Escape') { bocNem.danLai(); escBoc = true } return }
+  if (e.key === 'Escape' && escBoc && e.repeat) { e.preventDefault(); return } // giu Esc: lan lap khong duoc huy luon luot chup
+  if (e.key === 'Escape') escBoc = false
   if (e.key === 'Escape') {
     if (bangMauMo() || menuButMo() || menuDoMo() || menuPhuMo()) { e.preventDefault(); dongPopups(); return } // Esc dong bang mau / menu but truoc, chua huy chup
     if (cheTM && cheTM.xuLyPhim(e)) return // dang o che do Che thong minh: Esc chi dong che do do, chua huy chup
@@ -809,6 +825,15 @@ window.addEventListener('keydown', (e) => {
     SuaNet.ghiSua(selectedShape, truocNudge)
     redraw()
     return
+  }
+  // 28/12 mui ten khi khong chon net nao = nem manh hinh: xuong khay, len ghim, trai Canvas, phai AI (cong cu V thi mui ten la cua net)
+  if (bocNem && mode === 'annotate' && tool !== 'select' && !selectedShape && !oGoChu && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+    const den = { ArrowDown: 'khay', ArrowUp: 'ghim', ArrowLeft: 'canvas', ArrowRight: 'ai' }[e.key]
+    if (den && bocNem.dangBat() && !isStoryboardMode && !isAdjusting && !choNenHen && xongThe !== theXong) {
+      e.preventDefault()
+      if (!bocNem.nemPhim(den)) xong(false, { den }) // anh nen chua ve: khong co to giay de bay thi luu va dua thang toi noi, phim khong duoc im
+      return
+    }
   }
   // Ctrl+C: xong + COPY vao clipboard (them, khong bo Enter / nut check).
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c' && mode === 'annotate') {
@@ -884,6 +909,7 @@ function vaoCheDoVe() {
   datViTriThanhCongCu()
   chonCongCu('rect')
   chonMau(curColor) // danh dau mau dang chon (mac dinh cam)
+  if (bocNem) bocNem.hien()
 }
 
 function chonMau(mau) {
@@ -1093,6 +1119,7 @@ function batDauVe(e) {
 /* Bo vung chon + shape dang co, quay ve che do quet vung — bat dau keo ngay. */
 function chonLaiTuDau(e) {
   clearTimeout(choNenHen); choNenHen = null; hetChoNen = false; theXong++ // dang cho nen ma chon lai: khong duoc tu luu khung cu
+  if (bocNem) bocNem.an()
   huyOGoChu()
   doDon()
   selectedShape = null
@@ -1164,6 +1191,13 @@ function veDangKeo(e) {
   const lx = clamp(e.clientX - curRect.x, 0, curRect.w)
   const ly = clamp(e.clientY - curRect.y, 0, curRect.h)
   redraw({ type: tool, x1: veStart.x, y1: veStart.y, x2: lx, y2: ly, color: curColor, blurType: curBlurType }) // xem truoc
+}
+
+/* 28/12 soat: dang GIU chuot ve do (vd mot o Che) ma bam Enter / Ctrl+C / mui ten -> chot net do ngay tai cho dang thay tren man,
+   khong thi anh luu ra THIEU no. Net Che la chuyen bao mat, anh luu phai dung nhu dang thay. */
+let chuotCuoi = null
+function chotNetDo() {
+  if (mode === 'annotate' && chuotCuoi && (veStart || soDangDat || netDangVe || suaDangKeo || dangKeoShape)) ketThucVe(chuotCuoi)
 }
 
 function ketThucVe(e) {
@@ -1254,18 +1288,26 @@ function veKhungSpot(ctx, s) {
   ctx.restore()
 }
 
+/** Mot DIP cua man = bao nhieu diem anh cua ANH NEN dang co. Anh nen co the con la ban NHANH nua do phan giai (0.5.2): lay thang DPR thi o Che
+    lay mau sai cho, nam ngoai anh la trong suot -> lo chu can che. Ban day du: tra dung DPR (khong them sai so lam tron). */
+function tiLeNen() {
+  const L = frozenImg && layers.find((l) => l.img === frozenImg)
+  const mot = (that, dip) => { const r = that && dip ? that / (dip * DPR) : 1; return Math.abs(r - 1) < .02 ? DPR : DPR * r }
+  return L ? { x: mot(frozenImg.naturalWidth, L.w), y: mot(frozenImg.naturalHeight, L.h) } : { x: DPR, y: DPR }
+}
 let offscreenBlurCanvas = null
 function veBlurPixelate(ctx, x, y, w, h) {
   if (w <= 0 || h <= 0) return
-  const sx = (curRect.x + x) * DPR
-  const sy = (curRect.y + y) * DPR
-  const sw = w * DPR
-  const sh = h * DPR
+  const tn = tiLeNen()
+  const sx = (curRect.x + x) * tn.x
+  const sy = (curRect.y + y) * tn.y
+  const sw = w * tn.x
+  const sh = h * tn.y
 
   if (frozenImg && frozenImg.naturalWidth > 0) {
     const blockSize = Math.max(8, Math.round(10 * DPR))
-    const bw = Math.max(1, Math.round(sw / blockSize))
-    const bh = Math.max(1, Math.round(sh / blockSize))
+    const bw = Math.max(1, Math.round(w * DPR / blockSize))
+    const bh = Math.max(1, Math.round(h * DPR / blockSize))
 
     if (!offscreenBlurCanvas) offscreenBlurCanvas = document.createElement('canvas')
     offscreenBlurCanvas.width = bw
@@ -1297,21 +1339,22 @@ let offscreenLotMo = null
 function veBlurSmooth(ctx, x, y, w, h) {
   if (w <= 0 || h <= 0) return
   if (frozenImg && frozenImg.naturalWidth > 0) {
-    const sx = (curRect.x + x) * DPR
-    const sy = (curRect.y + y) * DPR
-    const sw = w * DPR
-    const sh = h * DPR
+    const tn = tiLeNen()
+    const sx = (curRect.x + x) * tn.x
+    const sy = (curRect.y + y) * tn.y
+    const sw = w * tn.x
+    const sh = h * tn.y
 
-    const pad = Math.round(20 * DPR)
-    const sxPad = Math.max(0, sx - pad)
-    const syPad = Math.max(0, sy - pad)
-    const swPad = Math.min(frozenImg.naturalWidth - sxPad, sw + (sx - sxPad) + pad)
-    const shPad = Math.min(frozenImg.naturalHeight - syPad, sh + (sy - syPad) + pad)
+    const padX = Math.round(20 * tn.x), padY = Math.round(20 * tn.y)
+    const sxPad = Math.max(0, sx - padX)
+    const syPad = Math.max(0, sy - padY)
+    const swPad = Math.min(frozenImg.naturalWidth - sxPad, sw + (sx - sxPad) + padX)
+    const shPad = Math.min(frozenImg.naturalHeight - syPad, sh + (sy - syPad) + padY)
 
-    const dx = x - (sx - sxPad) / DPR
-    const dy = y - (sy - syPad) / DPR
-    const dw = swPad / DPR
-    const dh = shPad / DPR
+    const dx = x - (sx - sxPad) / tn.x
+    const dy = y - (sy - syPad) / tn.y
+    const dw = swPad / tn.x
+    const dh = shPad / tn.y
 
     // [do 28/09 Claude ra soat] blur lay mau ra ngoai anh (sat mep man / pad hut) la
     // TRONG SUOT -> file ghep lo chu goc (do: sat mep tren, lop ve chi 89-106/255, doc
@@ -1588,12 +1631,14 @@ function napAnh(url) {
 
 /* ── Xong: ghep anh + shape roi gui ───────────────────────────────────── */
 let choNenHen = null, hetChoNen = false
+let xongThe = -1 // = theXong khi luot nay da gui di luu (goc giay va phim nem khong nhan them viec)
 let theXong = 0 // tang khi bo luot Xong dang do (chon lai / luot moi): anh goc ve muon khong duoc gui, net Che da bi xoa khoi canvas
 function coNenGhep() {
   const own = layers.find((L) => L.x === origin.x && L.y === origin.y)
   return !!(own && own.key) || !!(frozenImg && frozenImg.complete && frozenImg.naturalWidth)
 }
-function xong(copy) {
+function xong(copy, nem) { // nem = { den, cho? } khi manh hinh duoc nem (boc-nem.js); khong co = nhu cu
+  chotNetDo()
   chotOGoChu()
   window.overlay.nhoVung({ x: curRect.x, y: curRect.y, w: curRect.w, h: curRect.h }) // 05/11: nho vung cuoi cho 'chup lai vung lan truoc'
   // 28/09: dang bat Multi-Shot Storyboard -> main QUAY 3 GIAY dung vung nay (6 khung) roi ghep dai.
@@ -1605,7 +1650,7 @@ function xong(copy) {
   }
   selectedShape = null
   redraw()
-  if (!shapes.length) { window.overlay.confirm({ rect: curRect, copy: !!copy }); return }
+  if (!shapes.length) { xongThe = theXong; window.overlay.confirm({ rect: curRect, copy: !!copy, nem: nem || null }); return }
   /* 05/11 soat: bam Xong truoc khi anh nen ve thi anh luu ra CHI CON NET VE, mat noi dung man hinh.
      Cho toi 3 giay; van khong co thi BO luot chup va bao: cat thuong se mat net ve, ma net Che mat la lo dung thu nguoi dung vua che. */
   if (choNenHen) return
@@ -1614,14 +1659,17 @@ function xong(copy) {
     let n = 0
     const thu = () => {
       choNenHen = null
-      if (coNenGhep()) { xong(copy); return }
-      if (++n >= 15) { hetChoNen = true; xong(copy); return }
+      if (coNenGhep()) { xong(copy, nem); return }
+      if (++n >= 15) { hetChoNen = true; xong(copy, nem); return }
       choNenHen = setTimeout(thu, 200)
     }
     window.overlay.log('xong: cho anh nen')
     choNenHen = setTimeout(thu, 200)
+    if (bocNem) bocNem.capNhat() // da bam Xong roi: an goc giay, khong cho boc chong len luot dang luu
     return
   }
+  xongThe = theXong
+  if (bocNem) bocNem.capNhat() // dang ghep anh de luu: an goc giay
   // Co shape: ghep anh GOC (cat dung vung, PNG) + shape roi gui dataURL.
   const out = document.createElement('canvas')
   out.width = Math.max(1, Math.round(curRect.w * DPR))
@@ -1639,14 +1687,16 @@ function xong(copy) {
     }
     ctx.drawImage(veEl, 0, 0) // shape da o device res
     window.overlay.log('xong shape nen=' + nguon + ' ' + out.width + 'x' + out.height + (lop ? ' +lop-sua' : ''))
-    window.overlay.confirm({ dataUrl: out.toDataURL('image/png'), copy: !!copy, lop })
+    window.overlay.confirm({ dataUrl: out.toDataURL('image/png'), copy: !!copy, lop, nem: nem || null })
   }
   const roiVeJpeg = (ly) => {
     if (the !== theXong) return
     try {
       if (frozenImg && frozenImg.complete && frozenImg.naturalWidth) {
+        // 28/12 soat: anh nen co the la ban NHANH nua do phan giai (0.5.2) -> quy doi theo co THAT cua anh, khong theo DPR: lech la o Che khong con nam tren chu can che
+        const tn = tiLeNen()
         ctx.drawImage(frozenImg,
-          curRect.x * DPR, curRect.y * DPR, curRect.w * DPR, curRect.h * DPR,
+          curRect.x * tn.x, curRect.y * tn.y, curRect.w * tn.x, curRect.h * tn.y,
           0, 0, out.width, out.height)
         ghepVaGui(null, 'jpeg-du-phong(' + ly + ')')
       } else window.overlay.confirm({ khongCoNen: true }) // khong co nen: khong luu anh chi co net ve, cung khong cat bo net
@@ -2054,7 +2104,8 @@ function hutNapNguon() {
       nguon = 'jpeg'
       cv.width = rw; cv.height = rh
       ctx = cv.getContext('2d', { willReadFrequently: true })
-      ctx.drawImage(frozenImg, rx, ry, rw, rh, 0, 0, rw, rh)
+      const tn = tiLeNen() // rx.. la diem anh that cua man; anh nen co the la ban nua do phan giai
+      ctx.drawImage(frozenImg, rx / DPR * tn.x, ry / DPR * tn.y, rw / DPR * tn.x, rh / DPR * tn.y, 0, 0, rw, rh)
       n = { k, ctx, w: rw, h: rh, rx, ry, vx: 0, vy: 0, vw: rw, vh: rh, nguon, goc: false, ghep: null }
     } else return null
     /* 12/11 (anh: "pick mau chua dung"): raw cua luot chup tren Windows la khung video I420 cua luong chay san, mau lech 1-2
@@ -2439,3 +2490,37 @@ async function docMaQR() {
   }
   datViTriBangChu()
 }
+
+/* ── 28/12 BOC VA NEM ────────────────────────────────────────────────────────────────────────────────────────────
+   boc-nem.js lo hinh va tay; o day chi dua vung, hinh mat to giay, va noi cu nem vao xong(). */
+let nenBoc = null // { anh, khoa, cv }: nen cua vung chon, ve san luc ranh. Cat tu anh 4K la phai giai nen lai JPEG (~60 ms): lam luc tay vua nam goc giay thi khung
+function nenVungBoc() {
+  if (!frozenImg || !frozenImg.complete || !frozenImg.naturalWidth) return null
+  const khoa = [curRect.x, curRect.y, curRect.w, curRect.h].join('_')
+  if (nenBoc && nenBoc.anh === frozenImg && nenBoc.khoa === khoa) return nenBoc.cv
+  const k = Math.min(DPR, 2048 / Math.max(curRect.w, curRect.h, 1)) // chi de nhin luc bay; anh luu van cat tu anh goc
+  const o = document.createElement('canvas')
+  o.width = Math.max(1, Math.round(curRect.w * k)); o.height = Math.max(1, Math.round(curRect.h * k))
+  const tn = tiLeNen()
+  o.getContext('2d').drawImage(frozenImg, curRect.x * tn.x, curRect.y * tn.y, curRect.w * tn.x, curRect.h * tn.y, 0, 0, o.width, o.height)
+  nenBoc = { anh: frozenImg, khoa, cv: o }
+  return o
+}
+function hinhVungBoc() { // chua ve net nao thi tra chinh nen lam san (boc-nem.js nhan ra cung mot canvas thi khoi nap lai len card)
+  const nen = nenVungBoc()
+  if (!nen || !shapes.length) return nen
+  const o = document.createElement('canvas'), x = o.getContext('2d')
+  o.width = nen.width; o.height = nen.height
+  x.drawImage(nen, 0, 0); x.drawImage(veEl, 0, 0, o.width, o.height)
+  return o
+}
+bocNem = window.BocNem ? window.BocNem.tao({
+  vung: () => curRect,
+  duoc: () => mode === 'annotate' && !isStoryboardMode && !isAdjusting && !choNenHen && xongThe !== theXong && !!(frozenImg && frozenImg.complete && frozenImg.naturalWidth),
+  hinh: hinhVungBoc,
+  bo: () => { nenBoc = null },
+  batDau: () => { chotNetDo(); chotOGoChu(); dongPopups(); if (cheTM && cheTM.dangMo()) cheTM.dong(); if (ocrMo()) dongBangChu(); selectedShape = null; redraw() },
+  nem: (den, cho) => xong(false, { den, cho }),
+  chu: t,
+  log: (m) => window.overlay.log(m),
+}) : null

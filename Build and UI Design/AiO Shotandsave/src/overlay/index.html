@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../../assets/phim.css" />
   <link rel="stylesheet" href="../../assets/thanh-cong-cu.css" />
   <link rel="stylesheet" href="overlay.css" />
+  <link rel="stylesheet" href="boc-nem.css" />
   <link rel="stylesheet" href="../che-tm.css" />
 </head>
 <body>
@@ -237,6 +238,16 @@
   </div>
   <!-- 05/11 KINH LUP khi chon vung: o phong to quanh con tro + toa do. Chi hien luc chua chon xong vung; bat / tat trong Cai dat. -->
   <div id="kinh-lup" hidden aria-hidden="true"><canvas id="kl-cv"></canvas><div id="kl-to"></div></div>
+  <!-- 28/12 BOC VA NEM (boc-nem.js): goc giay de boc manh hinh ra khoi man, nem ve 4 mep -->
+  <div id="boc-ho" aria-hidden="true" hidden></div>
+  <button id="boc-goc" type="button" tabindex="-1" data-i18n-title="overlay.boc" aria-label="peel" hidden></button>
+  <canvas id="boc-gl" width="1" height="1" aria-hidden="true" hidden></canvas>
+  <div id="boc-cho" aria-hidden="true" hidden>
+    <div class="boc-vach" data-den="khay"><span data-i18n="overlay.bocKhay"></span></div>
+    <div class="boc-vach" data-den="ghim"><span data-i18n="overlay.bocGhim"></span></div>
+    <div class="boc-vach" data-den="canvas"><span data-i18n="overlay.bocCanvas"></span></div>
+    <div class="boc-vach" data-den="ai"><span></span></div>
+  </div>
   <div id="hint">
     <svg class="logo" viewBox="0 0 385.89 351.31" width="13" height="12" aria-hidden="true">
       <path fill="currentColor" d="M71.66,232.56h61.05v46.15c0,39.55-32.11,71.66-71.66,71.66H0v-46.15C0,264.67,32.11,232.56,71.66,232.56Z"/>
@@ -252,6 +263,7 @@
   <script src="../che-thong-minh.js"></script>
   <script src="../che-tm-ui.js"></script>
   <script src="hut-ghep.js"></script>
+  <script src="boc-nem.js"></script>
   <script src="overlay.js"></script>
 </body>
 </html>

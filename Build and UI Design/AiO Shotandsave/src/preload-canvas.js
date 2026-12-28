@@ -53,4 +53,6 @@ contextBridge.exposeInMainWorld('cv', {
   /** 06/11 (loi 4): cb(true) moi khi main bao thay doi vua gui CHUA xuong dia (o day, mat quyen ghi); cb(false) khi da ghi duoc. */
   onLoiGhi: (cb) => { cbLoiGhi = cb },
   onLamMoi: (cb) => ipcRenderer.on('canvas:lam-moi', () => cb()),
+  onToiTam: (cb) => ipcRenderer.on('canvas:toi-tam', () => cb()), // 28/12: vua nem mot manh hinh vao Canvas
+  layToi: () => ipcRenderer.invoke('canvas:lay-toi'), // ten tam vua nem vao, hoi mot lan la het
 })

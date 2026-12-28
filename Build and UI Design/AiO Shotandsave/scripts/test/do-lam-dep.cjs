@@ -34,6 +34,7 @@ const { app, BrowserWindow, ipcMain, nativeImage, clipboard, screen } = require(
 process.stdout.on('error', () => {})
 process.stderr.on('error', () => {})
 process.on('uncaughtException', (e) => { try { console.error(e) } catch (x) {} app.exit(1) })
+app.on('window-all-closed', () => {}) // khong co dong nay thi dong het cua so la Electron tu thoat ma 0, bai TRUOT van bao xanh (28/12)
 const TAM = path.join(os.tmpdir(), 'aio-lamdep-do-' + process.pid)
 const ANH = path.join(TAM, 'anh')
 const MAU_DIR = process.env.AIO_MAU_DIR || path.join(TAM, 'mau')

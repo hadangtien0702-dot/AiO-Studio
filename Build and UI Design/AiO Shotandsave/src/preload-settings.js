@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld('settings', {
   setAnNut: (ds) => ipcRenderer.invoke('settings:set-an-nut', ds),
   /** 05/11 Kinh lup khi chon vung: true | false. */
   setKinhLup: (bat) => ipcRenderer.invoke('settings:set-kinh-lup', !!bat),
+  /** 28/12 Boc va nem: { bocNem?: boolean, nemAI?: 'claude' | 'chatgpt' | 'gemini' }. */
+  setBocNem: (d) => ipcRenderer.invoke('settings:set-boc-nem', d),
   /** 06/11 Tu chep anh vao clipboard khi bam Xong: true | false (mac dinh true). */
   setTuChep: (bat) => ipcRenderer.invoke('settings:set-tu-chep', !!bat),
   /** 06/11 Doi phim chup lai vung ('lai') / phim mo Canvas ('canvas'); '' = tat. Tra { ok, hotkey, lyDo? }. */
