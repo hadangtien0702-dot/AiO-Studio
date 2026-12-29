@@ -49,6 +49,12 @@ Nhom 3 - Claude khuyen CHUA lam:
 De xuat thu tu cua Claude: 1 -> 4 -> 3. Truoc khi lam cai moi con 2 viec cua ban dang co: anh bam phim 5 tren ban cai
 0.7.9, va do loi khung 1 den cua Storyboard tren video. Anh CHUA chot muc nao trong danh sach nay.
 
+### 0q. 29/12/2026 CANVAS = NOI SAP XEP KEY VISUAL (y cua anh) — cho anh gui vi du, CHUA lam mau
+
+Anh (T3, 29/12 10:33): "canvas se la noi sap xep keyvisual do em anh nghi day la mot tinh nang kha hay vi du" (cau dung o chu "vi du", khong co hinh kem).
+Em hieu: anh chot cua moi canh nam tren mot bang, xep theo canh, nhin mot lan thay ca phim / chien dich. Canvas da co: khung = thu muc, xep gon thanh luoi, ghi chu, mui ten, xuat PNG / PDF.
+Truoc khi lam: xem vi du anh gui, lam MOT ban mau cho anh bam thu (bai 5ay, 5bh; lan "mirror" 12/10 da hieu sai vi khong hoi).
+
 ### 0p. 28/12/2026 CAC BAN SAP TOI + TEN MIEN (anh 14:2x: "anh can em siu nghi them giup anh cac update sap toi cua app minh nha em, tiep theo la se mua domain") — anh CHUA chot thu tu, CHUA mua ten mien
 
 Cach xep: moi ban MOT chuyen de ke duoc trong mot clip ngan, va phai tra loi "app chup khac co chua". Nen tang la hai thu da do that: cu nem (0.14.0, da lam) va AI doc khay (0o muc C, da thu 3/3).
