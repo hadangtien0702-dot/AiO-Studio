@@ -19,7 +19,7 @@ if (!process.versions.electron) {
   })
   ;(async () => {
     const t0 = Date.now(); let dat = 0, truot = 0; const in_ = (ok, t) => { ok ? dat++ : truot++; console.log((ok ? '  DAT   ' : '  TRUOT ') + t) }
-    const chinh = [{ noi: 'overlay' }, { noi: 'pin' }].map((x) => [x, chay(x)])
+    const chinh = [{ noi: 'overlay' }, { noi: 'pin' }].map((x) => [x, chay(Object.assign({ goc: process.env.AIO_GOC }, x))])
     const hong = Object.keys(HONG).map((k) => {
       const d = fs.mkdtempSync(path.join(os.tmpdir(), 'aio-dien-' + k + '-')); fs.cpSync(path.join(ROOT, 'src'), path.join(d, 'src'), { recursive: true }); fs.cpSync(path.join(ROOT, 'assets', 'fonts'), path.join(d, 'assets', 'fonts'), { recursive: true })
       for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) if (/\.(css|js)$/.test(f)) fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(d, 'assets', f))
@@ -75,6 +75,8 @@ app.whenReady().then(async () => {
   // 2. tay nhanh hon may
   for (const k of ['1', '2', '3', '4', '6', '7', '1', '3', '2', '6']) { phim(k); await cho(24) } await cho(1100); let s = await js(DOC)
   kiem('Bam 10 cong cu lien tay: dung lai o cong cu cuoi, thanh sach', s.tool === 'so' && s.nut === 'so' && s.chon === 1 && s.phim === 'an' && !s.den && !s.khac.length, JSON.stringify([s.tool, s.phim, s.den, s.khac]))
+  phim('v'); await cho(900); phim('1'); await cho(70); phim('7'); let ho = 0; for (let i = 0; i < 5; i++) { await cho(16); const x = await js('(() => { const p = toolbarEl.querySelector(".phim-truot"), n = toolbarEl.querySelector(".cong-cu.chon.den"); return !!n && p.hidden })()'); if (x) ho++ } await cho(1000)
+  kiem('Doi cong cu khi phim noi con dang truot: khong luc nao mat nen bao dang chon', ho === 0, ho + '/5 lan nhin mat nen')
   // 3. nut lam ngay (hoan tac) cung dien khi bam chuot; bam lai cong cu dang chon thi dien lai
   const bam = async (sel) => { const p = await js(`(() => { const r = toolbarEl.querySelector('${sel}').getBoundingClientRect(); return [r.left + 20, r.top + 20] })()`); for (const type of ['mouseMove', 'mouseDown', 'mouseUp']) w.webContents.sendInputEvent({ type, x: Math.round(p[0]), y: Math.round(p[1]), button: 'left', clickCount: 1 }); await cho(60) }
   await js('chonCongCu("rect"); 1'); await cho(1000); await bam('.cong-cu[data-tool="rect"]'); s = await js(DOC); kiem('Bam lai cong cu dang chon: icon dien lai, khong co phim truot', s.ten.length > 0 && s.phim === 'an', s.ten.join('+') + ' ' + s.phim)

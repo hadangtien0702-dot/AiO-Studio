@@ -373,9 +373,11 @@ module.exports = async ({ w, js, cho, kq, ra, anh, keoRa }) => {
         o.lech = e.classList.contains('h-tron') ? Math.abs(Math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2)) - 1) * w / 2 : e.classList.contains('h-thoi') ? Math.abs(Math.abs(x - w / 2) / (w / 2) + Math.abs(y - h / 2) / (h / 2) - 1) * w / 2 : Math.abs(Math.hypot(x - w, y - h) - parseFloat(c.borderBottomRightRadius) * .414); /* .414 = goc bo tron r cat vao bao xa tinh theo duong cheo */ o.nam = t === cc }
       r.push(o)
     }
+    { const e = document.querySelector('.v.h-thoi'), b = e.getBoundingClientRect(), tai = (x, y) => { const t = document.elementFromPoint(b.left + b.width * x, b.top + b.height * y); return !!t && t.closest('.v') === e }; r.push({ ten: 'goc thoi', vien: [[.06, .08], [.94, .08], [.06, .92]].some(([x, y]) => tai(x, y)), ngoai: tai(.5, .5) && tai(.3, .5) ? 0 : 1 }) } // bon goc trong cua hinh thoi phai cho chuot xuyen qua, giua hinh thi bam duoc
     X.vat = cu; X.veVat(); X.chon(sel); Object.assign(X.V, V0); X.datNhin(); return r
   })
-  kiem('Dang chon: khong vat nao co them vien ben ngoai (' + chonVe.length + ' loai vat)', chonVe.length >= 8 && chonVe.every((o) => !o.vien && !o.ngoai), chonVe.filter((o) => o.vien || o.ngoai).map((o) => o.ten).join(' ; '))
+  kiem('Dang chon: khong vat nao co them vien ben ngoai (' + (chonVe.length - 1) + ' loai vat)', chonVe.length >= 9 && chonVe.slice(0, -1).every((o) => !o.vien && !o.ngoai), chonVe.slice(0, -1).filter((o) => o.vien || o.ngoai).map((o) => o.ten).join(' ; '))
+  { const g = chonVe.pop(); kiem('Hinh thoi: bam vao goc trong thi xuyen xuong vat nam duoi, bam giua hinh thi trung hinh thoi', !g.vien && !g.ngoai, JSON.stringify(g)) }
   kiem('Nut doi co nam ngay tren canh cua vat (vuong, tron, thoi, ghi chu, link; lech <= 3 px) va bam trung duoc', chonVe.filter((o) => 'lech' in o).every((o) => (o.lech <= 3 || /v-chu/.test(o.ten)) && o.nam), chonVe.filter((o) => 'lech' in o).map((o) => o.ten.replace('v v-', '').replace(' chon', '') + ' ' + o.lech.toFixed(1) + (o.nam ? '' : ' KHONG BAM DUOC')).join(' · '))
   await ev(() => { window.__cv.X.boChon(); window.__cv.X.vua() }); await cho(500)
   await chup('3-cuoi.png')

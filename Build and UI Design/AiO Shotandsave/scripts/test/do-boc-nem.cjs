@@ -12,7 +12,7 @@ const LUOT = [
   { ten: 'May khong card do hoa (lop 2D)', tile: 1, lang: 'vi', gpu: 'khong' },
   { ten: 'Man 125 %, cac loi da soat ra', tile: 1.25, lang: 'vi', phan: 'soat' },
   { ten: 'Bon hinh thang bat hinh (1)', tile: 1, lang: 'vi', phan: 'bat', muc: 'a' },
-  { ten: 'Bon hinh thang bat hinh (2)', tile: 1, lang: 'vi', phan: 'bat', muc: 'bce' },
+  { ten: 'Bon hinh thang bat hinh (2)', tile: 1, lang: 'vi', phan: 'bat', muc: 'bceg' },
   { ten: 'Bon hinh thang bat hinh (3)', tile: 1.25, lang: 'en', phan: 'bat', muc: 'df' },
 ]
 /* Doi chung: sua hong mot cho trong BAN SAO cua src roi chay lai, muc ten khop `phai` phai TRUOT */
@@ -53,7 +53,7 @@ if (!process.versions.electron) {
     const t0 = Date.now(); let dang = 0; const cho4 = []
     // toi da 5 cua so mot luc: may qua tai thi chuot gia bi cham, truot oan. Luot chinh xep truoc, xong cai nao thi mot ban hong vao cho cai do
     const luot = (f) => new Promise((res) => { const lam = () => { dang++; f().then((r) => { dang--; if (cho4.length) cho4.shift()(); res(r) }) }; if (dang < 5) lam(); else cho4.push(lam) })
-    const viec = LUOT.filter((l) => !chi || l.ten.includes(chi)).map((l) => ({ l, p: luot(() => chay(l)) }))
+    const viec = LUOT.filter((l) => !chi || l.ten.includes(chi)).map((l) => ({ l, p: luot(() => chay(Object.assign({}, l, { goc: process.env.AIO_GOC }))) })) // AIO_GOC=<thu muc ma cu>: chay chinh bai nay tren ma cu de biet no co bat duoc loi khong
     const ds = chi ? [] : Object.keys(HONG).map((k) => { const d = banSao(k); return { k, d, p: luot(() => chay({ ten: k, tile: HONG[k].phan === 'soat' ? 1.25 : 1, lang: 'vi', goc: d, phan: HONG[k].phan, muc: HONG[k].muc })) } })
     let dat = 0, truot = 0
     const in_ = (ok, t) => { ok ? dat++ : truot++; console.log((ok ? '  DAT   ' : '  TRUOT ') + t) }
@@ -172,6 +172,16 @@ async function phanBat() {
   if (can('e')) { // goc man, sat mep: hinh thang truot toi cho tay
     await moi(V); await cam(V); await giua(W, H); await di(W * .1, H - 30, 16, 14); await cho(320); s = await doc(); const tam = await js('(() => { const r = document.querySelector(".boc-tui[data-den=khay] .nen").getBoundingClientRect(); return r.left + r.width / 2 })()')
     kiem('Dua xuong sat mep duoi o goc trai: khay van bat, hinh thang truot ve phia tay', s.sang === 'khay' && tam < W * .32, s.sang + ', tam ' + Math.round(tam)); len(); await doi(() => gui.length, 1200); kiem('Tha o goc trai duoi: vao khay', gui.length === 1 && gui[0].nem.den === 'khay')
+  }
+  if (can('g')) { // 29/12, 4 loi soat doc lap tim ra tren 0.15.0
+    await moi(V); await cam(V); await giua(W, H); const kt = (await doc()).kt; await di(...cho_('ghim', .6, kt, W, H), 14, 14); await cho(320); s = await doc()
+    await js(`(() => { const e = document.getElementById('boc-goc'), g = (t, x, y) => e.dispatchEvent(new PointerEvent(t, { pointerId: bocNem._tay.id, clientX: x, clientY: y, button: 0, buttons: t === 'pointerup' ? 0 : 1, bubbles: true })); g('pointermove', ${W / 2}, ${H * .5}); g('pointerup', ${W / 2}, ${H * .5}) })()`) // tay chay ra giua roi tha TRONG CUNG mot khung hinh
+    await doi(async () => gui.length || (await doc()).m === 'nghi', 4000); await cho(80); kiem('Vung con sang tren man ma tay chay ra va tha truoc khung hinh ke: van vao vung dang sang', s.sang === 'ghim' && gui.length === 1 && gui[0].nem.den === 'ghim', s.sang + ' -> ' + (gui[0] ? gui[0].nem.den : 'dan lai')); len(); await cho(60)
+    await moi(V); await cam(V); await giua(W, H); const F = kt.d.F, x = W * .75; await di(x, H * .5, 10, 12); await di(x, F * .5, 14, 16); await cho(380); s = await doc(); const h = await js('(() => { const r = document.querySelector(".boc-tui[data-den=ghim] .nen").getBoundingClientRect(); return [r.left, r.right] })()')
+    kiem('Tay di sat mep tren, lech xa giua mep: hinh thang da truot toi duoi tay TRUOC khi bat', s.sang === null && h[0] < x && h[1] > x, s.sang + ', hinh thang ' + h.map(Math.round).join(' toi ') + ', tay ' + Math.round(x)); await di(x, F * .3, 8, 16); await cho(260); s = await doc(); kiem('Di tiep vao sat mep: bat', s.sang === 'ghim', s.sang)
+    await di(W - kt.n.F * .3, F * .55, 14, 14); await cho(260); s = await doc(); kiem('Dang bat o Ghim, re ngang vao goc man (vung AI cung nhan): van giu Ghim', s.sang === 'ghim', s.sang); await di(W - kt.n.F * .3, F * 1.2, 10, 14); await cho(260); s = await doc(); kiem('Ra khoi do sau cua Ghim trong khi AI cung nhan: chuyen sang AI', s.sang === 'ai', s.sang); await di(W - kt.n.F * .8, F * .2, 12, 14); await cho(260); s = await doc(); kiem('Dang bat o AI ma tay ap han vao mep tren: nhuong cho Ghim', s.sang === 'ghim', s.sang); await giua(W, H); len(); await cho(300)
+    const M = { x: 500, y: 40, w: 300, h: 90 }; await moi(M, { init: { vungLam: { x: 0, y: 48, w: W, h: H - 48 } } }); await js('Object.defineProperty(navigator, "platform", { get: () => "MacIntel" }); 1'); w.webContents.send('overlay:annotate', M); await cho(300)
+    const g = (await tt()).goc; await xuong(g.r - 14, g.b - 14); await cho(120); s = await doc(); const lech = await js('bocNem._tui.ghim.lech'); len(); await cho(500); kiem('Mac co thanh menu 48: bam goc giay roi tha tai cho, khong vung nao bat', lech === 48 && s.sang === null && gui.length === 0, 'lech ' + lech + ', ' + s.sang + ', luu ' + gui.length)
   }
   if (can('f')) for (const [w_, h_, ten] of [[1280, 720, 'ChatGPT'], [2560, 1440, 'Gemini'], [1920, 1080, 'Claude']]) { // co man khac, ten AI dai: chu khong tran
     const v2 = { x: Math.round(w_ * .3), y: Math.round(h_ * .25), w: Math.round(w_ * .4), h: Math.round(h_ * .4) }; await moi(v2, { W: w_, H: h_, init: { nemAI: { id: 'x', ten } } }); await cam(v2); await giua(w_, h_); const a = await js(NHAN('nghi')), kt = (await doc()).kt, b = []

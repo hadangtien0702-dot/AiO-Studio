@@ -56,7 +56,9 @@
     if (dang && ti(dang) > RA) dang = null
     let tot = null
     for (const k in d) if (daToi(k, d, xa) && trongTui(k, x, y, W, H, kt, tren) && (tot === null || ti(k) < ti(tot))) tot = k
-    return dang && (tot === null || ti(tot) > ti(dang) - 0.2) ? dang : tot // o goc man hai vung cung gan: giu vung dang bat, chi doi khi vung kia gan hon han
+    if (!dang || tot === null || tot === dang) return dang || tot
+    // o goc man hai vung cung nhan: tay con trong do sau cua vung dang sang thi giu nguyen, chi nhuong khi tay da ap han vao mep kia; ra khoi do sau thi nhuong ngay
+    return ti(dang) <= 1 && ti(tot) > ti(dang) - 0.4 ? dang : tot
   }
 
   const VS = `attribute vec3 p; attribute vec3 n; attribute vec2 l; attribute float k; uniform vec2 S; varying vec3 vn; varying vec2 vl; varying float vk;
@@ -89,7 +91,7 @@
     let daNap = null, henSan = 0 // daNap: canvas dang nam san trong texture
     let chay = 0, cuoi = 0, daNem = false, henCuu = 0
     const s = { m: 'an', x: 0, y: 0, vx: 0, vy: 0, bx: 0, by: 0, z: 0, c: 0, q: 0, co: 1, hien: 1, t: 0, T: 0, w: 1, h: 1, x0: 0, y0: 0, neoX: 0, neoY: 0, tu: null, den: null, cho: null, dx: .83, dy: .56, banPhim: false, tg: TG_NEM }
-    const tay = { x: 0, y: 0, x0: 0, y0: 0, vx: 0, vy: 0, giu: false, t: 0, ds: [], id: 0, huong: null, hLuc: 0, tui: null, xa: null } // tui: dang bat hinh; xa: xa nhat tung cach 4 mep
+    const tay = { x: 0, y: 0, x0: 0, y0: 0, vx: 0, vy: 0, giu: false, t: 0, ds: [], id: 0, huong: null, hLuc: 0, tui: null, hien: null, xa: null } // tui: dang bat hinh; hien: vung bat dang SANG tren khung vua ve; xa: xa nhat tung cach 4 mep
     const do_ = { n: 0, max: 0, tong: 0, bat: 0, muc: 1, cpu: 0, cpuMax: 0, tui: [] } // cpu: thoi gian tinh + goi ve cua mot khung (ms); tui: cac tui da bat / da buong trong luot
 
     // ---------- WebGL ----------
@@ -230,7 +232,7 @@
       const r = deps.vung(); s.w = r.w; s.h = r.h; s.x0 = s.x = r.x + r.w / 2; s.y0 = s.y = r.y + r.h / 2
       Object.assign(s, { vx: 0, vy: 0, bx: 0, by: 0, z: 0, q: 0, co: 1, hien: 1, t: 0, dx: .83, dy: .56, den: null, cho: null, neoX: 0, neoY: 0, banPhim: !!banPhim, banPhim_: null }); s.c = cGoc()
       if (!lenHinh()) return false
-      tay.vx = tay.vy = 0; tay.x0 = tay.x = s.x; tay.y0 = tay.y = s.y; tay.tui = tay.huong = null; tay.xa = cachMep(s.x, s.y, innerWidth, innerHeight)
+      tay.vx = tay.vy = 0; tay.x0 = tay.x = s.x; tay.y0 = tay.y = s.y; tay.tui = tay.huong = tay.hien = null; tay.xa = cachMep(s.x, s.y, innerWidth, innerHeight)
       s.m = 'boc'
       ho.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`; ho.hidden = false
       document.body.classList.add('dang-boc'); anTui(); xepCho(); datTui(); choEl.hidden = lungEl.hidden = false
@@ -323,7 +325,9 @@
         const t = tui[k], co = k === la, dich = co ? mo : 0
         if (giam) { t.mo = dich; t.v = 0 } else { t.v += ((dich - t.mo) * 520 - t.v * 27) * dt; t.mo += t.v * dt }
         t.an = lerp(t.an, s.m === 've' || buong || (motMinh && !co) ? 1 : 0, ka)
-        t.doc = lerp(t.doc, co && (bay || tay.tui === k) ? docTheo(t.c, bay ? (t.ng ? s.cho.y : s.cho.x) : t.ng ? tay.y - s.neoY * s.co : tay.x - s.neoX * s.co) : t.c.giua, kd)
+        // dang vuon ra don thi cung truot dan ve phia tay: toi luc bat, hinh thang da nam ngay duoi tay (ca khi tay di sat mep, lech xa giua mep)
+        const theo = co && !s.banPhim ? docTheo(t.c, bay ? (t.ng ? s.cho.y : s.cho.x) : t.ng ? tay.y - s.neoY * s.co : tay.x - s.neoX * s.co) : t.c.giua
+        t.doc = lerp(t.doc, bay || tay.tui === k ? theo : lerp(t.c.giua, theo, Math.min(1, mo / .6)), kd)
         sangTui(k, k === sang)
       }
     }
@@ -356,7 +360,7 @@
       henCuu = setTimeout(() => { deps.log('boc: qua 6 giay chua dong man chup -> tra lai'); dungHan(); s.m = 'nghi'; datCho() }, 6000)
       deps.nem(den, den === 'ghim' ? { x: c.x - s.w * c.co / 2, y: c.y - s.h * c.co / 2, w: s.w * c.co, h: s.h * c.co } : null)
     }
-    function danLai() { if (s.m !== 'boc' && s.m !== 'cam') return; s.m = 've'; s.t = 0; tay.giu = false; tay.tui = null; s.tu = { x: s.x, y: s.y, z: s.z, q: s.q, c: s.c, co: s.co } }
+    function danLai() { if (s.m !== 'boc' && s.m !== 'cam') return; s.m = 've'; s.t = 0; tay.giu = false; tay.tui = tay.hien = null; s.tu = { x: s.x, y: s.y, z: s.z, q: s.q, c: s.c, co: s.co } }
 
     // ---------- mot nhip ----------
     function buoc(dt) {
@@ -412,7 +416,7 @@
       if (tay.giu && t - tay.t > 90) { tay.vx *= .6; tay.vy *= .6 } // tay dung lai thi khong con la nem
       while (dt > 0 && s.m !== 'nghi' && s.m !== 'xong' && s.m !== 'an') { const b = Math.min(dt, 1 / 100); buoc(b); dt -= b }
       if (s.m === 'nghi' || s.m === 'xong' || s.m === 'an') return
-      datTui()
+      datTui(); tay.hien = tay.tui && tui[tay.tui].sang ? tay.tui : null
       try { if (may) veGL(); else if (lop2d) ve2D() } catch (e) { deps.log('boc: loi ve ' + e.message); may = null; khongGL = true; cv.hidden = true; if (hinh) dung2D(hinh) }
       coCuoi = cv.width + 'x' + cv.height
       const c_ = performance.now() - t0; do_.cpu += c_; if (c_ > do_.cpuMax) do_.cpuMax = c_
@@ -425,7 +429,7 @@
     function doTay(e) {
       const gop = e.getCoalescedEvents ? e.getCoalescedEvents() : []
       const W = innerWidth, H = innerHeight
-      for (const q of gop.length ? gop : [e]) { tay.ds.push([q.timeStamp, q.clientX, q.clientY]); const d = cachMep(q.clientX, q.clientY, W, H); for (const k in d) if (d[k] > tay.xa[k]) tay.xa[k] = d[k] }
+      for (const q of gop.length ? gop : [e]) { tay.ds.push([q.timeStamp, q.clientX, q.clientY]); const d = cachMep(q.clientX, q.clientY, W, H, tui.ghim.lech); for (const k in d) if (d[k] > tay.xa[k]) tay.xa[k] = d[k] }
       const c = tay.ds[tay.ds.length - 1], t = c[0]; tay.x = c[1]; tay.y = c[2]; tay.t = performance.now()
       while (tay.ds.length > 2 && t - tay.ds[0][0] > 80) tay.ds.shift()
       const a = tay.ds[0], d = (t - a[0]) / 1000; if (d > .004) { tay.vx = (tay.x - a[1]) / d; tay.vy = (tay.y - a[2]) / d }
@@ -439,14 +443,14 @@
       if (e.button !== 0) return
       e.preventDefault(); e.stopPropagation()
       if (!vao(false)) return
-      Object.assign(tay, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, vx: 0, vy: 0, giu: true, t: performance.now(), ds: [[e.timeStamp, e.clientX, e.clientY]], id: e.pointerId, huong: null, hLuc: 0, tui: null, xa: cachMep(e.clientX, e.clientY, innerWidth, innerHeight) })
+      Object.assign(tay, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, vx: 0, vy: 0, giu: true, t: performance.now(), ds: [[e.timeStamp, e.clientX, e.clientY]], id: e.pointerId, huong: null, hLuc: 0, tui: null, hien: null, xa: cachMep(e.clientX, e.clientY, innerWidth, innerHeight, tui.ghim.lech) }) // cung cach tinh voi doTay: Mac tru thanh menu, quen tru mot ben la dung yen cung bi coi la da di len
       try { goc.setPointerCapture(e.pointerId) } catch (err) {}
     })
     goc.addEventListener('pointermove', (e) => { if (!tay.giu || e.pointerId !== tay.id) return; doTay(e) })
     const tha = (e) => {
       if (!tay.giu || e.pointerId !== tay.id) return
       doTay(e); const a = tay.ds[tay.ds.length - 1], b = tay.ds[0]; if (a[0] - b[0] > 140) tay.vx = tay.vy = 0 // giu yen roi moi tha
-      const h = e.type === 'pointercancel' ? null : huong(e.timeStamp)
+      const h = e.type === 'pointercancel' ? null : tay.hien || huong(e.timeStamp) // giua hai khung hinh tay co the da chay ra: mat van thay vung do sang thi phai vao vung do
       tay.giu = false; if (h) nem(h); else danLai()
     }
     goc.addEventListener('pointerup', tha); goc.addEventListener('pointercancel', tha)

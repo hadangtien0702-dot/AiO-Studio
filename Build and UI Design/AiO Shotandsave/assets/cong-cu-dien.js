@@ -12,6 +12,7 @@
   const giam = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } }
   const hien = (e) => !!(e && e.offsetParent !== null || e && e.getClientRects().length) // thanh dang an thi khong dien
   const hen = new WeakMap(), luc = new WeakMap()
+  let luot = 0 // su kien cancel cua WAAPI toi MUON (sau khi luot moi da bat dau): moi luot truot chi duoc don dep neu no van la luot moi nhat
 
   /** Icon cua mot nut tu dien. */
   function dien(nut) {
@@ -26,6 +27,7 @@
     let p = thanh.querySelector(':scope > .phim-truot')
     if (!p) { p = document.createElement('i'); p.className = 'phim-truot'; p.setAttribute('aria-hidden', 'true'); p.hidden = true; thanh.appendChild(p) }
     if (!p.animate) return
+    const toi = ++luot, conToi = () => toi === luot
     for (const a of p.getAnimations()) a.cancel()
     for (const n of thanh.querySelectorAll('.cong-cu.den')) n.classList.remove('den')
     const t = thanh.getBoundingClientRect(), k = t.width / thanh.offsetWidth || 1 // anh ghim nho: ca thanh bi thu lai
@@ -33,14 +35,16 @@
     const b = cho(moi), a = cu && hien(cu) ? cho(cu) : b, xa = Math.hypot(b[0] - a[0], b[1] - a[1]), ms = Math.min(260, 150 + xa * .28)
     const d = (x, y, sx, sy) => `translate(${x}px,${y}px) scale(${sx},${sy})`
     p.hidden = false; moi.classList.add('den')
-    const het = () => { p.hidden = true; moi.classList.remove('den') }
+    const het = () => { if (conToi()) { p.hidden = true; moi.classList.remove('den') } }
+    p.classList.remove('loe')
     const di = xa < 1
       ? p.animate([{ transform: d(b[0], b[1], .8, .8) }, { transform: d(b[0], b[1], 1.05, 1.05), offset: .6 }, { transform: d(b[0], b[1], 1, 1) }], { duration: 170, easing: 'ease-out' })
       : p.animate([{ transform: d(a[0], a[1], 1, 1) }, { transform: d(lerp(a[0], b[0], .55), lerp(a[1], b[1], .55), 1 + Math.min(.5, xa / 420), .9), offset: .4 }, { transform: d(b[0], b[1], 1, 1) }], { duration: ms, easing: 'cubic-bezier(.3, .75, .25, 1)' })
     di.onfinish = () => {
+      if (!conToi()) return
       moi.classList.remove('den'); p.classList.add('loe')
       const v = p.animate([{ transform: d(b[0], b[1], 1, 1), opacity: .9 }, { transform: d(b[0], b[1], 1.42, 1.42), opacity: 0 }], { duration: 300, easing: 'ease-out' })
-      v.onfinish = v.oncancel = () => { p.classList.remove('loe'); if (v.playState === 'finished') p.hidden = true }
+      v.onfinish = v.oncancel = () => { if (conToi()) { p.classList.remove('loe'); p.hidden = true } }
     }
     di.oncancel = het
   }

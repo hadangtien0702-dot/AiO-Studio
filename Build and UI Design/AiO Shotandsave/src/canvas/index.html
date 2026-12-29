@@ -118,7 +118,8 @@
     .v-hinh .tx { height: auto; max-height: 100%; }
     .v-hinh.h-tron { border-radius: 50%; }
     /* hinh thoi ve bang svg.thoi (canvas-vat.js), khong clip-path ca o: truoc 29/12 clip-path cat mat ca dau hieu dang chon lan tay nam doi co */
-    .v-hinh.h-thoi { border: 0; border-radius: 0; background: none; isolation: isolate; }
+    .v-hinh.h-thoi { border: 0; border-radius: 0; background: none; isolation: isolate; pointer-events: none; } /* bon goc trong: chuot xuyen qua, bam duoc vat nam duoi */
+    .v-hinh.h-thoi > .thoi .nen, .v-hinh.h-thoi > .tx, .v-hinh.h-thoi > .cc { pointer-events: auto; }
     .v-hinh > .thoi { display: none; }
     .v-hinh.h-thoi > .thoi { display: block; position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); z-index: -1; overflow: visible; pointer-events: none; }
     .thoi path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
