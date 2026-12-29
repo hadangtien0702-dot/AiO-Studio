@@ -55,7 +55,6 @@
     .o:hover i.g, .o.nang i.g, .o.chon i.g { opacity: 1; transform: none; }
     .o:hover { transform: rotate(0deg) scale(1.03); box-shadow: 0 10px 26px rgb(0 0 0 / 55%); z-index: 900000 !important; }
     .o.nang { cursor: grabbing; transition: none; transform: rotate(0deg) scale(1.06); box-shadow: 0 18px 40px rgb(0 0 0 / 60%); z-index: 900001 !important; }
-    .o.chon { outline: 2px solid var(--accent); outline-offset: 4px; transform: rotate(0deg); }
     .o.bay { transform: translate(var(--ix, 0px), var(--iy, 0px)) scale(.12) rotate(50deg); opacity: 0; }
     /* 28/12: thanh, nut, bang noi mac ao "mat phim" chung (assets/phim.css). Kich thuoc giu nguyen: bai test:canvas* do chong lan theo so nay. */
     .noi { position: fixed; z-index: 20; background: var(--ban-nen); border: 1px solid transparent; background-clip: border-box; box-shadow: var(--ban-bong); }
@@ -98,21 +97,36 @@
     .mo { opacity: .16; filter: grayscale(.7); }
     .nhay { animation: nhay .9s ease-out 1; }
     @keyframes nhay { 0% { box-shadow: 0 0 0 0 rgb(248 104 32 / 90%); } 100% { box-shadow: 0 0 0 28px rgb(248 104 32 / 0%); } }
-    .nhan { outline: 2px solid var(--accent) !important; outline-offset: 4px; }
-    .khung.chon { box-shadow: 0 0 0 2px var(--accent); }
+    /* 29/12 anh: "cai border trong canvas xau qua em cho no cung nam voi object luon di em dung co tao vien nua". DANG CHON = chinh canh cua vat sang len + quang mem:
+       khong ve them khung nao nam ngoai vat. Net sang la mau cua vat pha trang (--net), nen dang chon van thay dung mau vua doi. */
+    .v, .khung { --net: color-mix(in srgb, var(--m) 58%, #fff); --quang: color-mix(in srgb, var(--m) 50%, transparent); }
+    .o { --net: var(--accent); --quang: rgb(248 104 32 / 50%); }
+    .nhan { outline: 3px solid var(--accent) !important; outline-offset: -3px; }
+    .khung.chon { border-color: var(--net); background: color-mix(in srgb, var(--m) 13%, transparent); box-shadow: inset 0 0 0 1px var(--net), 0 0 30px var(--quang); }
+    .o.chon { transform: rotate(0deg); box-shadow: inset 0 0 0 3px var(--net), 0 0 30px var(--quang), 0 3px 10px rgb(0 0 0 / 45%); }
+    .o.chon i.g, .o.chon:hover i.g { opacity: 0; } /* canh anh da sang: khong them 4 goc cam ben ngoai */
     .khung.mo { opacity: .35; }
     .v { position: absolute; cursor: grab; }
     .v .tx { width: 100%; height: 100%; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; user-select: none; }
     .v .tx[data-ph]:empty::before { content: attr(data-ph); opacity: .62; }   /* >= 3,3:1 tren ca 6 mau ghi chu (0,5 chi 2,8:1) */
     .v.sua .tx { user-select: text; cursor: text; }
     .v-ghi { background: var(--m); color: #1b1710; border-radius: 4px 4px 22px 4px; padding: 14px; font: 600 20px/1.3 Inter, system-ui, sans-serif; box-shadow: 0 8px 18px rgb(0 0 0 / 40%); }
-    .v-chu { color: var(--m); font: 700 28px/1.3 Inter, system-ui, sans-serif; padding: 2px 6px; outline: 1.5px dashed transparent; min-width: 60px; }
+    .v-chu { color: var(--m); font: 700 28px/1.3 Inter, system-ui, sans-serif; padding: 2px 6px; border-radius: 8px; min-width: 60px; }
     .v-chu .tx { height: auto; min-height: 1.3em; overflow: visible; }
-    .v-chu.chon { outline-color: rgb(255 255 255 / 30%); }
+    .v-chu.chon { background: rgb(255 255 255 / 9%); }
     .v-hinh { border: 2px solid var(--m); background: color-mix(in srgb, var(--m) 22%, transparent); border-radius: 12px; color: #fff; font: 700 17px/1.3 Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; padding: 8px 12px; text-align: center; }
     .v-hinh .tx { height: auto; max-height: 100%; }
     .v-hinh.h-tron { border-radius: 50%; }
-    .v-hinh.h-thoi { border: 0; border-radius: 0; background: color-mix(in srgb, var(--m) 32%, transparent); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+    /* hinh thoi ve bang svg.thoi (canvas-vat.js), khong clip-path ca o: truoc 29/12 clip-path cat mat ca dau hieu dang chon lan tay nam doi co */
+    .v-hinh.h-thoi { border: 0; border-radius: 0; background: none; isolation: isolate; }
+    .v-hinh > .thoi { display: none; }
+    .v-hinh.h-thoi > .thoi { display: block; position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); z-index: -1; overflow: visible; pointer-events: none; }
+    .thoi path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+    .thoi .nen { fill: color-mix(in srgb, var(--m) 22%, transparent); }
+    .thoi .net { fill: none; stroke: var(--m); stroke-width: 2px; }
+    .chon > .thoi .net { stroke: var(--net); stroke-width: 3.5px; filter: drop-shadow(0 0 9px var(--quang)); }
+    .v-hinh.h-thoi.nhan { outline: none !important; }
+    .nhan > .thoi .net { stroke: var(--accent); stroke-width: 4px; }
     .v-link { background: #1f1f24; border: 1px solid rgb(255 255 255 / 14%); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; box-shadow: 0 6px 16px rgb(0 0 0 / 35%); }
     .v-link .lk { display: flex; align-items: center; gap: 12px; min-width: 0; width: 100%; color: var(--accent); }
     .v-link .lk-t { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -121,9 +135,17 @@
     .v-link .tx { display: none; color: #fff; font-size: 14px; }
     .v-link.sua .lk { display: none; }
     .v-link.sua .tx { display: block; }
-    .v .cc { display: none; position: absolute; right: -7px; bottom: -7px; width: 15px; height: 15px; border-radius: 5px; background: var(--accent); cursor: nwse-resize; }
+    /* tay nam doi co = mot nut tron nam NGAY TREN canh cua vat (goc bo tron, hinh tron, hinh thoi deu tinh dung cho canh di qua) */
+    .v .cc { display: none; position: absolute; right: -5px; bottom: -5px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--net); box-shadow: 0 1px 4px rgb(0 0 0 / 50%); cursor: nwse-resize; }
+    .v .cc::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; } /* vung bam rong hon hinh */
+    .v-hinh .cc { right: -6px; bottom: -6px; } .v-ghi .cc { right: -1px; bottom: -1px; }
+    .v-hinh.h-tron .cc { right: calc(14.64% - 8px); bottom: calc(14.64% - 8px); }
+    .v-hinh.h-thoi .cc { right: calc(25% - 7px); bottom: calc(25% - 7px); }
     .v.chon:not(.khoa) .cc { display: block; }
-    .v.chon { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .v-hinh.chon, .v-link.chon { border-color: var(--net); box-shadow: inset 0 0 0 1.5px var(--net), 0 0 30px var(--quang); }
+    .v-link { --net: var(--accent); --quang: rgb(248 104 32 / 45%); }
+    .v-ghi.chon { box-shadow: inset 0 0 0 3px var(--net), 0 0 30px var(--quang), 0 8px 18px rgb(0 0 0 / 40%); }
+    .v-hinh.h-thoi.chon { box-shadow: none; }
     .lop { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 500000; }
     .lop .hit { pointer-events: none; }
     .bang[data-tool="chon"] .lop .hit { pointer-events: stroke; cursor: pointer; }

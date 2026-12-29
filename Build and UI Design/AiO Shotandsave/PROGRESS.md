@@ -1,6 +1,18 @@
 # PROGRESS — AiO Shot & Save
 
 > **TRANG THAI HIEN TAI (phien sau doc dau tien)** — chot 2026-10-12 21:22 +0700 (/xong, may Mac)
+> - **2026-12-29 11:12 BAN 0.15.0: BON HINH THANG BAT HINH, CONG CU TU DIEN, CANVAS HET VIEN NGOAI. DA NAP may nha 11:11:48 (app.asar md5 `a3dddddf` -> `9a925249`, 152/152 file src + assets giong ma nguon, 624 anh/video + 1 dai + cau hinh giong truoc). CHUA push, CHUA dong goi. Mac van 0.14.0.** (Claude)
+>   Anh da dung that 0.14.0 sang 29/12 (T3, ~10:35): "anh da dung thu roi nhe kha on nhung anh muon nhu sau / khi nguoi dung cam tam anh drag vao cac phia thi minh co 1 vung chia ra bat lay / thuc te khi anh drag thi keo vao 1 xiu la mat hieu ung vao o do nguoi dung se kho chiu la cho do no dang nhan khong do em".
+>     Run-log luc do: 1168 va 600 khung, gap-max 17 ms, 0 khung cham; ca hai lan deu dan lai, khong nem.
+>   Giua chung anh gui them 3 y, kem hinh: "anh muon khi cac tool khi duoc chon no co hieu ung nua" · hinh ve tay bon HINH THANG o bon mep ("anh muon no nhu nay ne em") · Canvas: "cai border trong cavas xau qua em cho no cung nam voi object luon di em dung co tao vien nua". Cuoi: "xong roi thi cai ban moi cho anh".
+>   GOC cua "mat hieu ung": vung nhan chi day 44 DIP sat mep va tinh lai moi khung, khong nho trang thai: nhich ra la tat. Nay `kichTui` / `trongTui` / `batTui` (ham thuan) co tre: vao trong hinh thang la bat, ra qua 1,35 lan do sau moi buong; vung nhin thay = vung nhan; dang sang = tha la vao.
+>   Lam truoc mot ban tui nho bam theo tay, thay bang hinh thang to ngay khi anh gui hinh ve.
+>   Cong cu tu dien: `assets/cong-cu-dien.js` + muc cuoi `assets/thanh-cong-cu.css`, dung chung man chup va anh ghim. Nut that dung yen, chi mot phim gia truot ben duoi + icon dien duoi 0,6 giay.
+>   Canvas: vat dang chon = canh cua chinh no sang len (mau cua vat pha trang) + quang mem; nut doi co la cham tron nam tren canh. Hinh thoi truoc day bi clip-path cat mat ca dau chon lan nut doi co: nay ve bang svg, chon va keo co duoc.
+>   Kem: CSP cua man chup + anh ghim thieu `font-src` nen phong Inter dong goi chua bao gio nap (may anh khong thay vi co cai Inter san). Bo `denKhay` / `diemKhayTrenMan` (hinh chui vao tui, khong bay thang toi khay nua).
+>   DO (an): `test:bocnem` 232/232 (7 cau hinh + 13 ban co y lam hong deu bi bat, 76 giay) · `test:congcudien` (MOI) 23/23, 20 giay · `test:canvasfigjam` them 2 muc, dat het · keo ngau nhien 56 lan (4 hat giong): vung sang = noi hinh toi 56/56 · do 8.793 diem tren man: vung nhin thay = vung nhan. Bai cu dat: thanhcu 151, sausoat 69, viecnho 158, dedung 420, lopsua 228, saugop, saugop2, butve, sobuoc, matphim 31, hutmau 127, chethongminh 73, chupchac 17, canvas, canvasdot2.
+>     `canvasapp` va `canvashangngay` truot luc chay chen 2 toi 5 bai, chay rieng thi dat (canvasapp 2/2 lan, hangngay 1/1 lan).
+>   CHUA: soat cheo bang ChatGPT KHONG lam duoc ("Your workspace is out of credits") · do muot tren MAN THAT cua ban nay (anh dang ngoi may; `test:bocnemthat` da them canh `bat`, cho may ranh) · man 125 / 150 % that, hai man, Mac.
 > - **2026-12-28 16:41 MAC: DA NAP 0.14.0 VAO MACBOOK CUA ANH (Intel, macOS 26.3), 0.10.1 -> 0.14.0, luc 16:31:00.** (Claude, lam tu may nha qua lien ket T3)
 >   Anh (T3, 16:1x): "em cai ban moi nhat tren may mac cho anh xai thu nha em". Kem: "vay thi mo link cho anh mua ten mien cho app nha em" (Porkbun, `aioshot.com`; trang bat tich "I'm not a robot" nen anh tu bam).
 >   Cach lam: dung + nap ngay tren Mac bang `scripts/cai-tai-cho-mac.mjs`. app.asar `f623aa24` -> `7015d58b`, 177 anh/video + 1 dai + cau hinh giong truoc, chu ky app khong doi, ma ban quyen con (****-C2E467), phim chup Alt+1. Ruot cu: `~/Library/Application Support/AiO-Studio/ban-cai-truoc/shotandsave-ruot-20261228-163059`.

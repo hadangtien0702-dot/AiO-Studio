@@ -1060,18 +1060,6 @@ const NEM_AI = {
   gemini: { ten: 'Gemini', url: 'https://gemini.google.com/app' },
 }
 function nemAIHopLe(v) { return typeof v === 'string' && Object.prototype.hasOwnProperty.call(NEM_AI, v) ? v : 'claude' }
-/** Khay (hoac nut tron) dang nam dau tren man `disp`: tam, toa do cuc bo DIP. null = man khac / chua hien -> manh hinh roi xuong mep duoi. */
-function diemKhayTrenMan(disp) {
-  try {
-    const nut = khayThu && khayThu._cuaSo().nut
-    for (const w of [shelfWin, nut]) {
-      if (!w || w.isDestroyed() || !w.isVisible()) continue
-      const b = w.getBounds(), x = b.x + b.width / 2 - disp.bounds.x, y = b.y + b.height / 2 - disp.bounds.y
-      if (x >= 0 && y >= 0 && x <= disp.bounds.width && y <= disp.bounds.height) return { x, y }
-    }
-  } catch (e) {}
-  return null
-}
 /** Manh hinh da luu xong, dua toi cho nguoi dung nem. Loi o day khong lam mat anh: anh da nam trong thu muc va trong khay. */
 function denNoiNem(nem, image, filePath, display) {
   const den = nem && nem.den
@@ -1917,7 +1905,6 @@ function kichHoatOverlay(win, disp, idx, sanSang) {
     // [do] 14/09: selftest co SHAPE (duong cat anh goc aioshot://raw) / VAT 2 MAN (composite raw)
     testShape: laSelftest && process.env.AIO_TEST_SHAPE === '1',
     testComposite: laSelftest && process.env.AIO_TEST_COMPOSITE === '1',
-    denKhay: diemKhayTrenMan(disp), // 28/12: nem xuong thi bay dung vao khay / nut tron
     vungLam: { x: disp.workArea.x - disp.bounds.x, y: disp.workArea.y - disp.bounds.y, w: disp.workArea.width, h: disp.workArea.height }, // nem len: dap duoi thanh menu Mac / thanh tac vu dat tren
     ...cauHinhOverlay(), // lamMoKieu + anNut (nut an tren thanh cong cu) + kinhLup
   })

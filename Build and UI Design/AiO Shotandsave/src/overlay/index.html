@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; img-src data: aioshot:; connect-src aioshot:; style-src 'unsafe-inline' 'self' file:; script-src 'self'" />
+        content="default-src 'none'; img-src data: aioshot:; connect-src aioshot:; style-src 'unsafe-inline' 'self' file:; font-src file:; script-src 'self'" />
   <title>AiO Shot &amp; Save</title>
   <link rel="stylesheet" href="../../assets/tokens.css" />
   <link rel="stylesheet" href="../../assets/phim.css" />
@@ -241,12 +241,14 @@
   <!-- 28/12 BOC VA NEM (boc-nem.js): goc giay de boc manh hinh ra khoi man, nem ve 4 mep -->
   <div id="boc-ho" aria-hidden="true" hidden></div>
   <button id="boc-goc" type="button" tabindex="-1" data-i18n-title="overlay.boc" aria-label="peel" hidden></button>
+  <!-- 29/12 bon HINH THANG o bon mep (anh ve tay): long (boc-lung) nam SAU manh hinh, nap (boc-cho) nam TRUOC, hinh chui vao giua -->
+  <div id="boc-lung" aria-hidden="true" hidden><div class="boc-long" data-den="khay"></div><div class="boc-long" data-den="ghim"></div><div class="boc-long" data-den="canvas"></div><div class="boc-long" data-den="ai"></div></div>
   <canvas id="boc-gl" width="1" height="1" aria-hidden="true" hidden></canvas>
   <div id="boc-cho" aria-hidden="true" hidden>
-    <div class="boc-vach" data-den="khay"><span data-i18n="overlay.bocKhay"></span></div>
-    <div class="boc-vach" data-den="ghim"><span data-i18n="overlay.bocGhim"></span></div>
-    <div class="boc-vach" data-den="canvas"><span data-i18n="overlay.bocCanvas"></span></div>
-    <div class="boc-vach" data-den="ai"><span></span></div>
+    <div class="boc-tui" data-den="khay"><div class="hang nghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g id="boc-i-khay"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></g></svg><span data-i18n="overlay.bocKhay"></span></div><div class="hang bat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#boc-i-khay"/></svg><span data-i18n="overlay.thaKhay"></span></div></div>
+    <div class="boc-tui" data-den="ghim"><div class="hang nghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g id="boc-i-ghim"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g></svg><span data-i18n="overlay.bocGhim"></span></div><div class="hang bat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#boc-i-ghim"/></svg><span data-i18n="overlay.thaGhim"></span></div></div>
+    <div class="boc-tui" data-den="canvas"><div class="hang nghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g id="boc-i-canvas"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></g></svg><span data-i18n="overlay.bocCanvas"></span></div><div class="hang bat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#boc-i-canvas"/></svg><span data-i18n="overlay.thaCanvas"></span></div></div>
+    <div class="boc-tui" data-den="ai"><div class="hang nghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g id="boc-i-ai"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8.5 11.5h7M8.5 14.8h4.4"/></g></svg><span></span></div><div class="hang bat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#boc-i-ai"/></svg><span></span></div></div>
   </div>
   <div id="hint">
     <svg class="logo" viewBox="0 0 385.89 351.31" width="13" height="12" aria-hidden="true">
@@ -264,6 +266,7 @@
   <script src="../che-tm-ui.js"></script>
   <script src="hut-ghep.js"></script>
   <script src="boc-nem.js"></script>
+  <script src="../../assets/cong-cu-dien.js"></script>
   <script src="overlay.js"></script>
 </body>
 </html>

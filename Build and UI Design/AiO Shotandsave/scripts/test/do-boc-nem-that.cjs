@@ -98,7 +98,7 @@ function docVet(v) {
   const vet = []; trinh.nghe((m) => { if (m.method === 'Tracing.dataCollected') vet.push(...m.params.value) })
   if (o.vet !== '0') await trinh.goi('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordContinuously', includedCategories: ['cc', 'benchmark', 'viz', 'blink.user_timing'] } })
   const soAnh = () => fs.readdirSync(ANH).filter((f) => /\.(jpe?g|png)$/i.test(f)).length
-  const CHON = o.chi ? o.chi.split(',') : ['khay', 'ghim', 'canvas', 'ai', 'danlai', 'enter', 'phim']
+  const CHON = o.chi ? o.chi.split(',') : ['khay', 'ghim', 'canvas', 'ai', 'bat', 'danlai', 'enter', 'phim']
   const tiLe = {}; let gpu = ''
 
   async function moChup() { // bam phim tat that, khoanh vung bang chuot that, doi vao che do ve
@@ -131,6 +131,11 @@ function docVet(v) {
     const b = await camGoc(q)
     if (o.giu) { fs.mkdirSync(o.giu, { recursive: true }); const s = await q.c.goi('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); if (s && s.data) fs.writeFileSync(path.join(o.giu, 'cam-' + v + '.jpg'), Buffer.from(s.data, 'base64')) }
     if (v === 'danlai') { await cho(200); await T.bam(q, false, ...b); const ok = await doi(() => hoi(q.c, 'bocNem._s.m === "nghi"'), 2000); await cho(150); const net = await hoi(q.c, 'shapes.length'); kiem('Tha tay nhe: dan lai, khong net thua, khong luu', ok && net === 0 && soAnh() === truoc, (/boc: [^\n]*/.exec(log()) || [''])[0]); await T.phim(q, 27, 'Escape'); await cho(500); q.c.dong(); continue }
+    if (v === 'bat') { // 29/12: di cham qua ca bon hinh thang, vung nao cung phai bat, roi tha vao khay
+      const kt = await hoi(q.c, 'JSON.stringify(BocNem.kichTui(innerWidth, innerHeight))').then(JSON.parse), W = q.m.w, H = q.m.h, da = []; let a = b
+      for (const [k, p] of [['ghim', [W / 2, kt.d.F * .6]], ['ai', [W - kt.n.F * .6, H / 2]], ['canvas', [kt.n.F * .6, H / 2]], ['khay', [W / 2, H - kt.d.F * .6]]]) { await T.di(q, ...a, W / 2, H / 2, 260); await T.di(q, W / 2, H / 2, ...p, 320); await cho(180); da.push((await hoi(q.c, 'bocNem._tay.tui')) === k); if (o.giu) { const s = await q.c.goi('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); if (s && s.data) fs.writeFileSync(path.join(o.giu, 'bat-' + k + '.jpg'), Buffer.from(s.data, 'base64')) } a = p }
+      await T.bam(q, false, ...a); const ok = await doi(() => log().includes('nem -> khay'), 5000, 15); await cho(600); kiem('Dua cham qua ca bon hinh thang: cai nao cung bat, tha o khay thi vao khay', da.every(Boolean) && ok && soAnh() === truoc + 1, da.join(' ')); console.log('        ' + (/boc: nem[^\n]*/.exec(log()) || ['khong co dong boc'])[0]); q.c.dong(); continue
+    }
     const [dx, dy] = { khay: [0, 1], ghim: [0, -1], canvas: [-1, 0], ai: [1, 0] }[v], e = [b[0] + dx * 420, b[1] + dy * 330]
     await T.di(q, ...b, ...e, 130); const t = Date.now(); await T.bam(q, false, ...e)
     const ok = await doi(() => log().includes('nem -> ' + v), 5000, 15), mat = Date.now() - t; await cho(v === 'canvas' ? 1500 : 700)

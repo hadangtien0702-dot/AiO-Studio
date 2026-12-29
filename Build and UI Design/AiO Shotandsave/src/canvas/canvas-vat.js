@@ -116,7 +116,8 @@
     const e = document.createElement('div'); e.dataset.id = v.id
     e.className = 'v v-' + v.loai
     if (v.loai === 'link') e.innerHTML = '<div class="lk">' + SVG_WEB + '<div class="lk-t"><b class="lk-h"></b><span class="lk-u"></span></div></div><div class="tx" contenteditable="false" spellcheck="false"></div><div class="cc"></div>'
-    else e.innerHTML = '<div class="tx" contenteditable="false" spellcheck="false"></div><div class="cc"></div>'
+    else e.innerHTML = (v.loai === 'hinh' ? '<svg class="thoi" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="nen" d="M50 0 100 50 50 100 0 50Z"/><path class="net" d="M50 0 100 50 50 100 0 50Z"/></svg>' : '')
+      + '<div class="tx" contenteditable="false" spellcheck="false"></div><div class="cc"></div>'
     const tx = e.querySelector('.tx'); tx.dataset.vid = v.id
     // blur do CUA SO mat tieu diem (chuyen app khac) khong phai la "bam ra ngoai": giu nguyen che do go, quay lai go tiep (do 12/10 voi cua so co tieu diem that)
     tx.addEventListener('blur', () => { if (document.hasFocus()) ketThucSua(v.id) })

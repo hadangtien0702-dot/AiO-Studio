@@ -954,6 +954,7 @@ function chonCongCu(x) {
   if (dangKeoShape) { dangKeoShape = false; if (selectedShape && shapeBanDau) SuaNet.ghiSua(selectedShape, shapeBanDau); shapeBanDau = null }
   if (x !== tool) { chotOGoChu(); doDon() }
   if (cheTM && cheTM.dangMo()) cheTM.dong()
+  const doiCu = x !== tool, nutCu = toolbarEl.querySelector('.cong-cu.chon[data-tool="' + tool + '"]')
   tool = x
   capNhatNutBut(x)
   capNhatNutDo(x)
@@ -969,6 +970,7 @@ function chonCongCu(x) {
     if (b.dataset.tool === 'storyboard') return
     b.classList.toggle('chon', b.dataset.tool === x)
   })
+  if (doiCu) window.CongCuDien.chon(toolbarEl, nutCu, toolbarEl.querySelector('.cong-cu.chon[data-tool="' + x + '"]')) // 29/12: phim truot sang, icon tu dien
   redraw()
   if (x === 'hut') hutBatDau()
 }
@@ -1586,6 +1588,7 @@ function veSo(ctx, s, k) {
 
 /* ── Thanh cong cu ────────────────────────────────────────────────────── */
 toolbarEl.addEventListener('mousedown', (e) => e.stopPropagation()) // khoi ve khi bam nut
+window.CongCuDien.gan(toolbarEl)
 toolbarEl.addEventListener('click', (e) => {
   const mau = e.target.closest('.mau')
   if (mau) { chonMau(mau.dataset.color); dongBangMau(); return }

@@ -2,7 +2,8 @@
 /* BOC VA NEM (28/12/2026, ban 0.14.0). Anh xem 3 y tuong chay duoc roi chon: "a thay A kha la hay do em rat la creative em giup anh lam".
 
    Nguoi xai: khoanh vung xong, goc duoi phai cua khung he len mot mieng giay gap. Nam goc do keo = manh hinh bong khoi man, cam tren tay.
-   Nem XUONG = vao khay · LEN = ghim noi · TRAI = mo Canvas · PHAI = hoi AI (hinh chep san, mo trang AI da chon). Tha nhe tay = dan lai cho cu.
+   Cam hinh len la bon HINH THANG chia ra o bon mep, dua vao cai nao thi cai do bat: XUONG = vao khay · LEN = ghim noi · TRAI = mo Canvas · PHAI = hoi AI (hinh chep san, mo trang AI da chon). Dang sang = tha tay la vao.
+   Quat nhanh ve phia do cung duoc. Tha o giua man = dan lai cho cu.
    Phim mui ten (khi khong chon net nao) = nem bang ban phim. Enter / nut Xong giu nguyen nhu cu.
    Vi du doi thuong: xe mot trang tap chi co y hay, tha vao khay, dan len tuong hay dua cho nguoi ngoi canh.
 
@@ -11,7 +12,7 @@
    dung lop 2D nhe (cung tay, cung duong bay, khong cong to giay).
    Cho de hong: (1) su kien di bang pointer + setPointerCapture va preventDefault o pointerdown nen KHONG sinh mousedown: khong duoc doi sang mouse*, batDauVe() se
    ve mot khung de len; (2) nem xong chi goi deps.nem() MOT lan (`daNem`); (3) goc boc nam trong vung chon nhung khong vao anh (DOM, khong phai canvas #ve);
-   (4) canvas toi da TRAN_PX diem anh, khung cham thi tu ha tiep mot nac (haMuc).
+   (4) canvas toi da TRAN_PX diem anh, khung cham thi tu ha tiep mot nac (haMuc); (5) hinh thang: nap o z 21, manh hinh z 20, long z 19 -> hinh chui VAO giua hai lop, doi z la mat.
    Do muot: moi lan boc ghi mot dong run-log "boc: ... khung, gap-max". Bai do: npm run test:bocnem. */
 ;(function (g) {
   const CHIEU = { khay: [0, 1], ghim: [0, -1], canvas: [-1, 0], ai: [1, 0] }
@@ -19,17 +20,43 @@
   const em = (k) => { k = kep(k, 0, 1); return k * k * (3 - 2 * k) }, ra3 = (k) => 1 - Math.pow(1 - kep(k, 0, 1), 3)
   const TRAN_PX = 3.7e6      // 2560 x 1440: to hon thi thu nho lop ve, manh hinh dang bay khong can net hon
   const NEM_V = 750          // DIP / giay: tay di nhanh hon muc nay luc tha = nem
-  const MEP = 44             // tha sat mep man trong khoang nay = nem ve mep do
   const NHO_NHAT = 44        // vung be hon thi khong co goc giay (phim mui ten van nem duoc)
   const TG_NEM = 0.3, TG_VE = 0.24
   const GIU_HUONG = 130      // ms: quat xong moi nha nut cham mot nhip van la nem. Nhan o mep con sang chung nao thi tha ra di toi do chung ay
 
-  /** Huong nem tu van toc tay va cho con tro dang dung (x0, y0 = cho bat dau nam). Ham thuan, bai do goi thang. Tra 'khay' | 'ghim' | 'canvas' | 'ai' | null.
-      Tha cham sat mep chi tinh khi tay DA DI VE phia mep do: vung chon nam sat mep thi goc giay von da o canh mep, nhich nhe roi tha khong phai la nem. */
-  function huongNem(vx, vy, x, y, W, H, x0, y0) {
-    if (Math.hypot(vx, vy) >= NEM_V && Math.hypot(x - x0, y - y0) >= 40) return Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'ai' : 'canvas') : (vy > 0 ? 'khay' : 'ghim')
-    const m = [[H - y, 'khay', y - y0], [y, 'ghim', y0 - y], [x, 'canvas', x0 - x], [W - x, 'ai', x - x0]].filter((a) => a[0] <= MEP && a[2] >= 40).sort((a, b) => a[0] - b[0])[0]
-    return m ? m[1] : null
+  /** Cu QUAT: huong tu van toc tay (x0, y0 = cho bat dau nam). Ham thuan. Tra 'khay' | 'ghim' | 'canvas' | 'ai' | null. */
+  function huongNem(vx, vy, x, y, x0, y0) {
+    if (Math.hypot(vx, vy) < NEM_V || Math.hypot(x - x0, y - y0) < 40) return null
+    return Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'ai' : 'canvas') : (vy > 0 ? 'khay' : 'ghim')
+  }
+
+  /* ── VUNG BAT HINH (29/12, anh: "khi nguoi dung cam tam anh drag vao cac phia thi minh co 1 vung chia ra bat lay ... keo vao 1 xiu la mat hieu ung vao o do nguoi dung se kho chiu
+     la cho do no dang nhan khong", roi anh ve tay: bon HINH THANG to, day rong nam o mep man, mui hep chia vao giua).
+     Truoc do vung nhan chi day 44 diem va tinh lai moi khung: nhich ra mot chut la tat den. Nay: cam hinh len la bon hinh thang tho ra; tay lai gan cai nao thi cai do vuon toi `F`;
+     tay vao trong hinh thang la no BAT: den sang, hinh thu nho chui vao; keo ra qua 1,35 lan F moi buong.
+     ☠️ LUAT: vung nhin thay = vung nhan; vung nao dang sang thi tha tay la vao dung vung do, khong co ngoai le. */
+  const RA = 1.35, GAN = 1.8 // buong khi tay ra xa hon RA x F; bat dau vuon toi khi tay vao gan hon GAN x F
+  /** Co hinh thang theo man. d = khay va ghim (nam doc theo be ngang), n = Canvas va AI. F = sau het co, day / mui = be rong o mep / o dau, nghi / mo = nap tho ra luc cho / luc bat. */
+  function kichTui(W, H) {
+    const mot = (het, sau) => { const F = Math.round(sau), day = Math.round(Math.min(het * 0.48, F * 2.7)); return { F, day, mui: Math.round(day * 0.5), nghi: Math.round(F * 0.42), mo: Math.round(F * 0.56), giua: het / 2, het } }
+    return { d: mot(W, kep(H * 0.28, 170, 400)), n: mot(H, kep(W * 0.22, 200, 440)) }
+  }
+  const coTui = (k, kt) => (CHIEU[k][0] ? kt.n : kt.d)
+  const cachMep = (x, y, W, H, tren) => ({ khay: H - y, ghim: y - (tren || 0), canvas: x, ai: W - x }) // tren: Mac, hinh thang Ghim thoi xuong duoi thanh menu bay nhieu
+  /** Tay da THAT SU di ve mep k chua (tinh tu cho xa mep do nhat). Vung chon nam sat mep thi goc giay von da o canh mep, nhich nhe khong phai la dua vao. */
+  const daToi = (k, d, xa) => xa[k] - d[k] >= kep(xa[k] * 0.5, 16, 40)
+  /** Diem (x, y) co nam trong hinh thang k khong. Sat mep man thi ca be dai cua mep deu nhan: hinh thang truot toi cho tay. */
+  function trongTui(k, x, y, W, H, kt, tren) {
+    const c = coTui(k, kt), d = cachMep(x, y, W, H, tren)[k], u = Math.abs((CHIEU[k][0] ? y : x) - c.giua)
+    return d <= c.F * 0.4 || (d <= c.F && u <= lerp(c.day, c.mui, Math.max(0, d / c.F)) / 2 + 16)
+  }
+  /** Vung nao dang bat hinh. xa = xa nhat tung cach 4 mep, dang = vung dang bat. Ham thuan, bai do goi thang. */
+  function batTui(x, y, W, H, xa, dang, tren) {
+    const kt = kichTui(W, H), d = cachMep(x, y, W, H, tren), ti = (k) => d[k] / coTui(k, kt).F
+    if (dang && ti(dang) > RA) dang = null
+    let tot = null
+    for (const k in d) if (daToi(k, d, xa) && trongTui(k, x, y, W, H, kt, tren) && (tot === null || ti(k) < ti(tot))) tot = k
+    return dang && (tot === null || ti(tot) > ti(dang) - 0.2) ? dang : tot // o goc man hai vung cung gan: giu vung dang bat, chi doi khi vung kia gan hon han
   }
 
   const VS = `attribute vec3 p; attribute vec3 n; attribute vec2 l; attribute float k; uniform vec2 S; varying vec3 vn; varying vec2 vl; varying float vk;
@@ -52,17 +79,18 @@
 
   function tao(deps) {
     const $ = (i) => document.getElementById(i)
-    const goc = $('boc-goc'), ho = $('boc-ho'), cv = $('boc-gl'), choEl = $('boc-cho')
-    if (!goc || !ho || !cv || !choEl) return null
-    const vach = {}; for (const e of choEl.querySelectorAll('[data-den]')) vach[e.dataset.den] = e
-    let bat = true, tenAI = 'Claude', denKhay = null, vungLam = null // vungLam: man tru thanh tac vu / thanh menu, toa do cuc bo
+    const goc = $('boc-goc'), ho = $('boc-ho'), cv = $('boc-gl'), choEl = $('boc-cho'), lungEl = $('boc-lung')
+    if (!goc || !ho || !cv || !choEl || !lungEl) return null
+    // moi vung hai lop: nap (truoc manh hinh) va long (sau manh hinh). mo 0..1 co nay; an 0..1 = rut khoi man; doc = vi tri doc theo mep; c = kich thuoc (kichTui)
+    const tui = {}; for (const e of choEl.querySelectorAll('[data-den]')) { const k = e.dataset.den; tui[k] = { nap: e, long: lungEl.querySelector('[data-den="' + k + '"]'), ng: CHIEU[k][0] !== 0, mo: 0, v: 0, an: 1, doc: 0, lech: 0, sang: false, a: '', b: '', c: null } }
+    let bat = true, tenAI = 'Claude', vungLam = null, henTui = 0 // vungLam: man tru thanh tac vu / thanh menu, toa do cuc bo
     let giam = false // may dat "giam chuyen dong": to giay phang, bay ngan
     let gl = null, may = null, khongGL = false, lop2d = null, hinh = null // hinh: canvas mat to giay cua luot dang boc
     let daNap = null, henSan = 0 // daNap: canvas dang nam san trong texture
     let chay = 0, cuoi = 0, daNem = false, henCuu = 0
-    const s = { m: 'an', x: 0, y: 0, vx: 0, vy: 0, bx: 0, by: 0, z: 0, c: 0, q: 0, co: 1, hien: 1, t: 0, T: 0, w: 1, h: 1, x0: 0, y0: 0, neoX: 0, neoY: 0, tu: null, den: null, cho: null, dx: .83, dy: .56, banPhim: false }
-    const tay = { x: 0, y: 0, x0: 0, y0: 0, vx: 0, vy: 0, giu: false, t: 0, ds: [], id: 0, huong: null, hLuc: 0 }
-    const do_ = { n: 0, max: 0, tong: 0, bat: 0, muc: 1, cpu: 0, cpuMax: 0 } // cpu: thoi gian tinh + goi ve cua mot khung (ms)
+    const s = { m: 'an', x: 0, y: 0, vx: 0, vy: 0, bx: 0, by: 0, z: 0, c: 0, q: 0, co: 1, hien: 1, t: 0, T: 0, w: 1, h: 1, x0: 0, y0: 0, neoX: 0, neoY: 0, tu: null, den: null, cho: null, dx: .83, dy: .56, banPhim: false, tg: TG_NEM }
+    const tay = { x: 0, y: 0, x0: 0, y0: 0, vx: 0, vy: 0, giu: false, t: 0, ds: [], id: 0, huong: null, hLuc: 0, tui: null, xa: null } // tui: dang bat hinh; xa: xa nhat tung cach 4 mep
+    const do_ = { n: 0, max: 0, tong: 0, bat: 0, muc: 1, cpu: 0, cpuMax: 0, tui: [] } // cpu: thoi gian tinh + goi ve cua mot khung (ms); tui: cac tui da bat / da buong trong luot
 
     // ---------- WebGL ----------
     function dungMay() {
@@ -175,13 +203,14 @@
       const r = deps.vung(); dangThu = daThu = true
       coCanvas(); Object.assign(s, { w: r.w, h: r.h, x: r.x + r.w / 2, y: r.y + r.h / 2, z: 40, c: .2, co: 1, hien: 0, q: 0 }); cv.hidden = false; veGL()
       ho.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;animation:none;opacity:.004`; ho.hidden = false
-      xepCho(r); for (const k in vach) vach[k].className = 'boc-vach nham'; choEl.style.cssText = 'animation:none;opacity:.004'; choEl.hidden = false
+      xepCho(); for (const k in tui) { Object.assign(tui[k], { mo: 1, an: 0 }); sangTui(k, true) } datTui()
+      choEl.style.opacity = lungEl.style.opacity = '.004'; choEl.hidden = lungEl.hidden = false
       requestAnimationFrame(() => requestAnimationFrame(hetThu))
     }
     function hetThu() {
       if (!dangThu) return
       dangThu = false; cv.hidden = true; cv.width = cv.height = 1
-      ho.hidden = true; ho.style.cssText = ''; choEl.hidden = true; choEl.style.cssText = ''; for (const k in vach) vach[k].className = 'boc-vach'
+      ho.hidden = true; ho.style.cssText = ''; anTui()
     }
     function dung2D(h) {
       if (lop2d) lop2d.remove()
@@ -199,32 +228,113 @@
       hetThu(); deps.batDau() // chot chu dang go / net dang ve do TRUOC khi lay hinh: to giay va anh luu phai giong nhau
       try { giam = matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { giam = false }
       const r = deps.vung(); s.w = r.w; s.h = r.h; s.x0 = s.x = r.x + r.w / 2; s.y0 = s.y = r.y + r.h / 2
-      Object.assign(s, { vx: 0, vy: 0, bx: 0, by: 0, z: 0, q: 0, co: 1, hien: 1, t: 0, dx: .83, dy: .56, den: null, cho: null, banPhim: !!banPhim }); s.c = cGoc()
+      Object.assign(s, { vx: 0, vy: 0, bx: 0, by: 0, z: 0, q: 0, co: 1, hien: 1, t: 0, dx: .83, dy: .56, den: null, cho: null, neoX: 0, neoY: 0, banPhim: !!banPhim, banPhim_: null }); s.c = cGoc()
       if (!lenHinh()) return false
-      tay.vx = tay.vy = 0; tay.x0 = tay.x = s.x; tay.y0 = tay.y = s.y
+      tay.vx = tay.vy = 0; tay.x0 = tay.x = s.x; tay.y0 = tay.y = s.y; tay.tui = tay.huong = null; tay.xa = cachMep(s.x, s.y, innerWidth, innerHeight)
       s.m = 'boc'
       ho.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`; ho.hidden = false
-      document.body.classList.add('dang-boc'); xepCho(r); choEl.hidden = false
-      Object.assign(do_, { n: 0, max: 0, tong: 0, bat: 0, cpu: 0, cpuMax: 0 }); cuoi = 0
+      document.body.classList.add('dang-boc'); anTui(); xepCho(); datTui(); choEl.hidden = lungEl.hidden = false
+      Object.assign(do_, { n: 0, max: 0, tong: 0, bat: 0, cpu: 0, cpuMax: 0, tui: [] }); cuoi = 0
       if (!chay) chay = requestAnimationFrame(khung)
       return true
     }
     const cGoc = () => { const g_ = coGoc(), qm = s.w * .83 + s.h * .56; return kep(g_ * .95 / qm, .004, .2) }
     const coGoc = () => { const r = deps.vung(); return Math.round(kep(Math.min(r.w, r.h) * .16, 20, 32)) }
-    function xepCho(r) { // vach va nhan nam thang hang voi manh hinh, khong bat mat di xa
-      const W = innerWidth, H = innerHeight, cx = kep(r.x + r.w / 2, 120, W - 120), cy = kep(r.y + r.h / 2, 90, H - 90)
-      vach.khay.style.left = vach.ghim.style.left = cx + 'px'; vach.canvas.style.top = vach.ai.style.top = cy + 'px'
-      const n = vach.ai.querySelector('span'), i = document.createElement('i'); i.textContent = deps.chu('overlay.bocDan').replace('{phim}', /Mac/i.test(navigator.platform) ? '⌘V' : 'Ctrl+V')
-      n.textContent = deps.chu('overlay.bocAI').replace('{ai}', tenAI); n.appendChild(i) // noi truoc viec phai lam tiep: tren Mac thong bao he thong co khi khong hien
+    // ---------- bon hinh thang o 4 mep ----------
+    let kt = null, coVe = '' // kt = kichTui cua man nay; coVe: da ve hinh cho co man nao
+    /** Net hinh thang bo goc o dau, trong khung [day x (sau + DU)]. Truc a doc theo mep, truc d tu mep vao trong (am = nam ngoai man, de luc nay khong ho mep). */
+    const DU = 90
+    function netThang(k, day, sau, mui, lui) {
+      const n = (a, d) => { const e = sau + DU; return k === 'khay' ? [a, sau - d] : k === 'ghim' ? [a, d + DU] : k === 'canvas' ? [d + DU, a] : [e - DU - d, a] }
+      const s_ = lui || 0, m = day / 2, r = Math.min(30, sau * .22), dx = (day - mui) / 2, L = Math.hypot(dx, sau), ux = dx / L * r, ud = sau / L * r // r: doan bo goc
+      const P = (a, d) => n(a, d).map((v) => v.toFixed(1)).join(' ')
+      const trai = m - day / 2 + s_, phai = m + day / 2 - s_, mt = m - mui / 2 + s_ * .7, mp = m + mui / 2 - s_ * .7, dau = sau - s_
+      return `M${P(trai, -DU)}L${P(trai, 0)}L${P(mt - ux, dau - ud)}Q${P(mt, dau)} ${P(mt + r, dau)}L${P(mp - r, dau)}Q${P(mp, dau)} ${P(mp + ux, dau - ud)}L${P(phai, 0)}L${P(phai, -DU)}`
+    }
+    /** Ve hinh mot lan cho moi co man (luc dien thu, trang dang ranh). Sau do chi con transform. */
+    function veThang() {
+      const W = innerWidth, H = innerHeight; if (coVe === W + 'x' + H) return
+      coVe = W + 'x' + H; kt = kichTui(W, H)
+      for (const k in tui) {
+        const t = tui[k], c = t.c = coTui(k, kt), rong = (day, sau) => (t.ng ? [sau + DU, day] : [day, sau + DU])
+        const muiNap = Math.round(lerp(c.day, c.mui, c.mo / c.F)) + 14, doc = { khay: 'x1="0" y1="0" x2="0" y2="1"', ghim: 'x1="0" y1="1" x2="0" y2="0"', canvas: 'x1="1" y1="0" x2="0" y2="0"', ai: 'x1="0" y1="0" x2="1" y2="0"' }[k]
+        const ve = (el, loai, day, sau, mui) => {
+          const [w, h] = rong(day, sau), d = netThang(k, day, sau, mui), id = 'boc-' + loai + '-' + k
+          el.style.width = w + 'px'; el.style.height = h + 'px'
+          let sv = el.querySelector(':scope > svg.hinh'); if (!sv) { sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'hinh'); el.prepend(sv) }
+          sv.setAttribute('viewBox', '0 0 ' + w + ' ' + h)
+          sv.innerHTML = `<defs><linearGradient id="${id}" ${doc}><stop class="m1"/><stop class="m2" offset=".55"/><stop class="m3" offset="1"/></linearGradient><linearGradient id="${id}-s" ${doc}><stop class="s1"/><stop class="s2" offset=".55"/><stop class="s3" offset="1"/></linearGradient></defs>`
+            + `<path class="bong" d="${d}"/><path class="nen" d="${d}" style="fill:url(#${id})"/><g class="sang"><path class="quang" d="${d}"/><path d="${d}" style="fill:url(#${id}-s)"/></g><path class="vien" d="${d}"/>` + (loai === 'nap' ? `<path class="chi" d="${netThang(k, day, sau, mui, 11)}"/>` : '')
+        }
+        ve(t.nap, 'nap', c.day + 14, c.mo, muiNap); ve(t.long, 'long', c.day, c.F, c.mui)
+        t.nap.style.setProperty('--nghi', c.nghi + 'px'); t.nap.style.setProperty('--mo', c.mo + 'px')
+      }
+    }
+    /** Hinh thang dung o dau doc theo mep: giua mep; tay lech ra ngoai dau hinh thang thi truot theo vua du. */
+    const docTheo = (c, a) => { const l = a - c.giua, tu_ = c.mui * .3; return kep(c.giua + Math.sign(l) * Math.max(0, Math.abs(l) - tu_), c.mui / 2 + 10, c.het - c.mui / 2 - 10) }
+    function xepCho() {
+      const mac = /Mac/i.test(navigator.platform)
+      veThang(); for (const k in tui) tui[k].doc = tui[k].c.giua
+      tui.ghim.lech = mac && vungLam ? kep(vungLam.y, 0, 60) : 0 // Mac: thanh menu + tai tho nam tren cung, chu phai thoi xuong duoi no
+      const dan = deps.chu('overlay.bocDan').replace('{phim}', mac ? '⌘V' : 'Ctrl+V')
+      for (const [lop, khoa] of [['nghi', 'overlay.bocAI'], ['bat', 'overlay.thaAI']]) { // noi truoc viec phai lam tiep: tren Mac thong bao he thong co khi khong hien
+        const n = tui.ai.nap.querySelector('.hang.' + lop + ' span'), i = document.createElement('i'); i.textContent = dan
+        n.textContent = deps.chu(khoa).replace('{ai}', tenAI); n.appendChild(i)
+      }
+    }
+    function sangTui(k, co) { const t = tui[k]; if (t.sang === co) return; t.sang = co; t.nap.classList.toggle('nham', co); t.long.classList.toggle('nham', co) }
+    /** Dua so (mo, an, doc) ra man. Chi dung transform: khong ve lai hinh, khong xep lai trang. */
+    function datTui() {
+      const D = devicePixelRatio || 1, tron = (v) => Math.round(v * D) / D
+      for (const k in tui) {
+        const t = tui[k], c = t.c, [cx, cy] = CHIEU[k], ra = lerp(lerp(c.nghi, c.mo, t.mo) + t.lech, -30, t.an), sau = ra + (c.F - c.mo) * t.mo * (1 - t.an), d = t.doc - c.day / 2
+        const a = `translate3d(${tron(cx ? -cx * ra : d - 7)}px,${tron(cy ? -cy * ra : d - 7)}px,0)`, b = `translate3d(${tron(cx ? -cx * sau : d)}px,${tron(cy ? -cy * sau : d)}px,0)`
+        if (t.a !== a) t.nap.style.transform = t.a = a
+        if (t.b !== b) t.long.style.transform = t.b = b
+      }
+    }
+    /** Cat het. truot = hinh thang dang ngam hinh rut khoi man bang transition cua CSS (vong ve da dung), roi moi an. */
+    function anTui(truot) {
+      clearTimeout(henTui); choEl.style.opacity = lungEl.style.opacity = ''
+      choEl.classList.toggle('thu', !!truot); lungEl.classList.toggle('thu', !!truot)
+      for (const k in tui) { const t = tui[k]; Object.assign(t, { mo: 0, v: 0, an: 1 }); if (!truot) sangTui(k, false) }
+      if (truot) { datTui(); henTui = setTimeout(() => anTui(), 170) } else choEl.hidden = lungEl.hidden = true
+    }
+    /** Hinh thu nho bao nhieu thi vua dau hinh thang. */
+    const vuaTui = (k) => { const t = tui[k], c = t.c; return Math.min(1, c.mui * .84 / (t.ng ? s.h : s.w), c.F * .74 / (t.ng ? s.w : s.h)) }
+    /** Tam manh hinh khi nam trong mieng hinh thang k; a = cho tay dang muon no nam, doc theo mep. */
+    function giuaTui(k, a) {
+      const t = tui[k], c = t.c, nua = (t.ng ? s.w : s.h) * s.co / 2, d = c.mo + t.lech + nua - Math.min(nua * .8, c.F * .3), du = Math.max(0, (c.mui - (t.ng ? s.h : s.w) * s.co) / 2), doc = kep(a, t.doc - du, t.doc + du)
+      return { x: k === 'canvas' ? d : k === 'ai' ? innerWidth - d : doc, y: k === 'ghim' ? d : k === 'khay' ? innerHeight - d : doc }
+    }
+    function buocTui(dt) {
+      const camTay = s.m === 'boc' || s.m === 'cam', bay = s.m === 'nem', kn = bay ? s.t / s.tg : 0, buong = bay && s.den === 'ghim' && kn > .25 // ghim: hinh bay ra cho ghim, hinh thang rut di ngay
+      let la = null, mo = 0, sang = null
+      if (bay) { la = sang = s.den; mo = buong ? 0 : 1 } else if (camTay && s.banPhim) { la = sang = s.banPhim_; mo = 1 } else if (camTay) {
+        la = sang = huong(performance.now()); mo = tay.tui ? 1 : .6
+        if (!la && s.m === 'cam') { // tay dang lai gan mot mep: hinh thang o do vuon ra don
+          const d = cachMep(tay.x, tay.y, innerWidth, innerHeight, tui.ghim.lech), ti = (k) => d[k] / tui[k].c.F
+          for (const k in d) if (ti(k) <= GAN && daToi(k, d, tay.xa) && (la === null || ti(k) < ti(la))) la = k
+          if (la) mo = .6 * em((GAN - ti(la)) / (GAN - 1))
+        }
+      }
+      const motMinh = bay || (sang && (s.banPhim || tay.tui === sang)), ka = 1 - Math.exp(-dt * 16), kd = giam ? 1 : 1 - Math.exp(-dt * 20)
+      for (const k in tui) {
+        const t = tui[k], co = k === la, dich = co ? mo : 0
+        if (giam) { t.mo = dich; t.v = 0 } else { t.v += ((dich - t.mo) * 520 - t.v * 27) * dt; t.mo += t.v * dt }
+        t.an = lerp(t.an, s.m === 've' || buong || (motMinh && !co) ? 1 : 0, ka)
+        t.doc = lerp(t.doc, co && (bay || tay.tui === k) ? docTheo(t.c, bay ? (t.ng ? s.cho.y : s.cho.x) : t.ng ? tay.y - s.neoY * s.co : tay.x - s.neoX * s.co) : t.c.giua, kd)
+        sangTui(k, k === sang)
+      }
     }
     function don(giuLo) { // cat lop ve, tra man chup ve nhu cu
       if (chay) { cancelAnimationFrame(chay); chay = 0 }
       cv.hidden = true; if (cv.width > 1) { cv.width = 1; cv.height = 1 }
       if (lop2d) { lop2d.remove(); lop2d = null }
       hinh = null
-      choEl.hidden = true; for (const k in vach) vach[k].className = 'boc-vach'
+      anTui(giuLo && s.den !== 'ghim' && !giam)
       if (!giuLo) { ho.hidden = true; document.body.classList.remove('dang-boc') } // nem xong thi GIU lo sang toi luc man chup dong: net Che dang an, lo mo di som la chu can che hien lai
-      if (do_.n > 2) deps.log('boc: ' + (s.den ? 'nem ' + s.den : 'dan lai') + ', ' + do_.n + ' khung / ' + Math.round(do_.tong) + 'ms, gap-max=' + Math.round(do_.max) + 'ms, cham>25ms: ' + do_.bat + ', cpu ' + (do_.cpu / do_.n).toFixed(1) + '/' + do_.cpuMax.toFixed(1) + 'ms, ve ' + (may ? cv0() : '2D') + (s.banPhim ? ', phim' : ''))
+      if (do_.n > 2) deps.log('boc: ' + (s.den ? 'nem ' + s.den : 'dan lai') + ', ' + do_.n + ' khung / ' + Math.round(do_.tong) + 'ms, gap-max=' + Math.round(do_.max) + 'ms, cham>25ms: ' + do_.bat + ', cpu ' + (do_.cpu / do_.n).toFixed(1) + '/' + do_.cpuMax.toFixed(1) + 'ms, ve ' + (may ? cv0() : '2D') + (s.banPhim ? ', phim' : '') + (do_.tui.length ? ', tui ' + do_.tui.slice(0, 12).join(' ') : ''))
       do_.n = 0
     }
     let coCuoi = ''; const cv0 = () => coCuoi
@@ -232,11 +342,13 @@
 
     function nem(den) {
       if (daNem || (s.m !== 'boc' && s.m !== 'cam')) return
-      const W = innerWidth, H = innerHeight, L = vungLam || { x: 0, y: 0, w: W, h: H }; s.den = den; s.m = 'nem'; s.t = 0; tay.giu = false; s.tu = { x: s.x, y: s.y, z: s.z, q: s.q, c: s.c }
-      if (den === 'khay') { const d = denKhay || { x: s.x, y: H + 40 }; s.cho = { x: d.x, y: d.y, co: kep(110 / s.w, .06, .5), q: .1 } }
-      else if (den === 'ghim') { const k = Math.min(1, Math.max(Math.min(L.w * .36 / s.w, L.h * .5 / s.h), 24 / Math.min(s.w, s.h))), w = s.w * k, h = s.h * k; s.cho = { x: kep(s.x + kep(tay.vx, -1500, 1500) * .1, L.x + w / 2 + 24, L.x + L.w - w / 2 - 24), y: L.y + 28 + h / 2, co: k, q: 0 } }
-      else s.cho = { x: den === 'ai' ? W + s.w * .2 : -s.w * .2, y: s.y - 30, co: .5, q: den === 'ai' ? .28 : -.28 }
-      for (const k in vach) vach[k].className = 'boc-vach' + (k === den ? ' nham trung' : '')
+      const W = innerWidth, H = innerHeight, L = vungLam || { x: 0, y: 0, w: W, h: H }, t = tui[den], trong = tay.tui === den && !s.banPhim // trong: hinh dang nam san trong mieng tui
+      s.den = den; s.m = 'nem'; s.t = 0; s.tg = giam ? .12 : trong && den !== 'ghim' ? .2 : TG_NEM; tay.giu = false; s.tu = { x: s.x, y: s.y, z: s.z, q: s.q, c: s.c, co: s.co }
+      if (den === 'ghim') { const k = Math.min(1, Math.max(Math.min(L.w * .36 / s.w, L.h * .5 / s.h), 24 / Math.min(s.w, s.h))), w = s.w * k, h = s.h * k; s.cho = { x: kep(s.x + kep(tay.vx, -1500, 1500) * .1, L.x + w / 2 + 24, L.x + L.w - w / 2 - 24), y: L.y + 28 + h / 2, co: k, q: 0 } }
+      else { // chui han vao tui: qua mieng, khuat sau nap, ra khoi mep man
+        const co = vuaTui(den), a = trong ? 0 : .06, doc = kep(t.ng ? s.y + kep(tay.vy, -1500, 1500) * a : s.x + kep(tay.vx, -1500, 1500) * a, 40, t.c.het - 40), xa = (t.ng ? s.w : s.h) * co / 2 + 18
+        s.cho = { x: den === 'ai' ? W + xa : den === 'canvas' ? -xa : doc, y: den === 'khay' ? H + xa : doc, co, q: 0 }
+      }
     }
     function xongNem() {
       if (daNem) return; daNem = true; s.m = 'xong'; const c = s.cho, den = s.den
@@ -244,12 +356,12 @@
       henCuu = setTimeout(() => { deps.log('boc: qua 6 giay chua dong man chup -> tra lai'); dungHan(); s.m = 'nghi'; datCho() }, 6000)
       deps.nem(den, den === 'ghim' ? { x: c.x - s.w * c.co / 2, y: c.y - s.h * c.co / 2, w: s.w * c.co, h: s.h * c.co } : null)
     }
-    function danLai() { if (s.m !== 'boc' && s.m !== 'cam') return; s.m = 've'; s.t = 0; tay.giu = false; s.tu = { x: s.x, y: s.y, z: s.z, q: s.q, c: s.c }; for (const k in vach) vach[k].className = 'boc-vach' }
+    function danLai() { if (s.m !== 'boc' && s.m !== 'cam') return; s.m = 've'; s.t = 0; tay.giu = false; tay.tui = null; s.tu = { x: s.x, y: s.y, z: s.z, q: s.q, c: s.c, co: s.co } }
 
     // ---------- mot nhip ----------
     function buoc(dt) {
       s.T += dt; s.t += dt; const px = s.x, py = s.y
-      const di = Math.hypot(tay.x - tay.x0, tay.y - tay.y0), kt = Math.min(s.w, s.h), tgNem = giam ? .12 : TG_NEM, tgVe = giam ? .06 : TG_VE
+      const di = Math.hypot(tay.x - tay.x0, tay.y - tay.y0), kt = Math.min(s.w, s.h), tgVe = giam ? .06 : TG_VE
       if (s.m === 'boc') {
         if (s.banPhim) { s.c = lerp(cGoc(), .5, ra3(s.t / .2)); if (s.t >= .2) { s.m = 'cam'; s.t = 0 } } else {
           // goc giay di theo tay: goc di quang d thi phan cuon t = (d + pi.R) / 2
@@ -257,7 +369,7 @@
           const k = 1 - Math.exp(-dt * 10), gx = lerp(s.dx, Math.cos(g0), k), gy = lerp(s.dy, Math.sin(g0), k), l = Math.hypot(gx, gy); s.dx = gx / l; s.dy = gy / l
           const qm = s.w * s.dx + s.h * s.dy, R = kt * .17 + 6, muon = kep(Math.max(cGoc(), (di + Math.PI * R * Math.min(1, di / 60)) / 2 / qm), 0, .62)
           s.c = lerp(s.c, muon, 1 - Math.exp(-dt * 30))
-          if (di > Math.max(46, Math.min(170, kt * .34))) { s.m = 'cam'; s.t = 0; s.neoX = tay.x - s.x; s.neoY = tay.y - s.y }
+          if (tay.tui || di > Math.max(46, Math.min(170, kt * .34))) { s.m = 'cam'; s.t = 0; s.neoX = tay.x - s.x; s.neoY = tay.y - s.y }
         }
         s.z = lerp(s.z, 6, 1 - Math.exp(-dt * 12))
       }
@@ -265,23 +377,29 @@
         s.c = Math.max(0, s.c - dt * (s.c * 9 + .25))
         if (!s.banPhim) { // tay nam gan giua to giay hon mot chut, de giay khong treo o goc
           const k = 1 - Math.exp(-dt * 7); s.neoX = lerp(s.neoX, kep(s.neoX, -110, 110), k); s.neoY = lerp(s.neoY, kep(s.neoY, -80, 80), k)
-          s.vx += ((tay.x - s.neoX - s.x) * 520 - s.vx * 36) * dt; s.vy += ((tay.y - s.neoY - s.y) * 520 - s.vy * 36) * dt; s.x += s.vx * dt; s.y += s.vy * dt
+          s.co = lerp(s.co, tay.tui ? vuaTui(tay.tui) : 1, 1 - Math.exp(-dt * 17))
+          let mx = tay.x - s.neoX * s.co, my = tay.y - s.neoY * s.co
+          if (tay.tui) { const o = giuaTui(tay.tui, tui[tay.tui].ng ? my : mx); mx = lerp(o.x, mx, .28); my = lerp(o.y, my, .28) } // hut hinh vao mieng, van nhich theo tay
+          s.vx += ((mx - s.x) * 520 - s.vx * 36) * dt; s.vy += ((my - s.y) * 520 - s.vy * 36) * dt; s.x += s.vx * dt; s.y += s.vy * dt
         } else if (s.t > .07) nem(s.banPhim_ || 'khay')
-        s.z = lerp(s.z, 110, 1 - Math.exp(-dt * 9)); s.q = lerp(s.q, kep(s.vx * .0002, -.2, .2) - .03, 1 - Math.exp(-dt * 9))
+        s.z = lerp(s.z, tay.tui ? 14 : 110, 1 - Math.exp(-dt * (tay.tui ? 17 : 9))); s.q = lerp(s.q, kep(s.vx * .0002, -.2, .2) - .03, 1 - Math.exp(-dt * 9))
       }
       if (s.m === 'nem') {
-        const k = kep(s.t / tgNem, 0, 1), u = s.tu, c = s.cho, e = k * k * (1.6 - .6 * k), f = ra3(k), ngang = s.den === 'ai' || s.den === 'canvas'
-        if (s.den === 'ghim') { s.x = lerp(u.x, c.x, f); s.y = lerp(u.y, c.y, f); s.co = lerp(1, c.co, f); s.z = lerp(u.z, 10, f) + Math.sin(k * Math.PI) * 30 } else { s.x = lerp(u.x, c.x, ngang ? e : f * .5 + e * .5); s.y = lerp(u.y, c.y, ngang ? f : e); s.co = lerp(1, c.co, e); s.z = lerp(u.z, 20, k) + Math.sin(k * Math.PI) * 50; s.hien = 1 - em((k - .72) / .28) }
+        const k = kep(s.t / s.tg, 0, 1), u = s.tu, c = s.cho, f = ra3(k)
+        if (s.den === 'ghim') { s.x = lerp(u.x, c.x, f); s.y = lerp(u.y, c.y, f); s.co = lerp(u.co, c.co, f); s.z = lerp(u.z, 10, f) + Math.sin(k * Math.PI) * 30 } else {
+          const sau = f * .35 + k * k * (1.6 - .6 * k) * .65, nhanh = ra3(k * 1.6), ng = tui[s.den].ng // thu nho va vao thang hang truoc, chui xuong sau: hinh khong bao gio rong hon mieng tui
+          s.x = lerp(u.x, c.x, ng ? sau : nhanh); s.y = lerp(u.y, c.y, ng ? nhanh : sau); s.co = lerp(u.co, c.co, nhanh); s.z = lerp(u.z, 6, nhanh)
+        }
         s.c = u.c * (1 - ra3(k * 2)); s.q = lerp(u.q, c.q, em(k))
         if (k >= 1) { xongNem(); return }
       } else if (s.m === 've') {
-        const k = kep(s.t / tgVe, 0, 1), f = ra3(k), u = s.tu; s.x = lerp(u.x, s.x0, f); s.y = lerp(u.y, s.y0, f); s.z = lerp(u.z, 0, em(k)); s.q = lerp(u.q, 0, f); s.c = lerp(u.c, cGoc(), f)
+        const k = kep(s.t / tgVe, 0, 1), f = ra3(k), u = s.tu; s.x = lerp(u.x, s.x0, f); s.y = lerp(u.y, s.y0, f); s.z = lerp(u.z, 0, em(k)); s.q = lerp(u.q, 0, f); s.c = lerp(u.c, cGoc(), f); s.co = lerp(u.co, 1, f)
         if (k >= 1) { coCuoi = cv.width + 'x' + cv.height; s.den = null; dungHan(); s.m = 'nghi'; datCho(); return }
       }
       if (dt > 0) { const k = 1 - Math.exp(-dt * 14); s.bx = lerp(s.bx, (s.x - px) / dt, k); s.by = lerp(s.by, (s.y - py) / dt, k) }
       if (s.m === 've') { s.bx *= .8; s.by *= .8 }
       if (giam) s.c = s.q = 0
-      if (s.m === 'cam' && !s.banPhim) { const n = huong(performance.now()); for (const k in vach) vach[k].classList.toggle('nham', k === n) }
+      buocTui(dt)
     }
     function khung(t) {
       chay = 0; const t0 = performance.now()
@@ -294,6 +412,7 @@
       if (tay.giu && t - tay.t > 90) { tay.vx *= .6; tay.vy *= .6 } // tay dung lai thi khong con la nem
       while (dt > 0 && s.m !== 'nghi' && s.m !== 'xong' && s.m !== 'an') { const b = Math.min(dt, 1 / 100); buoc(b); dt -= b }
       if (s.m === 'nghi' || s.m === 'xong' || s.m === 'an') return
+      datTui()
       try { if (may) veGL(); else if (lop2d) ve2D() } catch (e) { deps.log('boc: loi ve ' + e.message); may = null; khongGL = true; cv.hidden = true; if (hinh) dung2D(hinh) }
       coCuoi = cv.width + 'x' + cv.height
       const c_ = performance.now() - t0; do_.cpu += c_; if (c_ > do_.cpuMax) do_.cpuMax = c_
@@ -305,20 +424,22 @@
        chi doc diem cuoi la mat gan het duong di, cu nem that bi doc thanh dung tay (bai do bat duoc luc CPU cham 6 lan). Phai doc getCoalescedEvents(). */
     function doTay(e) {
       const gop = e.getCoalescedEvents ? e.getCoalescedEvents() : []
-      for (const q of gop.length ? gop : [e]) tay.ds.push([q.timeStamp, q.clientX, q.clientY])
+      const W = innerWidth, H = innerHeight
+      for (const q of gop.length ? gop : [e]) { tay.ds.push([q.timeStamp, q.clientX, q.clientY]); const d = cachMep(q.clientX, q.clientY, W, H); for (const k in d) if (d[k] > tay.xa[k]) tay.xa[k] = d[k] }
       const c = tay.ds[tay.ds.length - 1], t = c[0]; tay.x = c[1]; tay.y = c[2]; tay.t = performance.now()
       while (tay.ds.length > 2 && t - tay.ds[0][0] > 80) tay.ds.shift()
       const a = tay.ds[0], d = (t - a[0]) / 1000; if (d > .004) { tay.vx = (tay.x - a[1]) / d; tay.vy = (tay.y - a[2]) / d }
-      const h = huongNem(tay.vx, tay.vy, tay.x, tay.y, innerWidth, innerHeight, tay.x0, tay.y0); if (h) { tay.huong = h; tay.hLuc = t }
+      const b = batTui(tay.x, tay.y, W, H, tay.xa, tay.tui, tui.ghim.lech); if (b !== tay.tui) { tay.tui = b; do_.tui.push(b || 'buong') }
+      const h = huongNem(tay.vx, tay.vy, tay.x, tay.y, tay.x0, tay.y0); if (h) { tay.huong = h; tay.hLuc = t }
       else if (tay.huong && tay.vx * CHIEU[tay.huong][0] + tay.vy * CHIEU[tay.huong][1] < -60) tay.huong = null // tay da keo nguoc lai: doi y, khong nem nua
     }
-    /** Huong dang nham tai thoi diem `luc` (cung goc gio voi su kien chuot): theo tay ngay luc nay, hoac cu quat vua xong chua qua GIU_HUONG. */
-    const huong = (luc) => huongNem(tay.vx, tay.vy, tay.x, tay.y, innerWidth, innerHeight, tay.x0, tay.y0) || (tay.huong && luc - tay.hLuc <= GIU_HUONG ? tay.huong : null)
+    /** Noi se nhan neu tha tay tai thoi diem `luc` (cung goc gio voi su kien chuot): tui dang bat, roi moi toi cu quat (dang quat hoac vua xong chua qua GIU_HUONG). */
+    const huong = (luc) => tay.tui || huongNem(tay.vx, tay.vy, tay.x, tay.y, tay.x0, tay.y0) || (tay.huong && luc - tay.hLuc <= GIU_HUONG ? tay.huong : null)
     goc.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return
       e.preventDefault(); e.stopPropagation()
       if (!vao(false)) return
-      Object.assign(tay, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, vx: 0, vy: 0, giu: true, t: performance.now(), ds: [[e.timeStamp, e.clientX, e.clientY]], id: e.pointerId, huong: null, hLuc: 0 })
+      Object.assign(tay, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, vx: 0, vy: 0, giu: true, t: performance.now(), ds: [[e.timeStamp, e.clientX, e.clientY]], id: e.pointerId, huong: null, hLuc: 0, tui: null, xa: cachMep(e.clientX, e.clientY, innerWidth, innerHeight) })
       try { goc.setPointerCapture(e.pointerId) } catch (err) {}
     })
     goc.addEventListener('pointermove', (e) => { if (!tay.giu || e.pointerId !== tay.id) return; doTay(e) })
@@ -343,7 +464,7 @@
       if (duoc) lamSan()
     }
     return {
-      cauHinh(d) { if (typeof d.bocNem === 'boolean') bat = d.bocNem; if (d.nemAI && d.nemAI.ten) tenAI = d.nemAI.ten; if ('denKhay' in d) denKhay = d.denKhay || null; if ('vungLam' in d) vungLam = d.vungLam || null; datCho() },
+      cauHinh(d) { if (typeof d.bocNem === 'boolean') bat = d.bocNem; if (d.nemAI && d.nemAI.ten) tenAI = d.nemAI.ten; if ('vungLam' in d) vungLam = d.vungLam || null; datCho() },
       /** Vao che do ve: goc giay hien, dung san may ve luc trang ranh (khong lam cham phim chup). */
       hien() { if (s.m === 'an') { s.m = 'nghi'; daNem = false } datCho() },
       /** Bo vung chon / luot chup moi. */
@@ -354,10 +475,10 @@
       /** Nem bang phim mui ten. Tra true neu da nhan viec. */
       nemPhim(den) { if (!bat || !vao(true)) return false; s.banPhim_ = den; return true },
       danLai,
-      _s: s, _tay: tay, _do: do_, _huongNem: huongNem, _may: () => (may ? 'webgl' : khongGL ? '2d' : 'chua'), _chay: () => chay, _gl: () => gl, _hinh: () => hinh, _daThu: () => daThu && !dangThu,
+      _s: s, _tay: tay, _do: do_, _tui: tui, _kich: () => kichTui(innerWidth, innerHeight), _may: () => (may ? 'webgl' : khongGL ? '2d' : 'chua'), _chay: () => chay, _gl: () => gl, _hinh: () => hinh, _daThu: () => daThu && !dangThu,
     }
   }
-  const api = { tao, huongNem, NEM_V, MEP }
+  const api = { tao, huongNem, batTui, trongTui, kichTui, cachMep, NEM_V, RA }
   if (typeof module !== 'undefined' && module.exports) module.exports = api
   g.BocNem = api
 })(typeof window !== 'undefined' ? window : globalThis)

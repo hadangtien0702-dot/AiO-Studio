@@ -361,6 +361,22 @@ module.exports = async ({ w, js, cho, kq, ra, anh, keoRa }) => {
   kiem('Thanh ngu canh (va thong bao) KHONG de len thanh cong cu / ban do / nut tron / o tim + chip loc o 5 vi tri cua vat chon, rong 1500 va 1000', loiNgu.length === 0, loiNgu.slice(0, 6).join(' ; '))
   await phim('Escape'); await phim('Escape')
   w.setSize(1500, 878); await cho(300)
+  // 29/12 anh: "cai border trong canvas xau qua em cho no cung nam voi object luon di em dung co tao vien nua": dang chon = canh cua chinh vat sang len
+  const chonVe = await ev(() => {
+    const X = window.__cv.X, cu = X.vat, sel = [...X.sel], V0 = { ...X.V }, v = (id, loai, x, y, w, h, t) => Object.assign({ id, loai, x: x + 9000, y, w, h, mau: '#2dd4bf', chu: 'x', url: '' }, t), r = []
+    X.vat = [v('zz1', 'hinh', 0, 0, 260, 160, { hinh: 'vuong' }), v('zz2', 'hinh', 300, 0, 160, 160, { hinh: 'tron' }), v('zz3', 'hinh', 500, 0, 200, 160, { hinh: 'thoi' }), v('zz4', 'ghi', 0, 200, 168, 168), v('zz5', 'chu', 220, 200, 240, 40), v('zz6', 'link', 500, 200, 290, 84, { url: 'https://a.b' })]
+    X.V.s = 1; X.V.x = 200 - 9000; X.V.y = 160; /* cho trong, khong vat nao khac de len */ X.veVat(); X.datNhin(); X.chon(X.vat.map((a) => 'v:' + a.id).concat(X.mucs.slice(0, 1).map((m) => 'o:' + m.khoa), X.khung.slice(0, 1).map((k) => 'f:' + k.id)))
+    for (const e of document.querySelectorAll('.v.chon, .o.chon, .khung.chon')) {
+      const c = getComputedStyle(e), n = c.boxShadow === 'none' ? [] : c.boxShadow.match(/(?:rgba?|color|oklab|color-mix)\([^)]*\)[^,]*(?:,|$)/g) || [], ngoai = n.filter((x) => !/inset/.test(x) && / 0px 0px 0px [1-9]/.test(x)).length // bong co do lan ma khong mo = mot vong net nam ngoai vat
+      const o = { ten: e.className, vien: c.outlineStyle !== 'none' && parseFloat(c.outlineOffset) >= 0, ngoai }, cc = e.querySelector('.cc')
+      if (cc) { const a = e.getBoundingClientRect(), b = cc.getBoundingClientRect(), x = b.left + b.width / 2 - a.left, y = b.top + b.height / 2 - a.top, w = a.width, h = a.height, t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
+        o.lech = e.classList.contains('h-tron') ? Math.abs(Math.hypot((x - w / 2) / (w / 2), (y - h / 2) / (h / 2)) - 1) * w / 2 : e.classList.contains('h-thoi') ? Math.abs(Math.abs(x - w / 2) / (w / 2) + Math.abs(y - h / 2) / (h / 2) - 1) * w / 2 : Math.abs(Math.hypot(x - w, y - h) - parseFloat(c.borderBottomRightRadius) * .414); /* .414 = goc bo tron r cat vao bao xa tinh theo duong cheo */ o.nam = t === cc }
+      r.push(o)
+    }
+    X.vat = cu; X.veVat(); X.chon(sel); Object.assign(X.V, V0); X.datNhin(); return r
+  })
+  kiem('Dang chon: khong vat nao co them vien ben ngoai (' + chonVe.length + ' loai vat)', chonVe.length >= 8 && chonVe.every((o) => !o.vien && !o.ngoai), chonVe.filter((o) => o.vien || o.ngoai).map((o) => o.ten).join(' ; '))
+  kiem('Nut doi co nam ngay tren canh cua vat (vuong, tron, thoi, ghi chu, link; lech <= 3 px) va bam trung duoc', chonVe.filter((o) => 'lech' in o).every((o) => (o.lech <= 3 || /v-chu/.test(o.ten)) && o.nam), chonVe.filter((o) => 'lech' in o).map((o) => o.ten.replace('v v-', '').replace(' chon', '') + ' ' + o.lech.toFixed(1) + (o.nam ? '' : ' KHONG BAM DUOC')).join(' · '))
   await ev(() => { window.__cv.X.boChon(); window.__cv.X.vua() }); await cho(500)
   await chup('3-cuoi.png')
   s = await st()

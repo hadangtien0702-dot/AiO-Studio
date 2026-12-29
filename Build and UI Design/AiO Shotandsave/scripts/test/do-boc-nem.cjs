@@ -2,7 +2,7 @@
 /* Do BOC VA NEM (0.14.0, 28/12/2026) — chay: npm run test:bocnem   (~40 giay, cua so AN, khong cuop chuot, khong mo trinh duyet)
    Nap THAT src/overlay/index.html + preload that; chuot, phim di qua duong nhap lieu cua Chromium (sendInputEvent -> pointerdown / move / up),
    khong goi thang ham. Main gia: phuc vu aioshot:// bang mot anh co mau biet truoc, ghi lai moi lenh confirm / cancel / log.
-   Song song: man 100 % VI · man 150 % EN · khong card do hoa (lop 2D) · man 125 % rieng phan "soat" (cac loi hai luot soat 28/12 tim ra) · 8 ban CO Y LAM HONG.
+   Song song: man 100 % VI · man 150 % EN · khong card do hoa (lop 2D) · man 125 % rieng phan "soat" (cac loi hai luot soat 28/12 tim ra) · phan "bat" (29/12: bon hinh thang) · cac ban CO Y LAM HONG.
    KHONG do o day: man that, chuot that, luu file, khay, ghim, Canvas (xem do-boc-nem-that.cjs). */
 const path = require('path'), fs = require('fs'), os = require('os')
 const ROOT = path.resolve(__dirname, '..', '..')
@@ -11,6 +11,9 @@ const LUOT = [
   { ten: 'Man 150 %, tieng Anh', tile: 1.5, lang: 'en' },
   { ten: 'May khong card do hoa (lop 2D)', tile: 1, lang: 'vi', gpu: 'khong' },
   { ten: 'Man 125 %, cac loi da soat ra', tile: 1.25, lang: 'vi', phan: 'soat' },
+  { ten: 'Bon hinh thang bat hinh (1)', tile: 1, lang: 'vi', phan: 'bat', muc: 'a' },
+  { ten: 'Bon hinh thang bat hinh (2)', tile: 1, lang: 'vi', phan: 'bat', muc: 'bce' },
+  { ten: 'Bon hinh thang bat hinh (3)', tile: 1.25, lang: 'en', phan: 'bat', muc: 'df' },
 ]
 /* Doi chung: sua hong mot cho trong BAN SAO cua src roi chay lai, muc ten khop `phai` phai TRUOT */
 const HONG = {
@@ -24,7 +27,9 @@ const HONG = {
   kham: { phan: 'soat', muc: 'b2', phai: /Kham o va mo min/, sua: [['overlay.js', "  return L ? { x: mot(frozenImg.naturalWidth, L.w), y: mot(frozenImg.naturalHeight, L.h) } : { x: DPR, y: DPR }", "  return { x: DPR, y: DPR }"]] },
   doiy: { phan: 'soat', muc: 'd1', phai: /keo nguoc lai/, sua: [['boc-nem.js', "tay.vx * CHIEU[tay.huong][0] + tay.vy * CHIEU[tay.huong][1] < -60", 'false']] },
   lomo: { phan: 'soat', muc: 'd2', phai: /lo sang con nguyen/, sua: [['boc-nem.js', "if (!giuLo) { ho.hidden = true;", "if (giuLo) ho.hidden = true; if (!giuLo) { ho.hidden = true;"]] },
-  mep: { phan: 'soat', muc: 'e', phai: /sat mep phai/, sua: [['boc-nem.js', 'a[0] <= MEP && a[2] >= 40', 'a[0] <= MEP']] },
+  mep: { phan: 'soat', muc: 'e', phai: /sat mep phai/, sua: [['boc-nem.js', 'if (daToi(k, d, xa) && trongTui(', 'if (trongTui(']] },
+  buongsom: { phan: 'bat', muc: 'a', phai: /nhich ra mot chut/, sua: [['boc-nem.js', 'const RA = 1.35, GAN', 'const RA = 1.0, GAN']] },
+  vunghep: { phan: 'bat', muc: 'c', phai: /vung nhin thay = vung nhan/, sua: [['boc-nem.js', 'return d <= c.F * 0.4 || (d <= c.F && u <=', 'return d <= c.F * 0.4 || (d <= c.F * 0.6 && u <=']] },
 }
 
 if (!process.versions.electron) {
@@ -45,11 +50,11 @@ if (!process.versions.electron) {
     return d
   }
   ;(async () => {
-    const t0 = Date.now(), viec = LUOT.filter((l) => !chi || l.ten.includes(chi)).map((l) => ({ l, p: chay(l) }))
-    await Promise.all(viec.map((v) => v.p)) // ba luot chinh truoc, ban hong sau: chay chen nhau thi may ban lam cham chuot gia, truot oan
-    let dang = 0; const cho4 = []
-    const luot = (f) => new Promise((res) => { const lam = () => { dang++; f().then((r) => { dang--; if (cho4.length) cho4.shift()(); res(r) }) }; if (dang < 4) lam(); else cho4.push(lam) }) // toi da 4 ban mot luc: may qua tai la bai do cham, truot oan
-    const ds = chi ? [] : Object.keys(HONG).map((k) => { const d = banSao(k); return { k, d, p: luot(() => chay({ ten: k, tile: HONG[k].phan ? 1.25 : 1, lang: 'vi', goc: d, phan: HONG[k].phan, muc: HONG[k].muc })) } })
+    const t0 = Date.now(); let dang = 0; const cho4 = []
+    // toi da 5 cua so mot luc: may qua tai thi chuot gia bi cham, truot oan. Luot chinh xep truoc, xong cai nao thi mot ban hong vao cho cai do
+    const luot = (f) => new Promise((res) => { const lam = () => { dang++; f().then((r) => { dang--; if (cho4.length) cho4.shift()(); res(r) }) }; if (dang < 5) lam(); else cho4.push(lam) })
+    const viec = LUOT.filter((l) => !chi || l.ten.includes(chi)).map((l) => ({ l, p: luot(() => chay(l)) }))
+    const ds = chi ? [] : Object.keys(HONG).map((k) => { const d = banSao(k); return { k, d, p: luot(() => chay({ ten: k, tile: HONG[k].phan === 'soat' ? 1.25 : 1, lang: 'vi', goc: d, phan: HONG[k].phan, muc: HONG[k].muc })) } })
     let dat = 0, truot = 0
     const in_ = (ok, t) => { ok ? dat++ : truot++; console.log((ok ? '  DAT   ' : '  TRUOT ') + t) }
     for (const { l, p } of viec) { const r = await p; console.log('\n== ' + l.ten + ' =='); if (r.loi) in_(false, 'chay duoc (' + r.loi + ')'); for (const c of r.kq) in_(c.ok, c.ten + (c.ct ? ' (' + c.ct + ')' : '')); if (r.muot) console.log('  [do] ' + r.muot.join('\n  [do] ')) }
@@ -89,9 +94,9 @@ async function moi(vung, tuy) { // moi kich ban mot trang moi, nhu app that (moi
   gui = []; huy = 0; nk = []; tuy = tuy || {}
   w = new BrowserWindow({ x: 0, y: 0, width: tuy.W || W, height: tuy.H || H, show: false, frame: false, transparent: true, webPreferences: { offscreen: { deviceScaleFactor: T }, preload: path.join(SRC, 'preload-overlay.js'), contextIsolation: true, sandbox: false, backgroundThrottling: false } })
   w.webContents.setFrameRate(60)
-  w.webContents.on('console-message', (e) => { if (e.level === 'error' && !/Content Security Policy|woff2/.test(e.message)) loiTrang.push(e.message.slice(0, 160)) })
+  w.webContents.on('console-message', (e) => { if (e.level === 'error') loiTrang.push(e.message.slice(0, 160)) })
   await w.loadFile(path.join(SRC, 'overlay', 'index.html'))
-  w.webContents.send('overlay:init', Object.assign({ origin: { x: 0, y: 0 }, bocNem: true, nemAI: { id: 'claude', ten: 'Claude' }, denKhay: { x: W - 220, y: H - 90 }, lamMoKieu: 'mosaic', anNut: [], kinhLup: false, veTay: false, luuLopSua: true }, tuy.init || {}))
+  w.webContents.send('overlay:init', Object.assign({ origin: { x: 0, y: 0 }, bocNem: true, nemAI: { id: 'claude', ten: 'Claude' }, lamMoKieu: 'mosaic', anNut: [], kinhLup: false, veTay: false, luuLopSua: true }, tuy.init || {}))
   if (tuy.nghe) w.webContents.on('paint', (_e, _d, anh) => { const c = anh.getSize().width / W; tuy.nghe(NGHE.map(([x, y]) => { const b = anh.crop({ x: Math.round(x * c), y: Math.round(y * c), width: 1, height: 1 }).toBitmap(); return [b[2], b[1], b[0]] })) })
   if (!tuy.khongNen) { guiNen(tuy.nua); await js('new Promise((r) => { const k = () => (frozenImg && frozenImg.complete ? r() : setTimeout(k, 15)); k() })') }
   if (vung) { w.webContents.send('overlay:annotate', vung); await cho(60); await js('document.getElementById("boc-goc").getAnimations().forEach((a) => a.finish())'); await cho(60) }
@@ -117,6 +122,63 @@ const diem = async (x, y) => { const i = await w.webContents.capturePage(), s = 
 
 const V = { x: 300, y: 200, w: 640, h: 380 }
 const NGHE = [[V.x + V.w / 2, V.y + V.h / 2], [V.x + 30, V.y + 30], [V.x + V.w / 2, H - 37], [60, V.y + V.h / 2], [W - 60, V.y + V.h / 2], [V.x + V.w / 2, H - 2]] // giua vung, goc vung, ba nhan mep, vach mep duoi
+
+/** Chu cua mot hang (nghi | bat) trong ca bon hinh thang, kem: bon goc cua khoi chu co nam trong net nap dang ve khong. */
+const NHAN = (hang) => `[...document.querySelectorAll('.boc-tui')].map((e) => { const s = e.querySelector('.hang.${hang} span'), r = s.getBoundingClientRect(), p = e.querySelector('.nen'), m = p.getScreenCTM().inverse(), q = (x, y) => { const o = p.ownerSVGElement.createSVGPoint(); o.x = x; o.y = y; return p.isPointInFill(o.matrixTransform(m)) }; return { den: e.dataset.den, t: s.textContent, l: r.left, tr: r.top, r: r.right, b: r.bottom, trong: [[r.left - 4, r.top - 3], [r.right + 4, r.top - 3], [r.left - 4, r.bottom + 3], [r.right + 4, r.bottom + 3]].every((c) => q(...c)) } })`
+
+/* ── 29/12 BON HINH THANG BAT HINH (anh: "keo vao 1 xiu la mat hieu ung vao o do nguoi dung se kho chiu la cho do no dang nhan khong"). ── */
+async function phanBat() {
+  const can = (m) => !TUY.muc || TUY.muc.includes(m)
+  const doc = () => js(`(() => { const b = bocNem, n = document.querySelector('.boc-tui.nham'), h = n && n.querySelector('.hang.bat'); return { m: b._s.m, tui: b._tay.tui, sang: n ? n.dataset.den : null, soSang: document.querySelectorAll('.boc-tui.nham').length, chu: h && +getComputedStyle(h).opacity > .9 ? h.textContent.trim() : '', co: b._s.co, x: b._s.x, y: b._s.y, mo: Object.fromEntries(Object.entries(b._tui).map(([k, t]) => [k, t.mo])), an: Object.fromEntries(Object.entries(b._tui).map(([k, t]) => [k, t.an])), kt: b._kich() } })()`)
+  const giua = async (w_, h_) => { await di(w_ / 2, h_ / 2, 12, 12); await cho(220) }
+  const cho_ = (k, ti, kt, w_, h_) => { const n = k === 'canvas' || k === 'ai', F = (n ? kt.n : kt.d).F * ti; return k === 'khay' ? [w_ / 2, h_ - F] : k === 'ghim' ? [w_ / 2, F] : k === 'canvas' ? [F, h_ / 2] : [w_ - F, h_ / 2] }
+  let s
+  if (can('a')) for (const den of Object.keys(DICH)) { // dua cham vao, keo ra mot chut, keo ra han
+    await moi(V); await cam(V); await giua(W, H); const kt = (await doc()).kt
+    await di(...cho_(den, .8, kt, W, H), 16, 16); await cho(320); const a = await doc()
+    kiem('Dua cham vao ' + den + ': vung do sang, ghi ro viec se lam, hinh thu nho chui vao, ba vung kia rut di', a.sang === den && a.soSang === 1 && a.chu.length > 4 && a.co < .75 && a.mo[den] > .95 && Object.keys(DICH).every((k) => k === den || a.an[k] > .95), JSON.stringify([a.sang, a.chu, +a.co.toFixed(2)]))
+    await di(...cho_(den, 1.2, kt, W, H), 10, 18); await cho(260); const b = await doc()
+    kiem('O ' + den + ', keo nguoc lai ra ngoai mep vung (1,2 lan): nhich ra mot chut van sang, hinh van nam trong', b.sang === den && b.co < .75, b.sang + ', co ' + b.co.toFixed(2))
+    await di(...cho_(den, 1.5, kt, W, H), 10, 18); await cho(420); const c = await doc()
+    kiem('O ' + den + ', keo ra han: tat den, hinh ve tay dung co cu', c.sang === null && c.co > .97 && c.m === 'cam', c.sang + ', co ' + c.co.toFixed(2))
+    await di(...cho_(den, .8, kt, W, H), 12, 16); await cho(200); await di(...cho_(den, 1.2, kt, W, H), 8, 18); await cho(200); len(); await doi(() => gui.length, 1500); await cho(60)
+    kiem('Tha tay luc ' + den + ' con sang (tay da ra ngoai mep vung): vao dung ' + den + ', luu mot lan', gui.length === 1 && gui[0].nem.den === den, gui.length ? gui[0].nem.den : 'khong luu')
+  }
+  if (can('b')) { // tay lai gan: vuon ra don truoc khi bat; vung o giua man khong sang gi
+    await moi(V); await cam(V); await giua(W, H); s = await doi(async () => { const x = await doc(); return Object.values(x.an).every((v) => v < .05) ? x : null }, 1500) || await doc(); kiem('Cam hinh o giua man: khong vung nao sang, bon vung nam cho', s.sang === null && Object.values(s.an).every((v) => v < .05) && Object.values(s.mo).every((v) => Math.abs(v) < .1), JSON.stringify([s.sang, s.mo, s.an]))
+    const kt = s.kt; await di(...cho_('khay', 1.3, kt, W, H), 14, 16); await cho(300); s = await doc(); kiem('Tay lai gan mep duoi (chua toi): vung do vuon ra don, chua sang', s.sang === null && s.mo.khay > .12 && s.mo.khay < .7 && s.mo.ghim < .05, 'mo ' + s.mo.khay.toFixed(2))
+    len(); await cho(450); s = await doc(); kiem('Tha tay khi chua vung nao sang: dan lai cho cu', s.m === 'nghi' && gui.length === 0, s.m)
+  }
+  if (can('c')) { // hinh ve that tren man (net SVG) so voi ham quyet dinh nhan
+    await moi(V); await cam(V); await giua(W, H); const sai = []; let n = 0; const kt = (await doc()).kt
+    for (const den of Object.keys(DICH)) {
+      await di(...cho_(den, .5, kt, W, H), 14, 14); await cho(420)
+      const r = await js(`(() => { const e = document.querySelector('.boc-long[data-den="${den}"] .nen'), m = e.getScreenCTM().inverse(), W = innerWidth, H = innerHeight, kt = BocNem.kichTui(W, H), c = (${den === 'canvas' || den === 'ai'} ? kt.n : kt.d), sai = []; let n = 0
+        const trong = (x, y) => { const o = e.ownerSVGElement.createSVGPoint(); o.x = x; o.y = y; return e.isPointInFill(o.matrixTransform(m)) }
+        for (let x = 6; x < W; x += 23) for (let y = 6; y < H; y += 23) { const d = BocNem.cachMep(x, y, W, H)['${den}']; if (d < c.F * .42) continue; n++; const a = trong(x, y), b = BocNem.trongTui('${den}', x, y, W, H, kt); if (a !== b) { let gan = false; for (const [i, j] of [[26, 0], [-26, 0], [0, 26], [0, -26], [19, 19], [-19, -19], [19, -19], [-19, 19]]) if (trong(x + i, y + j) !== a) { gan = true; break } if (!gan) sai.push([x, y, a]) } }
+        return { n, sai: sai.slice(0, 4), so: sai.length } })()`)
+      n += r.n; if (r.so) sai.push(den + ' ' + r.so + ' diem, vd ' + JSON.stringify(r.sai)); await giua(W, H)
+    }
+    kiem('Do ' + n + ' diem tren man: vung nhin thay = vung nhan (chi lech trong 26 px quanh net)', sai.length === 0 && n > 2000, sai.join(' | ')); len(); await cho(300)
+  }
+  if (can('d')) { // LUAT: dang sang cai nao thi tha la vao cai do. Di lung tung cham, dung lai, doc den, tha.
+    let hat = +process.env.AIO_HAT || 7; const nn = () => (hat = (hat * 16807) % 2147483647) / 2147483647, sai = [], ra = {}
+    for (let l = 0; l < 14; l++) {
+      await moi(V); await cam(V); for (let i = 0; i < 3; i++) await di(20 + nn() * (W - 40), 16 + nn() * (H - 32), 12, 14)
+      await cho(230); const a = await doc(); len(); await doi(async () => gui.length || (await doc()).m === 'nghi', 5000); if (!gui.length) await cho(120); /* cho toi khi co ket cuc that (da luu, hoac da dan lai xong), khong cho theo giay: may ban thi cham */ const den = gui.length ? gui[0].nem.den : null; ra[a.sang] = (ra[a.sang] || 0) + 1; if (den !== a.sang || a.sang !== a.tui) sai.push(a.sang + ' -> ' + den)
+    }
+    kiem('Di lung tung 14 lan roi tha: vung dang sang = noi hinh toi, lan nao cung vay', sai.length === 0 && Object.keys(ra).length >= 3, JSON.stringify(ra) + ' ' + sai.join(' | '))
+  }
+  if (can('e')) { // goc man, sat mep: hinh thang truot toi cho tay
+    await moi(V); await cam(V); await giua(W, H); await di(W * .1, H - 30, 16, 14); await cho(320); s = await doc(); const tam = await js('(() => { const r = document.querySelector(".boc-tui[data-den=khay] .nen").getBoundingClientRect(); return r.left + r.width / 2 })()')
+    kiem('Dua xuong sat mep duoi o goc trai: khay van bat, hinh thang truot ve phia tay', s.sang === 'khay' && tam < W * .32, s.sang + ', tam ' + Math.round(tam)); len(); await doi(() => gui.length, 1200); kiem('Tha o goc trai duoi: vao khay', gui.length === 1 && gui[0].nem.den === 'khay')
+  }
+  if (can('f')) for (const [w_, h_, ten] of [[1280, 720, 'ChatGPT'], [2560, 1440, 'Gemini'], [1920, 1080, 'Claude']]) { // co man khac, ten AI dai: chu khong tran
+    const v2 = { x: Math.round(w_ * .3), y: Math.round(h_ * .25), w: Math.round(w_ * .4), h: Math.round(h_ * .4) }; await moi(v2, { W: w_, H: h_, init: { nemAI: { id: 'x', ten } } }); await cam(v2); await giua(w_, h_); const a = await js(NHAN('nghi')), kt = (await doc()).kt, b = []
+    for (const den of Object.keys(DICH)) { await di(...cho_(den, .6, kt, w_, h_), 12, 12); await cho(330); b.push((await js(NHAN('bat'))).find((x) => x.den === den)); await giua(w_, h_) }
+    kiem('Man ' + w_ + 'x' + h_ + ': chu ca hai trang thai nam gon trong hinh thang', a.every((x) => x.trong) && b.every((x) => x.trong), [...a, ...b].filter((x) => !x.trong).map((x) => x.t).join(' | ') || 'khay ' + kt.d.day + '/' + kt.d.mui + ' x ' + kt.d.F + ', ben ' + kt.n.day + '/' + kt.n.mui + ' x ' + kt.n.F); len(); await cho(200)
+  }
+}
 
 /* ── Cac loi hai luot soat doc lap 28/12 tim ra (truoc khi toi tay anh). Moi muc deu truot tren ma truoc khi va. ── */
 async function phanSoat() {
@@ -162,7 +224,7 @@ async function phanSoat() {
   kiem('Da bam Enter, anh dang ghep: goc giay an, phim nem khong chen them viec', !gocLuc && nLuc === 0 && gui.length === 1 && !gui[0].nem, 'goc ' + gocLuc + ', ' + gui.length + ' lan')
   }
   if (can('e')) { // vung chon nam sat mep
-  const M = { x: W - 420, y: 200, w: 412, h: 320 }; await moi(M); s = await tt(); await xuong(s.goc.r - 14, s.goc.b - 14); await di(s.goc.r - 14, s.goc.b - 84, 14, 30); await cho(220); const sang = await js('document.querySelectorAll(".boc-vach.nham").length'); len(); await cho(500); s = await tt()
+  const M = { x: W - 420, y: 200, w: 412, h: 320 }; await moi(M); s = await tt(); await xuong(s.goc.r - 14, s.goc.b - 14); await di(s.goc.r - 14, s.goc.b - 84, 14, 30); await cho(220); const sang = await js('document.querySelectorAll(".boc-tui.nham").length'); len(); await cho(500); s = await tt()
   kiem('Vung nam sat mep phai, keo cham doc theo mep roi tha: dan lai, khong tu mo AI', gui.length === 0 && s.m === 'nghi' && sang === 0, gui.length ? 'nem ' + gui[0].nem.den : s.m + ', nhan sang ' + sang)
   }
   if (can('f')) { // giu Esc
@@ -203,6 +265,7 @@ app.whenReady().then(async () => {
   })
   const xongHet = () => { kiem('Khong co loi nao trong trang', loiTrang.length === 0, [...new Set(loiTrang)].slice(0, 3).join(' | ')); if (w) w.destroy(); console.log('KQ=' + JSON.stringify({ kq, muot })); app.exit(0) }
   if (TUY.phan === 'soat') { await phanSoat(); return xongHet() }
+  if (TUY.phan === 'bat') { await phanBat(); return xongHet() }
   const chiDoiChung = !!TUY.goc
   let s, r
 
@@ -216,8 +279,8 @@ app.whenReady().then(async () => {
     phim('s'); await cho(80); kiem('Bat Storyboard: goc giay an', !(await tt()).goc); phim('s'); await cho(80); kiem('Tat Storyboard: goc giay hien lai', !!(await tt()).goc)
     w.webContents.send('overlay:update-config', { bocNem: false }); await cho(60); kiem('Tat trong Cai dat: goc giay an ngay', !(await tt()).goc)
     w.webContents.send('overlay:update-config', { bocNem: true }); await cho(60); kiem('Bat lai trong Cai dat: goc giay hien ngay', !!(await tt()).goc)
-    await xuong(V.x + V.w, V.y + V.h); await di(V.x + V.w - 160, V.y + V.h - 90, 6, 12); const giua = await tt(); len(); await cho(80); s = await tt()
-    kiem('Keo tay nam doi co khung: goc giay an luc keo, tha ra nam dung goc moi', !giua.goc && s.goc && Math.abs(s.goc.r - s.vung.x - s.vung.w) < 1 && Math.abs(s.vung.w - (V.w - 160)) < 3, 'khung con ' + s.vung.w + 'x' + s.vung.h)
+    await xuong(V.x + V.w, V.y + V.h); await di(V.x + V.w - 160, V.y + V.h - 90, 6, 12); const giua = await tt(); len(); await doi(async () => (await tt()).goc, 1500); await cho(40); s = await tt()
+    kiem('Keo tay nam doi co khung: goc giay an luc keo, tha ra nam dung goc moi', !giua.goc && s.goc && Math.abs(s.goc.r - s.vung.x - s.vung.w) < 1 && Math.abs(s.vung.w - (V.w - 160)) < 3, 'khung con ' + s.vung.w + 'x' + s.vung.h + ', goc luc keo ' + !!giua.goc + ', sau ' + !!s.goc)
     await moi({ x: 200, y: 200, w: 40, h: 40 }); kiem('Vung be (40 x 40): khong co goc giay', !(await tt()).goc)
     await moi(V, { khongNen: true }); const chua = (await tt()).goc; guiNen(); const co = await doi(async () => (await tt()).goc, 1500); kiem('Anh nen chua ve: chua co goc giay; ve roi thi hien', !chua && !!co)
   }
@@ -237,8 +300,8 @@ app.whenReady().then(async () => {
     kiem('Cho vua boc ho ra lo sang cam', lo[0] > 70 && lo[0] > lo[2] * 2.2, lo.join(','))
     kiem('Manh hinh tren tay dung la hinh trong vung chon (tam lech mau <= 30)', giay.every((v, i) => Math.abs(v - nenG[i]) <= 30), giay.join(',') + ' / ' + nenG.join(','))
     kiem('May ve dung loai: ' + (TUY.gpu === 'khong' ? 'lop 2D' : 'WebGL'), TUY.gpu === 'khong' ? s.may === '2d' && s.s2d : s.may === 'webgl' && s.cv !== '1x1', s.may + ' ' + s.cv)
-    const nhan = await js(`[...document.querySelectorAll('.boc-vach span')].map((e) => { const r = e.getBoundingClientRect(); return { t: e.textContent, l: r.left, tr: r.top, r: r.right, b: r.bottom, tran: e.scrollWidth > e.clientWidth + 1 } })`)
-    kiem('Bon nhan o bon mep: du chu, nam trong man, khong cat chu', nhan.length === 4 && nhan.every((n) => n.t.length > 2 && n.l >= 0 && n.tr >= 0 && n.r <= W && n.b <= H && !n.tran), nhan.map((n) => n.t).join(' · '))
+    const nhan = await js(NHAN('nghi'))
+    kiem('Bon hinh thang o bon mep: du chu, chu nam gon trong hinh, khong ra ngoai man', nhan.length === 4 && nhan.every((n) => n.t.length > 2 && n.trong && n.l >= 0 && n.tr >= 0 && n.r <= W && n.b <= H), nhan.map((n) => n.t + (n.trong ? '' : ' [TRAN]')).join(' · '))
     if (process.env.AIO_GIU) { fs.mkdirSync(process.env.AIO_GIU, { recursive: true }); fs.writeFileSync(path.join(process.env.AIO_GIU, 'cam-' + T + (TUY.gpu || '') + '.png'), (await w.webContents.capturePage()).toPNG()) }
   }
   await cho(200); len(); await cho(480); s = await tt()
