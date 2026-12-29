@@ -49,6 +49,24 @@ Nhom 3 - Claude khuyen CHUA lam:
 De xuat thu tu cua Claude: 1 -> 4 -> 3. Truoc khi lam cai moi con 2 viec cua ban dang co: anh bam phim 5 tren ban cai
 0.7.9, va do loi khung 1 den cua Storyboard tren video. Anh CHUA chot muc nao trong danh sach nay.
 
+### 0r. 29/12/2026 SO VOI APP TREN THI TRUONG (anh 23:2x: "em nghi cai app cua minh co an duoc may cai app o tren thi truong chua") — Claude tra loi, anh CHUA chot muc nao
+
+Gia va tinh nang doc tu trang cua chinh ho ngay 29/12/2026:
+
+| App | Gia | May | Ghim to nho | Chup cuon | Doc chu | Quay / GIF | Nguon |
+|---|---|---|---|---|---|---|---|
+| CleanShot X | $35 mot lan, cap nhat 1 nam, sau do $19 / nam | Chi Mac, ghi ro khong co ke hoach Windows | co | co | co | co | cleanshot.com/pricing (cot tinh nang lay tu khao sat cu, khong doc lai hom nay) |
+| PixPin | Mien phi ca o cho lam; Pro $3 / thang | Win + Mac | co | co | co, tren may | co, mien phi | pixpin.com |
+| Snipaste | Ca nhan mien phi; Pro $8.99 / 1 may, $19.99 / 3 may | Win + Mac + Linux | co, lan chuot | trang khong nhac | trang khong nhac | trang khong nhac | snipaste.com |
+| ShotsGlow | $99 mot lan (TrustMRR van ghi $9) | Chi Windows | trang khong nhac | trang khong nhac | trang khong nhac | co | shotsglow.com |
+| Shot & Save | $14.99 mot lan, tron doi, 1 may | Windows; Mac thu nghiem | co | co | co | co | web cua minh |
+
+- ShotsGlow la doi thu GAN NHAT ve cach ban: trang TrustMRR ghi mo thang 06/2026, tong doanh thu $4,879 toi 29/12/2026. Co cong MCP cho Claude Code (gan voi y C o muc 0o, nhung cua ho la quay demo san pham).
+- Thu minh co ma chua thay o bon app tren (khong tim thay tren trang cua ho, KHONG phai chac chan khong co): boc va nem, Storyboard 6 khung, Canvas khung = thu muc.
+- Ban khach dang mua la 0.11.2 (ban-moi.json 29/12): chua co boc va nem, bo nut moi, ghim xep hang (0.12 toi 0.16.1).
+- Do trang ban hang 29/12: 0 nut tai dung thu, 0 bo dem nguoi xem, van ghi co ban Mac.
+- De xuat cua Claude: ngung them tinh nang, anh dung that ban 0.16.1 vai ngay, dong goi len web, mo tai dung thu 14 ngay, dua 20 ma tang cho 20 editor.
+
 ### 0q. 29/12/2026 CANVAS = NOI SAP XEP KEY VISUAL (y cua anh) — cho anh gui vi du, CHUA lam mau
 
 Anh (T3, 29/12 10:33): "canvas se la noi sap xep keyvisual do em anh nghi day la mot tinh nang kha hay vi du" (cau dung o chu "vi du", khong co hinh kem).
