@@ -113,6 +113,8 @@ function cham(k, K) {
   const Z = k.cham
   K('Ghi file cham, tam sau bam Xong roi DONG luon: net cua tam truoc van con, tam sau khong ghi de', !!Z && Z.A >= 2 && Z.B === 0 && Z.dong, Z && JSON.stringify([Z.A, Z.B]))
   K('Mot tam luu hai lan lien nhau khi may ghi cham: ca hai net deu con trong file', !!Z && Z.lien[0] >= 2 && Z.lien[1] >= 2 && Z.tt.mode === 'view', Z && JSON.stringify(Z.lien))
+  K('Dang ghi cham: Ctrl+C chep ban VUA ve, khong phai anh cu', !!Z && Z.chep >= 2, Z && Z.chep)
+  K('Lop sua cu con mo, luu roi vao ve lai ngay va luu tiep: bon net truoc sau deu con', !!Z && Z.coLop && Z.lop.every((n) => n >= 2), Z && JSON.stringify(Z.lop))
   const V = k.giuaVe
   K('Doi co trong Cai dat luc DANG VE: cua so dung yen, thoat ve moi theo co moi', !!V && oGan(V.r0, V.r1, s) && gan(V.r2.w, wa.width * .1, s) && V.tt.mode === 'view', V && JSON.stringify([V.r0.w, V.r1.w, V.r2.w]))
   K('Tam ti hon 24x24: bam nut Dong bang chuot la dong', !!k.ti && k.ti.dong === true, JSON.stringify(k.ti))

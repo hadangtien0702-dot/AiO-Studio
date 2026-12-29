@@ -1258,6 +1258,7 @@ function luuVe(chep, lanCho) {
     daLuu = true
   } catch (err) { /* ghep loi thi giu nguyen anh cu */ }
   thoatVe(daLuu)
+  if (daLuu) { lopSan = null; lopLan++; hienNutXoaSach() } // lop dang giu la cua ban TRUOC: vao ve lai ngay ma mo lop do thi mat net vua luu
   if (daLuu) setTimeout(layLopSua, 200) // lay lai lop sua vua luu (lan sau vao ve thi mo lai duoc)
 }
 

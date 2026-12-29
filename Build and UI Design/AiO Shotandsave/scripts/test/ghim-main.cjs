@@ -56,6 +56,8 @@ for (const k of Object.keys(that)) Object.defineProperty(gia, k, { enumerable: t
 const thay = (k, v) => Object.defineProperty(gia, k, { enumerable: true, value: v })
 thay('BrowserWindow', CuaSo); thay('Tray', Khay); thay('Notification', ThongBao); thay('screen', mh)
 thay('globalShortcut', { register: () => true, unregister() {}, unregisterAll() {}, isRegistered: () => true })
+const bangTam = { anh: null, chu: '' } // KHONG dung toi clipboard that cua nguoi dung
+thay('clipboard', { writeImage: (a) => { bangTam.anh = a }, readImage: () => bangTam.anh || that.nativeImage.createEmpty(), writeText: (s) => { bangTam.chu = s }, readText: () => bangTam.chu, clear: () => { bangTam.anh = null } })
 thay('dialog', { showMessageBox: async (...a) => { const o = a[a.length - 1]; T.hien.push(o && o.message); return { response: 0 } }, showErrorBox: (a, b) => T.hien.push(a + ' ' + b), showOpenDialog: async () => ({ canceled: true, filePaths: [] }) })
 thay('desktopCapturer', { getSources: async (o) => manGia().map((d) => ({ id: 'screen:' + d.id, display_id: String(d.id), name: 'man', thumbnail: T.anhMan ? T.anhMan(d, o.thumbnailSize) : that.nativeImage.createEmpty() })) })
 const goc = Module._load
@@ -65,6 +67,7 @@ that.ipcMain.on('overlay:confirm', (_e, p) => { T.xacNhan.push(p && p.nem ? { de
 
 /* ── do cho kich ban ── */
 Object.assign(T, {
+  bangTam,
   that, kq, xong, fs, path, ROOT: path.resolve(path.dirname(MAIN), '..'),
   manChinh: () => manGia()[0],
   cho: (ms) => new Promise((r) => setTimeout(r, ms)),

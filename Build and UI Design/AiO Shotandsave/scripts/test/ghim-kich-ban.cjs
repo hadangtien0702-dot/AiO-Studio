@@ -174,6 +174,12 @@ module.exports = async (T) => {
       const c = dem(); kq.cham = { A: c(.1, .25), B: c(.6, .7), dong: B.isDestroyed() }
       T.phim(A, '1'); await cho(280); await veO(A, .4, .1, .5, .3); T.phim(A, 'Enter'); await cho(60); T.phim(A, '1'); await cho(200); await veO(A, .7, .1, .8, .3); T.phim(A, 'Enter'); await cho(1500)
       const e = dem(); kq.cham.lien = [e(.4, .2), e(.7, .2)]; kq.cham.tt = await tt(A)
+      // lop sua da nap san -> luu cham -> vao ve lai ngay: net thu ba phai con; va Ctrl+C trong luc dang ghi phai chep ban VUA ve
+      await cho(400); kq.cham.coLop = await js(A, '!!lopSan')
+      T.phim(A, '1'); await cho(280); await veO(A, .1, .6, .2, .8); T.phim(A, 'Enter'); await cho(120); T.phim(A, 'c', ['control']); await cho(80)
+      { const a = T.bangTam.anh, z = a && a.getSize(), b = a && a.toBitmap(); let n = 0; if (a) for (let k = -5; k <= 5; k++) { const i = (Math.round(z.height * .7) * z.width + Math.round(z.width * .1) + k) * 4; if (b[i + 2] > 200 && b[i] < 90) n++ } kq.cham.chep = n }
+      T.phim(A, '1'); await cho(200); await veO(A, .3, .6, .4, .8); T.phim(A, 'Enter'); await cho(1700)
+      const h = dem(); kq.cham.lop = [h(.4, .2), h(.7, .2), h(.1, .7), h(.3, .7)]
       kho.maHoaTheoDuoi = that_; A.close(); await cho(80); await yen(); T.hien.length = 0
     }
     // luu hong: file chi doc

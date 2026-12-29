@@ -2392,7 +2392,7 @@ ipcMain.on('pin:close', (e) => {
 
 ipcMain.on('pin:copy', (e) => {
   const rec = pins.get(e.sender.id)
-  if (rec && rec.image) { clipboard.writeImage(rec.image); rec.daChep = true }
+  if (rec && rec.image) { clipboard.writeImage(rec.anhCho || rec.image); rec.daChep = true } // anhCho: ban vua ve / vua che, dang ghi xuong dia
 })
 
 /* KEO-THA ra app khac: keo anh ghim -> tha file .png that vao Premiere / Zalo /
@@ -2401,6 +2401,7 @@ ipcMain.on('pin:copy', (e) => {
 ipcMain.on('pin:start-drag', (e) => {
   const rec = pins.get(e.sender.id)
   if (!rec || !rec.filePath) return
+  if (rec.anhCho) { ghiLog('ghim keo: file dang duoc ghi de, bo qua cu keo nay'); return } // file tren dia con la ban CHUA che
   try {
     const duong = kho.duongDanKeoAnToan(rec.filePath)
     if (duong !== rec.filePath) ghiLog('keo qua lien ket an toan: ' + duong)
@@ -2483,6 +2484,7 @@ ipcMain.handle('pin:lop-doc', async (e) => {
   const rec = pins.get(e.sender.id)
   if (rec && rec.choFile) await rec.choFile // 29/12: tam vua nem len ghim TRUOC khi file luu xong
   if (!rec || !rec.filePath) return null
+  await hangLuuPin.get(khoaDuongDan(rec.filePath)) // dang luu do: doi, khong thi tra lop CU va lan ve sau ghi de mat net vua luu
   const d = lopSua.doc(rec.filePath)
   if (!d) return null
   return { shapes: d.bang.shapes, dpr: d.bang.dpr, dipW: d.bang.dipW, dipH: d.bang.dipH, sach: 'data:image/png;base64,' + d.sach.toString('base64') }
@@ -2509,12 +2511,14 @@ ipcMain.on('pin:save-edit', async (e, dataUrl, chep, lop, ban) => {
   try { daVe = nativeImage.createFromDataURL(dataUrl) } catch (err) { daVe = null }
   if (!daVe || daVe.isEmpty()) { hoanTacSuaPin(rec, 'anh ve rong'); return }
   if (chep) { clipboard.writeImage(daVe); rec.daChep = true } // Ctrl+C luc dang ve: chep ban da ve ngay, ghi file ben duoi co loi thi clipboard van la ban da che
-  rec.dangLuu = (rec.dangLuu || 0) + 1 // tu day toi khi ghi xong: co de tra ve khi hong (dipGoc) khong doi
+  rec.dangLuu = (rec.dangLuu || 0) + 1 // tu day toi khi ghi xong: muc phong de tra ve khi hong (rec.muc) khong doi
+  rec.anhCho = daVe // chep / lam dep trong luc nay phai dung ban vua ve
+  const nap = rec.nap || 0 // lay TRUOC moi cho doi: doi ngon ngu xen vao giua thi luu xong gui lai anh
   /* 29/12 (ChatGPT soat): hai tam ghim cung mot file, luu sat nhau (WebP ma hoa lau): tam ghi sau dung anh dung tu ban CU, ghi de mat o Che cua
      tam ghi truoc. Nay luu cua cung file xep hang; den luot ma anh da bi tam KHAC doi thi KHONG ghi, tra ve ban moi va bao. */
   if (rec.choFile) await rec.choFile // vua nem len, file goc con dang luu: doi co duong dan roi moi ghi de, khong thi net ve chi nam tren man
   // `ban` = ban anh ma trang da dung de ve (gui kem pin:data): tam kia co the luu xong TRUOC khi lenh nay toi noi
-  const la = Number.isInteger(ban) ? ban : banCua(rec), nap = rec.nap || 0, khoa = rec.filePath ? khoaDuongDan(rec.filePath) : 'ghim-' + e.sender.id
+  const la = Number.isInteger(ban) ? ban : banCua(rec), khoa = rec.filePath ? khoaDuongDan(rec.filePath) : 'ghim-' + e.sender.id
   const viec = (hangLuuPin.get(khoa) || Promise.resolve()).then(async () => {
     if ([...(banFile.get(khoa) || [])].some(([id, so]) => id !== rec.wcId && so > la)) { hoanTacSuaPin(rec, 'anh vua duoc sua o tam ghim khac'); return }
     await luuSuaPin(rec, daVe, lop)
@@ -2523,7 +2527,7 @@ ipcMain.on('pin:save-edit', async (e, dataUrl, chep, lop, ban) => {
   const duoi = viec.catch(() => {}); hangLuuPin.set(khoa, duoi)
   duoi.then(() => { if (hangLuuPin.get(khoa) === duoi) hangLuuPin.delete(khoa) })
   soGhiAnh++ // thoat app giua chung thi doi ghi xong
-  try { await viec } finally { soGhiAnh--; rec.dangLuu--; if (!rec.dangVe) ghimXep.nhoMuc(rec) }
+  try { await viec } finally { soGhiAnh--; if (rec.anhCho === daVe) rec.anhCho = null; rec.dangLuu--; if (!rec.dangVe) ghimXep.nhoMuc(rec) }
 })
 const hangLuuPin = new Map() // duong dan file -> luot luu dang chay cuoi cung
 async function luuSuaPin(rec, daVe, lop) {
@@ -2586,7 +2590,7 @@ const lamDep = require('./lamdep-main').khoiTao({
 })
 ipcMain.on('pin:lam-dep', (e) => {
   const rec = pins.get(e.sender.id)
-  if (rec && rec.image) lamDep.mo({ image: rec.image, filePath: rec.filePath })
+  if (rec && rec.image) lamDep.mo({ image: rec.anhCho || rec.image, filePath: rec.filePath })
 })
 
 ipcMain.on('pin:opacity', (e, value) => {
@@ -2901,7 +2905,7 @@ const tuDatTen = tuDatTenMod.taoTuDatTen({
   dangBan: () => overlayWins.length > 0 || dangQuay || !!ghiHinh,
   daGiao: (f) => kho.daGiao(f),
   coThamChieu: (f) => canvasKho.coThamChieuTen(path.basename(f)),
-  doiTen: kho.doiTenKhongDe,
+  doiTen: (f, moi) => (hangLuuPin.has(khoaDuongDan(f)) ? { ok: false, loi: 'dang luu net ve' } : kho.doiTenKhongDe(f, moi)), // dang ghi de net che ma doi ten thi luot ghi tao lai ten cu, file moi con ban chua che
   apDung: apDungDoiTen,
   layApp: layTenUngDung,
   ghiLog: (m) => ghiLog(m),
@@ -2932,6 +2936,7 @@ ipcMain.on('shelf:pin', async (e, id, o) => {
 ipcMain.on('shelf:start-drag', (e, id) => {
   const it = shelfItems.get(id)
   if (!it || !it.filePath) return
+  if (hangLuuPin.has(khoaDuongDan(it.filePath))) { ghiLog('khay keo: file dang duoc ghi de, bo qua cu keo nay'); return }
   try {
     const duong = kho.duongDanKeoAnToan(it.filePath)
     if (duong !== it.filePath) ghiLog('keo qua lien ket an toan: ' + duong)
