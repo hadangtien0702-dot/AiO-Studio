@@ -206,6 +206,29 @@
       </div>
     </section>
 
+    <!-- ── Ghim len man hinh (29/12): khung xem truoc la man hinh that thu nho, tam ghim nam dung cho + dung ti le se hien ─── -->
+    <h2 class="nhom-ten" data-i18n="set.nhom.ghim">Ghim lên màn hình</h2>
+    <section class="nhom" id="nhom-ghim">
+      <div class="hang cot">
+        <div class="man-xem" id="ghim-xem" role="img" data-i18n-aria="set.ghim.xem">
+          <div class="man-kinh"><i class="man-cua"></i><i class="man-day"></i><i class="man-nut"></i><div class="man-ghim" id="ghim-tam"></div></div>
+          <i class="man-chan"></i>
+        </div>
+      </div>
+      <div class="hang">
+        <label class="nhan-chon" for="ghim-co" data-i18n="set.ghim.co"></label>
+        <div class="ghim-truot"><input id="ghim-co" type="range" class="truot" min="10" max="45" step="1" /><output id="ghim-co-so" for="ghim-co"></output></div>
+      </div>
+      <div class="hang">
+        <span class="nhan-chon" data-i18n="set.ghim.phia"></span>
+        <div class="chon-nhom" id="ghim-phia" role="group">
+          <button class="chon-nut" data-v="trai" data-i18n="set.ghim.trai"></button>
+          <button class="chon-nut" data-v="phai" data-i18n="set.ghim.phai"></button>
+        </div>
+      </div>
+      <p class="goi-y cuoi" data-i18n="set.ghim.goiY"></p>
+    </section>
+
     <!-- ── Khay anh ──────────────────────────────────────────────────── -->
     <h2 class="nhom-ten" data-i18n="set.nhom.khay">Khay ảnh</h2>
     <section class="nhom">
@@ -311,6 +334,8 @@
     <span id="ver">AiO Shot &amp; Save</span>
   </footer>
 
+  <script src="../../assets/truot.js"></script>
+  <script src="../xep-ghim.js"></script>
   <script src="settings.js"></script>
 </body>
 </html>

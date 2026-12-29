@@ -30,6 +30,8 @@ contextBridge.exposeInMainWorld('settings', {
   setKhaySoAnh: (n) => ipcRenderer.invoke('settings:set-khay-so-anh', n),
   /** So giay cho roi khay tu thu ve nut tron: 5 | 10 | 15. */
   setKhayTuThu: (n) => ipcRenderer.invoke('settings:set-khay-tu-thu', n),
+  /** 29/12 Ghim len man hinh: { co?: 10..45 (% be ngang man), phia?: 'trai' | 'phai' }. */
+  setGhim: (d) => ipcRenderer.invoke('settings:set-ghim', d),
   /** Quay video (05/11): { quayMic?, quayHienChuot?, quayHienPhim? } deu boolean. */
   setQuay: (d) => ipcRenderer.invoke('settings:set-quay', d),
   /** 05/11 Nut an tren thanh cong cu man chup: mang khoa nut bi an (rect, arrow, text, blur, ocr, so, but, cuon, storyboard, quay). */

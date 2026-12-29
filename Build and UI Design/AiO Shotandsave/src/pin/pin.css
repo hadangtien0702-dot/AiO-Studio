@@ -11,7 +11,8 @@ html, body {
 /* Khung anh — nam giua, chua bong + goc bo tron trong phan trong suot. */
 #frame {
   position: absolute;
-  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  /* 29/12: can giua bang le tu dong, KHONG bang translate(-50%): be rong le (563 px) thi nua diem anh -> ca hinh nhoe */
+  inset: 0; margin: auto;
   border-radius: var(--r-sm);
   overflow: hidden;
   /* KHONG dung border trang (chao tren anh sang, lo khung tren vung toi).
@@ -24,6 +25,44 @@ html, body {
   background: var(--bg-2);
 }
 #frame.grabbing { cursor: grabbing; }
+/* 29/12 DANG DOI CO: khung bam theo mep cua so (cua so la nguoi dan), khong theo so px cu -> hinh khong bao gio lech cua so mot nhip. */
+#frame.dang-co { inset: 12px; margin: 0; width: auto !important; height: auto !important; }
+#net { position: absolute; left: 0; top: 0; pointer-events: none; }
+#frame.dang-co #net, #frame.dang-ve #net { display: none; }
+
+/* Bon goc keo to / nho: chi thay khi re chuot, vach chu L nam sat goc hinh. */
+.goc { position: absolute; width: 24px; height: 24px; z-index: 20; opacity: 0; transition: opacity var(--dur) var(--ease); }
+.goc::before { content: ''; position: absolute; width: 12px; height: 12px; border: 0 solid #fff; filter: drop-shadow(0 0 1.5px rgb(0 0 0 / 85%)); }
+.goc[data-goc="tl"] { left: 4px; top: 4px; cursor: nwse-resize; } .goc[data-goc="tl"]::before { left: 4px; top: 4px; border-width: 2.5px 0 0 2.5px; border-top-left-radius: 5px; }
+.goc[data-goc="tr"] { right: 4px; top: 4px; cursor: nesw-resize; } .goc[data-goc="tr"]::before { right: 4px; top: 4px; border-width: 2.5px 2.5px 0 0; border-top-right-radius: 5px; }
+.goc[data-goc="bl"] { left: 4px; bottom: 4px; cursor: nesw-resize; } .goc[data-goc="bl"]::before { left: 4px; bottom: 4px; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 5px; }
+.goc[data-goc="br"] { right: 4px; bottom: 4px; cursor: nwse-resize; } .goc[data-goc="br"]::before { right: 4px; bottom: 4px; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 5px; }
+body:hover .goc, body.keo-co .goc { opacity: 1; }
+body.ve .goc { display: none; }
+/* tam ti hon: tay nam lui han ra phan le, khong che nut Dong */
+body.xiu .goc { width: 12px; height: 12px; margin: -4px; }
+body.xiu .goc::before { width: 8px; height: 8px; }
+body.keo-co, body.keo-co * { cursor: inherit; }
+
+/* So phan tram so voi co that, hien luc dang doi co. */
+#so-co {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(.94); z-index: 21; pointer-events: none;
+  padding: 5px 11px; border-radius: 10px; background: rgb(12 12 13 / 86%); color: #fff;
+  font: 700 13px/1.2 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap;
+  opacity: 0; transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+#so-co.hien { opacity: 1; transform: translate(-50%, -50%); }
+
+/* Vua ghim xong: tam hinh "dap" xuong, vong cam loe ra trong le 12 px roi tat. */
+#frame.dap { animation: ghim-dap 420ms cubic-bezier(.2,.9,.25,1) backwards; }
+@keyframes ghim-dap {
+  0% { box-shadow: 0 0 0 2px var(--accent), 0 0 10px rgb(248 104 32 / 85%); transform: scale(1.012); }
+  35% { box-shadow: 0 0 0 2px var(--accent), 0 0 10px rgb(248 104 32 / 55%); transform: scale(.994); }
+  100% { box-shadow: 0 0 0 1px rgb(0 0 0 / 32%), 0 2px 8px rgb(0 0 0 / 45%); transform: scale(1); }
+}
+#frame.no { animation: ghim-no 300ms cubic-bezier(.2,1.1,.3,1) backwards; }
+@keyframes ghim-no { 0% { opacity: 0; transform: scale(.86); } 60% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #frame.dap, #frame.no { animation: none; } }
 
 #img {
   display: block;
@@ -71,6 +110,13 @@ html, body {
 #frame:not(.dang-ve) #toolbar #redo,
 #frame:not(.dang-ve) #toolbar #huy,
 #frame:not(.dang-ve) #toolbar #xong { display: none; }
+
+/* 29/12 TAM GHIM NHO: thanh day du che kin hinh. .nho = chi 4 cong cu hay dung (bam vao la tam phong ra, du ca bo); .be = khong thanh duoi,
+   thanh tren con Sao chep + Dong. Phim 1-8 van dung o moi co. */
+#frame.nho:not(.dang-ve) #toolbar > *:not([data-tool="rect"]):not([data-tool="arrow"]):not([data-tool="text"]):not(#but-nhom) { display: none; }
+#frame.be:not(.dang-ve) #toolbar { display: none; }
+#frame.be:not(.dang-ve) #bar { top: 6px; right: 6px; }
+#frame.be:not(.dang-ve) #bar #drag-file, #frame.be:not(.dang-ve) #bar #lam-dep { display: none !important; }
 
 #bar button:active { background: var(--phim-nen-bam); box-shadow: var(--phim-bong-bam); }
 #bar svg { width: 16px; height: 16px; flex: none; }

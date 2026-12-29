@@ -184,6 +184,7 @@ function taoKhayThu(deps) {
     if (!k || !k.t) return
     vtNho = viTriTuTron(k.t, k.wa)
     try { if (deps.luuViTriNut) deps.luuViTriNut(vtNho) } catch (e) { log('nut tron: khong luu duoc vi tri (' + (e && e.message) + '), van giu toi khi tat app') }
+    doiTT()
     log('nut tron: keo toi ' + k.t.x + ',' + k.t.y + ' (ti le ' + vtNho.rx + ' / ' + vtNho.ry + ')')
   }
   ipcMain.on('nut:keo-xong', (e) => { if (laNut(e)) chotKeo() })
@@ -265,12 +266,14 @@ function taoKhayThu(deps) {
     an(nut)
     if (!dangHien(w)) hien(w, true)   // 02/10: dua len tren (truoc: false -> co the nam duoi cua so app khac)
     tt = 'mo'; lanCuoi = Date.now(); truocHien = true; anSan = false
+    doiTT()
   }
+  const doiTT = () => { try { if (deps.khiDoi) deps.khiDoi(tt) } catch (e) { log('khay-thu LOI khiDoi: ' + (e && e.message)) } } // 29/12: anh ghim xep hang tranh khay / nut
 
   /** THU khay ve nut tron (kieu B). Tra true neu da thu. */
   async function thu(lyDo) {
     const khay = deps.layKhay()
-    if (tt !== 'mo' || dangChay || !dangHien(khay)) return false
+    if (tt !== 'mo' || dangChay || soBay || !dangHien(khay)) return false
     dangChay = true
     const t0 = Date.now()
     let soO = 0, wa = null
@@ -309,6 +312,7 @@ function taoKhayThu(deps) {
       return tt === 'thu'
     } finally {
       dangChay = false
+      doiTT()
       if (viecMoi) { viecMoi = false; if (tt === 'thu') setTimeout(() => bung('co anh moi luc dang thu'), 0) }
     }
   }
@@ -402,7 +406,58 @@ function taoKhayThu(deps) {
       an(dien)
       hienThang(khay)
       return true
-    } finally { dangChay = false; if (henMain) clearInterval(henMain) }
+    } finally { dangChay = false; if (henMain) clearInterval(henMain); doiTT() }
+  }
+
+  /* 29/12 (anh: "anh khong co su dung cai khay ma anh pin len thi cai khay no se tu dong no gap lai thanh mot cai icon"):
+     ghim thang tu man chup -> khay ve nut tron du nguoi dung chon "Khong thu"; khay chua hien / da an thi chi hien nut. */
+  async function veNut(lyDo) {
+    for (let i = 0; i < 60 && (dangChay || soBay); i++) await cho(50) // khay dang bung / dang thu: doi xong roi moi thu
+    if (dangChay || soBay) return false
+    viecMoi = false
+    const khay = deps.layKhay()
+    if (tt === 'mo' && dangHien(khay)) return thu(lyDo)
+    if (tt === 'thu' && dangHien(nut)) { nut.webContents.send('nut:cap-nhat', goiNut()); return true }
+    try {
+      const wa = khay ? manCua(khay.getBounds()).workArea : screen.getPrimaryDisplay().workArea
+      const n = await damBaoNut(wa)
+      n.webContents.send('nut:cap-nhat', goiNut())
+      hien(n, true); tt = 'thu'
+      log('khay: chi hien nut tron (' + lyDo + '), ' + deps.soAnh() + ' anh')
+      doiTT()
+      return true
+    } catch (err) { log('khay-thu LOI veNut: ' + (err && err.message)); return false }
+  }
+
+  /* 29/12 BAY: tam hinh roi o anh trong khay, bay toi cho no se duoc ghim. Ve tren SAN DIEN; toi noi moi hien cua so ghim that
+     (den()) roi moi xoa ban ve. Bam lien may tam thi may tam cung bay. Tra false = khong bay duoc, ben goi hien thang. */
+  let soBay = 0, sttBay = 0
+  async function bay(o) {
+    if (dangChay || !o || !o.anh) return false
+    soBay++
+    const id = ++sttBay
+    try {
+      const d = await damBaoDien(o.wa)
+      const san = choBao('bay-san-' + id, 900)
+      hien(d, true)
+      d.webContents.send('dien:lenh', { viec: 'bay', id, anh: o.anh, tu: Object.assign(tuongDoi({ x: o.tu.x, y: o.tu.y }, o.wa), { w: o.tu.w, h: o.tu.h }), den: Object.assign(tuongDoi({ x: o.den.x, y: o.den.y }, o.wa), { w: o.den.w, h: o.den.h }) })
+      if (!(await san)) throw new Error('san dien khong san sang')
+      const toi = choBao('bay-toi-' + id, 1500)
+      d.webContents.send('dien:lenh', { viec: 'bay-chay', id })
+      await toi
+      await o.toi()
+      await cho(TN ? 0 : 60) // cua so ghim that da ve xong nam trung cho moi go ban ve
+      return true
+    } catch (err) {
+      log('khay-thu LOI bay: ' + (err && err.message))
+      return false
+    } finally {
+      soBay--
+      if (dien && !dien.isDestroyed()) {
+        if (soBay) dien.webContents.send('dien:lenh', { viec: 'bay-don', id })
+        else if (!dangChay) await donDien().catch(() => {})
+      }
+    }
   }
 
   /** Nguoi dung bam x tren nut: an han nut. Lan chup sau / menu khay he thong se hien khay lai. */
@@ -411,12 +466,13 @@ function taoKhayThu(deps) {
     an(nut)
     tt = 'an'
     log('khay: an han nut tron')
+    doiTT()
   }
 
   /* TU THU: 0,4 giay hoi mot lan. Con tro nam trong khay / dang keo, doi co, chup -> tinh lai tu dau.
      Hoi con tro o main (khong nho su kien re chuot cua trang): keo anh ra app khac, tha chuot ngoai cua so... deu dung. */
   function nhip() {
-    if (dangChay || tt !== 'mo' || (deps.tuDong && !deps.tuDong())) return
+    if (dangChay || soBay || tt !== 'mo' || (deps.tuDong && !deps.tuDong())) return
     const k = deps.layKhay()
     if (!dangHien(k)) { truocHien = false; return }
     const bay = Date.now()
@@ -431,7 +487,9 @@ function taoKhayThu(deps) {
   if (henDo.unref) henDo.unref()
 
   return {
-    thu, bung, anHan, hienThang,
+    thu, bung, anHan, hienThang, veNut, bay,
+    /** 29/12: o vong nut tron (DIP toan cuc) tren man nay; co nut tren man do hay khong thi ben goi tu xet. */
+    oNut: (wa) => { const t = oTronNut(wa, viTri()); return { x: t.x, y: t.y, w: NUT, h: NUT } },
     trangThai: () => tt,
     dangChay: () => dangChay,
     /** Vua co viec tren khay (them anh, tha keo...) -> tinh lai thoi gian cho. Neu khay DANG bay ve nut thi nho lai:

@@ -465,6 +465,7 @@ function dangKy(ctx) {
     if (!ghimDuoc(duong) || !fs.existsSync(duong)) return
     const img = ctx.kho.docAnhFile ? await ctx.kho.docAnhFile(duong) : nativeImage.createFromPath(duong) // 06/11: co ca WebP
     if (!img || img.isEmpty()) return
+    if (ctx.ghimAnh) { ctx.ghimAnh(img, duong); return } // 29/12: vao hang ghim o goc man
     const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
     const sc = d.scaleFactor || 1
     const size = img.getSize()

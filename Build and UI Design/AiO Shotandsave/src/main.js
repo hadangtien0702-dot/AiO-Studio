@@ -24,6 +24,7 @@ const fs = require('fs')
 const kho = require('./kho')
 const luong = require('./luong-chup') // 0.5.0: luong chup chay san
 const i18n = require('./i18n')
+const XepGhim = require('./xep-ghim')
 const { taoKhayThu, giayHopLe } = require('./khay-thu') // 01/10: khay tu thu ve nut tron o goc
 const { tinhVienQuay, giao: giaoHCN } = require('./vien-quay') // 29/09: vien quay 3 giay nam NGOAI vung
 const khoDai = require('./kho-dai') // 29/09: dai Storyboard GIU LAI sau khi tat app, tach khoi khay anh thuong
@@ -57,6 +58,7 @@ const { ganHoiPhuc } = require('./khay-hoi-phuc') // 06/11: trang khay chet / tr
 const { banGhimCungAnh } = require('./khay-muc')
 const { taoMucKhay, anhMucKhay, apDungSuaVaoKhay, napDanhSach } = require('./khay-muc') // 04/10: khay chi giu anh nho, khong giu anh goc
 const { taoBanQuyen, taoKhoFile } = require('./banquyen') // 24/09: dung thu 14 ngay + ma Polar (xem dau src/banquyen.js)
+const { taoGhimXep } = require('./ghim-xep') // 29/12: anh ghim tu xep hang o goc man, phong to / thu nho (xem dau file do)
 const lienKetMod = require('./lien-ket') // 06/11: dieu khien tu ngoai bang link aioshot://… (hang rao o dau file do)
 const lanDauMod = require('./lan-dau') // 06/11: the lan chay dau cho nguoi moi (CHI may chua co cau hinh), xem dau src/lan-dau.js
 const tuChepMod = require('./tu-chep') // 06/11: bam Xong tu chep anh vao clipboard (mac dinh BAT), 1 cho kiem cau hinh
@@ -395,8 +397,7 @@ let shelfWin = null
 /** Khay anh: id -> { id, filePath, image }. Anh THAT nam tren dia (kho.js). */
 const shelfItems = new Map()
 let shelfSeq = 0
-/** Ghim tu khay xep chong nhe cho khoi de len nhau. */
-let cascade = 0
+let henManGhim = null // 29/12: man hinh doi thi cho yen roi moi xep lai hang anh ghim
 
 /** Anh dang chup dở: { image: NativeImage full-res, display, scaleFactor }. */
 let pending = null
@@ -560,7 +561,7 @@ app.whenReady().then(() => {
     doiPhim: () => openSettings(),
     ghiCo: () => kho.ghiCauHinh({ lanDauDaHien: true }), // ghi co NGAY LUC HIEN: khong hien lai du nguoi dung tat app giua chung
   })
-  timAnh = timAnhMod.dangKy({ app, ipcMain, BrowserWindow, screen, shell, nativeImage, ocr, daoNeuNenToi, createPinWindow, ghiLog, kho,
+  timAnh = timAnhMod.dangKy({ app, ipcMain, BrowserWindow, screen, shell, nativeImage, ocr, daoNeuNenToi, createPinWindow, ghimAnh, ghiLog, kho,
     thuMucDuLieu: path.join(app.getPath('userData'), 'tim-anh'), dangBan: () => overlayWins.length > 0 || dangQuay || !!ghiHinh, tieuDe: T('tray.timAnh') })
   setTimeout(() => { if (timAnh) timAnh.batDau() }, 45000) // doc chu nen bat dau sau khi app yen (45 s)
   webpMod.noiLog((m) => ghiLog(m))
@@ -637,7 +638,7 @@ app.whenReady().then(() => {
   // 0.5.0: LUONG CHUP CHAY SAN (xem src/luong-chup.js) — bam phim la co khung ngay.
   luong.theoDoiMoiTruong()
   lenLichPool(1500)
-  for (const ev of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(ev, () => { huyPool(); lenLichPool(1500) })
+  for (const ev of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(ev, () => { huyPool(); lenLichPool(1500); clearTimeout(henManGhim); henManGhim = setTimeout(() => ghimXep.doiMan(), 600) }) // 29/12: hang anh ghim xep lai theo man moi
   if (luong.CHAY_SAN) setTimeout(() => luong.khoiDong({ ghiLog }), 800) // Mac: khong giu luong o nen (cham tim)
 
   // ☠️ CHAN DOAN GPU (--gpucheck): kiem render con chay sau khi cat shader
@@ -802,19 +803,21 @@ function rebuildTrayMenu() {
 }
 
 let dangThoat = false // 01/10: thoat giua luc quay video -> chot file nhung KHONG mo khay video nua
+let soGhiAnh = 0 // 29/12: so luot dang ghi anh xuong dia (vua chup / vua luu net ve) -> thoat app thi doi xong, toi da 4 giay
 let thoatDuocPhep = false // 06/11: da doi quay xong (hoac het gio) -> before-quit khong chan nua
 /* 06/11 (Codex soat, loi 2): Thoat giua luc quay = DUNG bo ghi, DOI no chot file, roi moi huy cua so (src/thoat-an-toan.js).
    Truoc day destroy het cua so ngay -> mat khuc cuoi (hoac ca doan neu bam trong giay dau). */
 async function forceQuit() {
   dangThoat = true
   try { await thoatAnToan.doiQuayXong({ dangQuay: () => !!ghiHinh, dung: () => dungGhiHinh('thoat app'), toiDaMs: 8000, ghiLog }) } catch (e) { ghiLog('thoat LOI: ' + e.message) }
+  for (const t0 = Date.now(); soGhiAnh > 0 && Date.now() - t0 < 4000;) await cho(30)
   thoatDuocPhep = true
   for (const w of BrowserWindow.getAllWindows()) w.destroy()
   app.quit()
 }
 // Moi duong thoat khac (cap nhat, he dieu hanh, Cmd+Q) cung phai doi quay xong
 app.on('before-quit', (e) => {
-  if (thoatDuocPhep || !ghiHinh) return
+  if (thoatDuocPhep || (!ghiHinh && !soGhiAnh)) return
   e.preventDefault()
   forceQuit()
 })
@@ -923,6 +926,10 @@ function openSettings() {
   })
   settingsWin.loadFile(path.join(__dirname, 'settings', 'index.html'))
   settingsWin.once('ready-to-show', () => settingsWin.show())
+  // 29/12: anh ghim luon noi tren cung, keo thanh Kich thuoc len to la tam ghim che mat chinh man Cai dat -> dang dung Cai dat thi no nam tren tam ghim
+  const w = settingsWin
+  w.on('focus', () => { if (pins.size && !w.isDestroyed()) { w.setAlwaysOnTop(true, 'screen-saver'); w.moveTop() } })
+  w.on('blur', () => { if (!w.isDestroyed()) w.setAlwaysOnTop(false) })
   settingsWin.on('closed', () => { settingsWin = null })
 }
 
@@ -989,6 +996,7 @@ ipcMain.handle('settings:get', () => {
     khayKieu: kieuKhay(),
     khaySoAnh: typeof c.khaySoAnh === 'number' ? c.khaySoAnh : 5,
     khayTuThu: giayHopLe(c.khayTuThu),
+    ghim: ghimChoCaiDat(),
     lamMoKieu: kieuLamMo(c.lamMoKieu),
     quayMic: c.quayMic !== false, quayHienChuot: c.quayHienChuot === true, quayHienPhim: c.quayHienPhim === true,
     anNut: anNutHopLe(c.anNut),
@@ -1065,12 +1073,7 @@ function denNoiNem(nem, image, filePath, display) {
   const den = nem && nem.den
   ghiLog('nem -> ' + den)
   if (den === 'ghim') {
-    const s = image.getSize(), sf = display.scaleFactor || 1, wa = display.workArea, c = nem.cho || {}
-    const dung = [c.x, c.y, c.w, c.h].every(Number.isFinite) && c.w >= 1 && c.h >= 1
-    const w = dung ? c.w : s.width / sf, h = dung ? c.h : s.height / sf
-    const x = Math.min(Math.max(display.bounds.x + (dung ? c.x : 40), wa.x + 8), Math.max(wa.x + 8, wa.x + wa.width - w - 8))
-    const y = Math.min(Math.max(display.bounds.y + (dung ? c.y : 40), wa.y + 8), Math.max(wa.y + 8, wa.y + wa.height - h - 8))
-    createPinWindow(image, Math.round(x), Math.round(y), Math.round(w), Math.round(h), filePath)
+    ghimAnh(image, filePath, { man: display, moi: true, hieuUng: 'dap' }) // duong du phong: binh thuong handleConfirm da ghim TRUOC khi luu (khong ho mot nhip trong)
   } else if (den === 'canvas') {
     if (filePath) openCanvasWindow({ toi: path.basename(filePath) }) // khong luu duoc file thi Canvas khong co tam nay: da bao loi luu, khong mo ra chi nham anh cu
   } else if (den === 'ai') {
@@ -1160,6 +1163,20 @@ ipcMain.handle('settings:set-khay-tu-thu', (_e, n) => {
   return { khayTuThu: g }
 })
 
+/* 29/12 GHIM LEN MAN HINH: co mac dinh (phan tram be ngang man) + goc trai / phai. Tam dang ghim doi theo ngay (tru tam nguoi dung tu keo co). */
+function ghimChoCaiDat() {
+  const c = ghimXep.cauHinh(), man = screen.getPrimaryDisplay()
+  const mau = [...shelfItems.values()].slice(-3).filter((m) => m.thumb && m.w > 0 && m.h > 0).map((m) => ({ thumb: m.thumb, w: m.w / (man.scaleFactor || 1), h: m.h / (man.scaleFactor || 1) }))
+  return { co: c.co, phia: c.phia, mau, man: { w: man.bounds.width, h: man.bounds.height, wa: { x: man.workArea.x - man.bounds.x, y: man.workArea.y - man.bounds.y, width: man.workArea.width, height: man.workArea.height } } }
+}
+ipcMain.handle('settings:set-ghim', (_e, d) => {
+  const patch = {}
+  if (d && typeof d.co === 'number' && Number.isFinite(d.co)) patch.ghimCo = XepGhim.coHopLe(d.co)
+  if (d && typeof d.phia === 'string') patch.ghimPhia = XepGhim.phiaHopLe(d.phia)
+  if (Object.keys(patch).length) { kho.ghiCauHinh(patch); ghiLog('doi ghim: ' + JSON.stringify(patch)); ghimXep.doiCauHinh(); if (pins.size && settingsWin && !settingsWin.isDestroyed()) { settingsWin.setAlwaysOnTop(true, 'screen-saver'); settingsWin.moveTop() } }
+  return ghimXep.cauHinh()
+})
+
 /* Doi dinh dang / chat luong anh — ap dung ngay tu lan chup sau. */
 ipcMain.handle('settings:set-anh', (_e, d) => {
   const patch = {}
@@ -1247,6 +1264,8 @@ ipcMain.handle('settings:set-lang', (_e, l) => {
        TRUOC khi reload. Nut tron thi tu nhan lai du lieu o khay-thu.js (did-finish-load cua cua so nut). */
     const rec = pins.get(w.webContents.id)
     if (rec && rec.image) {
+      rec.nap = (rec.nap || 0) + 1
+      ghimXep.dongVe(rec) // dang ve do (tam phong to): tra cua so ve co hien truoc khi nap lai
       ghiLog('doi ngon ngu: nap lai anh ghim va gui lai anh (' + (rec.filePath ? path.basename(rec.filePath) : 'chua luu') + ')')
       w.webContents.once('did-finish-load', () => { if (!w.isDestroyed()) w.webContents.send('pin:data', duLieuPin(rec)) })
     }
@@ -1905,7 +1924,9 @@ function kichHoatOverlay(win, disp, idx, sanSang) {
     // [do] 14/09: selftest co SHAPE (duong cat anh goc aioshot://raw) / VAT 2 MAN (composite raw)
     testShape: laSelftest && process.env.AIO_TEST_SHAPE === '1',
     testComposite: laSelftest && process.env.AIO_TEST_COMPOSITE === '1',
-    vungLam: { x: disp.workArea.x - disp.bounds.x, y: disp.workArea.y - disp.bounds.y, w: disp.workArea.width, h: disp.workArea.height }, // nem len: dap duoi thanh menu Mac / thanh tac vu dat tren
+    vungLam: { x: disp.workArea.x - disp.bounds.x, y: disp.workArea.y - disp.bounds.y, w: disp.workArea.width, h: disp.workArea.height },
+    ghim: ghimXep.choOverlay(disp), // 29/12: co + cho trong hang -> hinh nem len bay toi DUNG cho cua so ghim se hien
+    // vungLam: nem len: dap duoi thanh menu Mac / thanh tac vu dat tren
     ...cauHinhOverlay(), // lamMoKieu + anNut (nut an tren thanh cong cu) + kinhLup
   })
   // HIEN NGAY — cua so trong suot, thay man hinh that, lop mo fade vao (CSS).
@@ -2068,11 +2089,23 @@ function boLuotChup(lyDo, chiGhiLog) {
   if (!chiGhiLog) baoNguoiDung(T('app.khongChupDuoc'))
 }
 
+/* 29/12 NEM LEN = GHIM: giu man chup (hinh vua bay dang nam dung cho ghim) cho toi khi cua so ghim that da hien roi moi dong, khong thi
+   trong mot nhip. Moi loi thoat khac deu dong ngay; qua 1,2 giay thi dong bat ke. */
 async function handleConfirm(wcId, payload) {
   const shot = overlayShots.get(wcId)
+  let daDong = false
+  const dongMan = () => { if (daDong) return; daDong = true; if (overlayWins.some((w) => !w.isDestroyed() && w.webContents.id === wcId)) closeOverlay() } // chi dong DUNG luot nay (Esc roi bam chup lai thi man moi khong bi dong oan)
+  if (shot && shot.daXong) { ghiLog('confirm: lenh thu hai trong luc cho ghim hien -> bo qua'); return }
+  const giu = !!(shot && payload && payload.nem && payload.nem.den === 'ghim' && (payload.dataUrl || payload.rect))
+  soGhiAnh++
+  if (!giu) { closeOverlay(); try { return await handleConfirmTrong(shot, wcId, payload, null) } finally { soGhiAnh-- } }
+  shot.daXong = true
+  const hen = setTimeout(dongMan, 1200)
+  try { await handleConfirmTrong(shot, wcId, payload, dongMan) } finally { soGhiAnh--; clearTimeout(hen); dongMan() }
+}
+async function handleConfirmTrong(shot, wcId, payload, dongMan) {
   const display = shot && shot.display
   const sf = shot ? shot.sf : 1
-  closeOverlay()
   if (!display) { boLuotChup('khong con ban ghi cua man chup ' + wcId + ' (lenh Xong thu hai sau khi man chup da dong?)', true); return }
   if (!payload) { boLuotChup('khong co du lieu vung chon'); return }
   if (payload.khongCoNen) { boLuotChup('co net ve ma khong co anh nen'); return }
@@ -2134,16 +2167,30 @@ async function handleConfirm(wcId, payload) {
     if (!cropped || cropped.isEmpty()) { boLuotChup('vung cat ' + cw + 'x' + ch + ' tai ' + cx + ',' + cy + ' ra anh rong'); return }
   }
 
+  // 29/12 nem len: ghim NGAY tu anh trong RAM, luu file sau (luu + ma hoa mat 0,1-0,4 giay). File xong thi gan vao tam ghim.
+  let recGhim = null, choHienGhim = null, xongFile = null
+  if (payload.nem && payload.nem.den === 'ghim') {
+    try {
+      recGhim = ghimAnh(cropped, null, { man: display, moi: true, hieuUng: 'dap', choFile: new Promise((r) => { xongFile = r }) })
+      ghiLog('nem -> ghim ' + recGhim.dipW + 'x' + recGhim.dipH)
+      choHienGhim = recGhim.daHien.then(() => { if (dongMan) dongMan() })
+    } catch (err) { recGhim = null; ghiLog('LOI nem ghim: ' + ((err && err.stack) || err)) }
+  }
+
   // 0) Ctrl+C: copy vao clipboard luon (them, ngoai Enter/nut check) — anh Tien
   //    25/08. Van vao khay binh thuong o duoi.
   // 06/11: bam Xong cung chep (mac dinh BAT, tat trong Cai dat): MOT cho kiem cau hinh = tuChepMod.nenChep
   if (tuChepMod.nenChep(payload, kho.docCauHinh())) { try { clipboard.writeImage(cropped) } catch (e) {} }
 
+  // 29/12: ma hoa JPEG / PNG chay ngay tren luong chinh, chen vao giua luc cua so ghim dang nap thi hinh hien tre -> doi no hien da
+  if (recGhim) await Promise.race([choHienGhim, cho(700)])
   // 1) Luu file THAT tren dia truoc — tat app khong mat anh. Dinh dang theo
   //    cai dat nguoi dung (JPEG/PNG + chat luong).
   const filePath = await kho.luuAnhDoi(cropped, layDinhDangAnh()) // 06/11: co the la WebP (ma hoa bat dong bo); that bai thi tu luu JPEG
   const _sz = cropped.getSize()
+  if (recGhim && filePath) recGhim.filePath = filePath
   if (filePath && payload.lop) ghiLopSuaCuaAnh(filePath, payload.lop, 'chup') // 06/11: luu kem cac net de mo lai sua tiep (anh da luu xong, loi o day khong mat anh)
+  if (xongFile) xongFile() // lop sua cung da ghi xong: tam ghim gio moi hoi lop sua
   if (!filePath) {
     // ☠️ 10/09: luuAnh tra null (o day / mat quyen / thu muc hong). Truoc day
     //    path.basename(null) nem TypeError trong ham async khong await ->
@@ -2152,7 +2199,8 @@ async function handleConfirm(wcId, payload) {
     //    giu anh trong clipboard + van vao khay (khay giu anh trong RAM, keo
     //    ra ngoai tu khoa vi khong co filePath).
     ghiLog('LOI luu anh: khong ghi duoc vao ' + kho.thuMucAnh() + ' ' + _sz.width + 'x' + _sz.height)
-    try { clipboard.writeImage(cropped) } catch (e) {}
+    // da ghim va nguoi dung da tu chep tu tam ghim (co the vua che) thi KHONG de anh chua che len clipboard
+    if (!recGhim || !recGhim.daChep) try { clipboard.writeImage(recGhim ? recGhim.image : cropped) } catch (e) {}
     baoNguoiDung(T('app.khongLuuDuoc').replace('{thuMuc}', kho.thuMucAnh()))
   } else {
     ghiLog('luu ' + path.basename(filePath) + ' ' + _sz.width + 'x' + _sz.height + (kho.lanCuoi().lui ? ' (' + kho.lanCuoi().lui + ')' : ''))
@@ -2160,10 +2208,12 @@ async function handleConfirm(wcId, payload) {
   // 2) Vao khay (cho gom moi tam da chup). Khay tu hien len.
   //    ☠️ Anh Tien chot 25/08: chup xong CHI vao khay, KHONG bung anh ghim noi.
   //    Muon ghim len man hinh thi bam thumbnail trong khay (shelf:pin van con).
-  try { shelfAdd(cropped, filePath) } catch (err) {
+  const gap = !!recGhim // 29/12 anh: ghim thang tu man chup thi khay khong bung ra, tu gap ve nut tron
+  if (recGhim) cropped = recGhim.image // cung MOT doi tuong anh voi tam ghim: anh chua luu duoc thi khay va ghim nhan ra nhau, che o ghim la khay doi theo
+  try { shelfAdd(cropped, filePath, gap) } catch (err) {
     // 05/11: file da luu ma khay hong (vd tao anh nho loi) -> thu lai bang anh doc tu file; van hong thi BAO, khong im lang
     ghiLog('LOI khay: them anh loi: ' + ((err && err.stack) || err))
-    try { shelfAdd(filePath ? nativeImage.createFromPath(filePath) : cropped, filePath) } catch (e2) {
+    try { shelfAdd(filePath ? nativeImage.createFromPath(filePath) : cropped, filePath, gap) } catch (e2) {
       ghiLog('LOI khay: thu lai van loi: ' + ((e2 && e2.message) || e2))
       baoNguoiDung(T('khay.khongThemDuoc'))
     }
@@ -2177,7 +2227,7 @@ async function handleConfirm(wcId, payload) {
   }
 
   // 28/12: manh hinh duoc nem -> anh da luu + vao khay xong moi dua toi noi
-  if (payload.nem && payload.nem.den) { try { denNoiNem(payload.nem, cropped, filePath, display) } catch (err) { ghiLog('LOI nem: ' + ((err && err.stack) || err)); baoNguoiDung(T('app.nemHong')) } }
+  if (recGhim) { await Promise.race([choHienGhim, cho(3000)]); khayThu.veNut('ghim thang') } else if (payload.nem && payload.nem.den) { try { denNoiNem(payload.nem, cropped, filePath, display) } catch (err) { ghiLog('LOI nem: ' + ((err && err.stack) || err)); baoNguoiDung(T('app.nemHong')) } }
 
   // [selftest] Van chay duong GHIM de kiem (that: bam thumbnail se goi ham nay).
   // Khoi selftest o day cung lo chup selftest-pin/shelf.png + thoat app.
@@ -2234,7 +2284,41 @@ function ketThucKeo(wcId) {
 
 const PIN_PAD = 12 // le trong suot quanh anh de co bong + goc bo tron
 
-function createPinWindow(image, screenX, screenY, dipW, dipH, filePath) {
+/* 29/12 ANH GHIM XEP HANG + TO NHO (anh dat hang 29/12): moi luat o src/ghim-xep.js va src/xep-ghim.js. */
+const ghimXep = taoGhimXep({
+  screen, pins, PAD: PIN_PAD, ghiLog,
+  docCauHinh: () => kho.docCauHinh(),
+  vatCan: vatCanGhim,
+  lenTren: (w) => { try { w.setAlwaysOnTop(true, 'screen-saver'); w.moveTop() } catch (e) {} },
+})
+ghimXep.dangKy(ipcMain)
+/** Cho anh ghim khong duoc de len: nut tron (luon chua san cho no) + khay anh dang mo. moi = khay sap gap lai nen khong tinh khay. */
+function vatCanGhim(man, moi) {
+  const kh = shelfWin && !shelfWin.isDestroyed() ? shelfWin.getBounds() : null
+  if ((kh ? screen.getDisplayMatching(kh) : screen.getPrimaryDisplay()).id !== man.id) return []
+  const ra = [khayThu.oNut(man.workArea)]
+  if (!moi && kh && shelfWin.isVisible() && khayThu.trangThai() === 'mo') ra.push({ x: kh.x, y: kh.y, w: kh.width, h: kh.height })
+  return ra
+}
+/** Ghim mot anh vao cuoi hang o goc man. them = { man, moi, hieuUng, tu: o anh trong khay (DIP toan cuc) de bay ra, choFile }. */
+function ghimAnh(image, filePath, them) {
+  them = them || {}
+  const man = them.man || screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+  if (them.moi) { const s = image.getSize(); image = nativeImage.createFromBitmap(image.toBitmap(), s) } // manh cat tu man chup giu ca khung ~32 MB (so loi #19): tach ra ban rieng
+  const o = ghimXep.choMoi(image, man, !!them.moi)
+  let toi = null
+  const bay = them.tu && khayThu.trangThai() === 'mo' ? new Promise((r) => { toi = r }) : null
+  const rec = createPinWindow(image, o.x, o.y, o.w, o.h, filePath, { man, hieuUng: bay ? 'dap' : (them.hieuUng || 'no'), bay, choFile: them.choFile })
+  if (bay) {
+    const rong = Math.max(1, Math.min(image.getSize().width, Math.round(o.w * (man.scaleFactor || 1))))
+    khayThu.bay({ anh: image.resize({ width: rong, quality: 'good' }).toDataURL(), tu: them.tu, den: o, wa: man.workArea,
+      toi: () => { toi(); return Promise.race([rec.daHien, cho(700)]) } }).catch((e) => ghiLog('ghim bay LOI: ' + ((e && e.message) || e))).then(() => toi())
+  }
+  return rec
+}
+ipcMain.on('pin:san-sang', (e) => { const rec = pins.get(e.sender.id); if (rec && rec.trangXong) rec.trangXong() })
+
+function createPinWindow(image, screenX, screenY, dipW, dipH, filePath, them) {
   /* 06/10 anh: "bấm vào xem ảnh nó không có nút tắt" + "1 tấm dài thòng ở desktop". Anh chup cuon 785x2735 DIP: Windows kep
      cua so con 812x1394 (run-log 12:42) trong khi noi dung cao 2735 -> thanh co nut tat nam NGOAI man, khong dong duoc.
      Anh lon hon vung lam viec cua man thi HIEN THU NHO cho vua man (anh that khong doi: pin.js xuat theo ti le anh that /
@@ -2266,6 +2350,7 @@ function createPinWindow(image, screenX, screenY, dipW, dipH, filePath) {
     },
   })
   win.setAlwaysOnTop(true, 'screen-saver')
+  win.setBounds({ x: screenX - PIN_PAD, y: screenY - PIN_PAD, width: dipW + PIN_PAD * 2, height: dipH + PIN_PAD * 2 }) // luc TAO, man ti le le tra cua so du 4 DIP (do 29/12 o 150 %), dat lai thi dung
   moiDesktop(win, 'anh ghim')
 
   const dataUrl = image.toDataURL()
@@ -2273,12 +2358,20 @@ function createPinWindow(image, screenX, screenY, dipW, dipH, filePath) {
   // ☠️ Nho `id` NGAY BAY GIO. Trong handler 'closed', `win.webContents` da bi
   // huy — doc `.id` tu no nem "Object has been destroyed" (vap 24/08).
   const wcId = win.webContents.id
-  pins.set(wcId, { image, filePath, win, dipW, dipH, dipGoc: { w: dipW, h: dipH } }) // dipW/dipH: de tra anh ghim ve ban cu khi luu sua hong (04/10)
+  const rec = { image, filePath, win, dipW, dipH, wcId, choFile: (them && them.choFile) || null } // dipW/dipH: co HIEN tren man
+  ghimXep.nhoMuc(rec)
+  pins.set(wcId, rec)
+  if (them && them.man) ghimXep.vaoHang(rec, them.man, { x: screenX, y: screenY, w: dipW, h: dipH })
+  let baoHien = null
+  rec.daHien = new Promise((r) => { baoHien = r }) // cua so da hien tren man (hoac da dong)
+  const trangXong = new Promise((r) => { rec.trangXong = r }) // trang bao da giai ma + ve net xong: hien ra la co hinh ngay
 
   win.loadFile(path.join(__dirname, 'pin', 'index.html'))
   win.webContents.once('did-finish-load', () => {
-    win.webContents.send('pin:data', { dataUrl, pad: PIN_PAD, w: dipW, h: dipH, lamMoKieu: kho.docCauHinh().lamMoKieu || 'mosaic', veTay: kho.docCauHinh().veTay === true, luuLopSua: kho.docCauHinh().luuLopSua !== false })
-    win.show()
+    win.webContents.send('pin:data', { dataUrl: rec.image === image ? dataUrl : rec.image.toDataURL(), pad: PIN_PAD, w: rec.dipW, h: rec.dipH, ...(them ? ghimXep.tinCo(rec) : {}), ban: banCua(rec), hieuUng: (them && them.hieuUng) || '', lamMoKieu: kho.docCauHinh().lamMoKieu || 'mosaic', veTay: kho.docCauHinh().veTay === true, luuLopSua: kho.docCauHinh().luuLopSua !== false })
+    const hien = () => { if (win.isDestroyed()) return; win.show(); win.webContents.send('pin:hien'); setTimeout(baoHien, 50) }
+    if (!them) hien()
+    else Promise.all([Promise.race([trangXong, cho(500)]), Promise.race([them.bay || Promise.resolve(), cho(2500)])]).then(hien)
 
     // Tu kiem: chup ghim + KHAY -> dong ghim (duong da lam sap app) -> thoat.
     if (IS_SELFTEST) {
@@ -2288,7 +2381,8 @@ function createPinWindow(image, screenX, screenY, dipW, dipH, filePath) {
       setTimeout(() => forceQuit(), 2400)
     }
   })
-  win.on('closed', () => { pins.delete(wcId) })
+  win.on('closed', () => { pins.delete(wcId); baoHien(); ghimXep.dong(rec) })
+  return rec
 }
 
 ipcMain.on('pin:close', (e) => {
@@ -2298,7 +2392,7 @@ ipcMain.on('pin:close', (e) => {
 
 ipcMain.on('pin:copy', (e) => {
   const rec = pins.get(e.sender.id)
-  if (rec && rec.image) clipboard.writeImage(rec.image)
+  if (rec && rec.image) { clipboard.writeImage(rec.image); rec.daChep = true }
 })
 
 /* KEO-THA ra app khac: keo anh ghim -> tha file .png that vao Premiere / Zalo /
@@ -2322,17 +2416,21 @@ ipcMain.on('pin:start-drag', (e) => {
    vao file that nen hong giua chung la file cut. Nay: GHI FILE TRUOC, atomic (kho.ghiDeAnh); thanh cong roi moi doi
    anh trong bo nho + khay + lam moi lien ket .keo. Hong: tra anh ghim ve ban dang co trong file + HOP THOAI noi ro
    -> hinh tren man luon giong file se gui di. */
+/* 29/12 SO BAN ANH THEO FILE: hai tam ghim cung mot file, tam luu sau ma ve tren ban CU thi ghi de mat net (ke ca o Che) cua tam truoc.
+   Moi lan ghi xong duoc mot so moi, nho tam nao ghi; trang nhan so ban kem anh va gui lai luc luu. So nam theo FILE, khong theo tam ghim: tam da dong van bi chan. */
+const banFile = new Map(); let soBan = 0 // khoa duong dan -> Map(id tam ghim -> so ban cua lan ghi cuoi)
+const banCua = (rec) => { const m = rec.filePath && banFile.get(khoaDuongDan(rec.filePath)); return m ? Math.max(...m.values()) : 0 }
 function duLieuPin(rec) {
-  return { dataUrl: rec.image.toDataURL(), pad: PIN_PAD, w: rec.dipW, h: rec.dipH, lamMoKieu: kho.docCauHinh().lamMoKieu || 'mosaic' }
+  return { dataUrl: rec.image.toDataURL(), pad: PIN_PAD, w: rec.dipW, h: rec.dipH, ...ghimXep.tinCo(rec), ban: banCua(rec), lamMoKieu: kho.docCauHinh().lamMoKieu || 'mosaic' }
 }
 function hoanTacSuaPin(rec, lyDo) {
   ghiLog('pin ve-xong LOI (' + lyDo + ') -> tra anh ghim ve ban dang co trong file')
   const win = rec.win
-  if (!win || win.isDestroyed()) return
+  if (!win || win.isDestroyed()) { baoNguoiDung(T('pin.khongLuuSua') + (rec.filePath ? ': ' + path.basename(rec.filePath) : '')); return } // tam da dong ma luot luu cua no hong: van phai noi
   try {
-    if (rec.dipGoc) { rec.dipW = rec.dipGoc.w; rec.dipH = rec.dipGoc.h; doiCoPin(rec, rec.dipW, rec.dipH) } // 06/11: da cat bot anh thi tra ca kich thuoc cua so
+    ghimXep.traVe(rec) // 06/11: da cat bot anh thi tra ca kich thuoc cua so
     win.webContents.send('pin:data', {
-      dataUrl: rec.image.toDataURL(), pad: PIN_PAD, w: rec.dipW, h: rec.dipH,
+      dataUrl: rec.image.toDataURL(), pad: PIN_PAD, w: rec.dipW, h: rec.dipH, ...ghimXep.tinCo(rec), ban: banCua(rec),
       lamMoKieu: kho.docCauHinh().lamMoKieu || 'mosaic', veTay: kho.docCauHinh().veTay === true,
     })
   } catch (err) { ghiLog('pin hoan tac LOI: ' + err.message) }
@@ -2357,7 +2455,7 @@ ipcMain.handle('pin:ocr-tu', async (e, nenDataUrl) => {
       anhDoc = nen
     }
     const sz = anhDoc.getSize()
-    const kq = await cheTM.docAnhGhim(nativeImage, ocr, anhDoc, rec.dipW)
+    const kq = await cheTM.docAnhGhim(nativeImage, ocr, anhDoc, rec.dangVe ? rec.dangVe.w : rec.dipW) // toa do tra ve theo co DANG VE
     ghiLog('che-tm ghim ' + sz.width + 'x' + sz.height + ': ' + (kq.ok ? kq.dong.length + ' dong' : 'LOI ' + kq.loi) + ' ' + kq.ms + ' ms')
     return kq
   } catch (err) {
@@ -2376,12 +2474,14 @@ ipcMain.on('pin:doi-co', (e, w, h) => {
   const rec = pins.get(e.sender.id)
   w = Math.round(Number(w)); h = Math.round(Number(h))
   if (!rec || !(w >= 8 && h >= 8 && w <= 20000 && h <= 20000)) return
+  if (rec.dangVe) { ghimXep.doiCoVe(rec, w, h); return } // dang ve tren ban phong to: co hien giu nguyen toi khi thoat ve
   rec.dipW = w; rec.dipH = h
   doiCoPin(rec, w, h)
 })
 /* 06/11 LOP SUA: renderer anh ghim hoi (luc vao ve) xem anh nay co lop sua khong. Tra { shapes, dpr, dipW, dipH, sach: dataURL } hoac null. */
-ipcMain.handle('pin:lop-doc', (e) => {
+ipcMain.handle('pin:lop-doc', async (e) => {
   const rec = pins.get(e.sender.id)
+  if (rec && rec.choFile) await rec.choFile // 29/12: tam vua nem len ghim TRUOC khi file luu xong
   if (!rec || !rec.filePath) return null
   const d = lopSua.doc(rec.filePath)
   if (!d) return null
@@ -2402,13 +2502,31 @@ ipcMain.on('ve:dat-tay', (e, bat) => {
   phatCauHinhOverlay({ veTay: val })
   for (const [, rec] of pins) { if (rec.win && !rec.win.isDestroyed()) rec.win.webContents.send('pin:update-config', { veTay: val }) }
 })
-ipcMain.on('pin:save-edit', async (e, dataUrl, chep, lop) => {
+ipcMain.on('pin:save-edit', async (e, dataUrl, chep, lop, ban) => {
   const rec = pins.get(e.sender.id)
   if (!rec || !dataUrl) return
   let daVe = null
   try { daVe = nativeImage.createFromDataURL(dataUrl) } catch (err) { daVe = null }
   if (!daVe || daVe.isEmpty()) { hoanTacSuaPin(rec, 'anh ve rong'); return }
-  if (chep) clipboard.writeImage(daVe) // Ctrl+C luc dang ve: chep ban da ve ngay, ghi file ben duoi co loi thi clipboard van la ban da che
+  if (chep) { clipboard.writeImage(daVe); rec.daChep = true } // Ctrl+C luc dang ve: chep ban da ve ngay, ghi file ben duoi co loi thi clipboard van la ban da che
+  rec.dangLuu = (rec.dangLuu || 0) + 1 // tu day toi khi ghi xong: co de tra ve khi hong (dipGoc) khong doi
+  /* 29/12 (ChatGPT soat): hai tam ghim cung mot file, luu sat nhau (WebP ma hoa lau): tam ghi sau dung anh dung tu ban CU, ghi de mat o Che cua
+     tam ghi truoc. Nay luu cua cung file xep hang; den luot ma anh da bi tam KHAC doi thi KHONG ghi, tra ve ban moi va bao. */
+  if (rec.choFile) await rec.choFile // vua nem len, file goc con dang luu: doi co duong dan roi moi ghi de, khong thi net ve chi nam tren man
+  // `ban` = ban anh ma trang da dung de ve (gui kem pin:data): tam kia co the luu xong TRUOC khi lenh nay toi noi
+  const la = Number.isInteger(ban) ? ban : banCua(rec), nap = rec.nap || 0, khoa = rec.filePath ? khoaDuongDan(rec.filePath) : 'ghim-' + e.sender.id
+  const viec = (hangLuuPin.get(khoa) || Promise.resolve()).then(async () => {
+    if ([...(banFile.get(khoa) || [])].some(([id, so]) => id !== rec.wcId && so > la)) { hoanTacSuaPin(rec, 'anh vua duoc sua o tam ghim khac'); return }
+    await luuSuaPin(rec, daVe, lop)
+    if ((rec.nap || 0) !== nap && rec.win && !rec.win.isDestroyed()) rec.win.webContents.send('pin:data', duLieuPin(rec)) // trang bi nap lai (doi ngon ngu) giua luc luu: gui ban MOI
+  })
+  const duoi = viec.catch(() => {}); hangLuuPin.set(khoa, duoi)
+  duoi.then(() => { if (hangLuuPin.get(khoa) === duoi) hangLuuPin.delete(khoa) })
+  soGhiAnh++ // thoat app giua chung thi doi ghi xong
+  try { await viec } finally { soGhiAnh--; rec.dangLuu--; if (!rec.dangVe) ghimXep.nhoMuc(rec) }
+})
+const hangLuuPin = new Map() // duong dan file -> luot luu dang chay cuoi cung
+async function luuSuaPin(rec, daVe, lop) {
 
   // Ghi de DUNG file cu, giu dinh dang theo duoi file (.png / .jpg). GHI TRUOC — thanh cong moi doi trang thai.
   if (rec.filePath) {
@@ -2424,6 +2542,7 @@ ipcMain.on('pin:save-edit', async (e, dataUrl, chep, lop) => {
       hoanTacSuaPin(rec, 'ghi file ' + path.basename(rec.filePath) + ': ' + r.loi + (r.giuTam ? ' (GIU ban sua o ' + path.basename(r.giuTam) + ')' : '') + (r.giuDuPhong ? ' (anh goc o ' + path.basename(r.giuDuPhong) + ')' : ''))
       return
     }
+    { const k = khoaDuongDan(rec.filePath); if (!banFile.has(k)) banFile.set(k, new Map()); banFile.get(k).set(rec.wcId, ++soBan) }
     const n = kho.lamMoiKeo(rec.filePath) // file moi doi ten vao cho cu -> lien ket .keo (neu co) phai noi lai
     try { canvasKho.sauGhiDe(kho.thuMucAnh(), rec.filePath) } catch (err) {} // 06/11 Canvas: ban noi trong thu muc khung van giu anh CU CHUA CHE -> noi lai vao anh moi
     ghiLog('pin ve-xong ghi de ' + path.basename(rec.filePath) +
@@ -2432,7 +2551,7 @@ ipcMain.on('pin:save-edit', async (e, dataUrl, chep, lop) => {
     if (lop && Array.isArray(lop.shapes)) ghiLopSuaCuaAnh(rec.filePath, lop, 'pin') // 06/11: sau khi file da ghi xong (dung luong moi)
     else lopSua.xoa(rec.filePath) // luu khong kem lop sua (ban cu): lop sua cu khong con khop anh nay
   }
-  if (lop && lop.dipW > 0 && lop.dipH > 0) { rec.dipW = Math.round(lop.dipW); rec.dipH = Math.round(lop.dipH); rec.dipGoc = { w: rec.dipW, h: rec.dipH } }
+  /* 29/12: co HIEN tren man do ghim-xep giu (trang bao qua pin:doi-co / pin:dong-ve); lop.dipW la co luc VE, co the to hon co hien. */
 
   // Doi anh trong bo nho cua anh ghim + cap nhat DUNG muc khay cua no (thumbnail + dung luong). 04/10: anh chua luu
   // duoc (filePath null) khop theo doi tuong anh; truoc day "null === null" khop moi muc chua luu (src/khay-muc.js).
@@ -2440,9 +2559,10 @@ ipcMain.on('pin:save-edit', async (e, dataUrl, chep, lop) => {
      Doi anh trong bo nho cua cac ban ghim anh em va gui lai cho trang cua chung (net dang ve do dang van o tren). */
   const anhEm = banGhimCungAnh(pins.values(), rec, rec.image, (a, b) => !!a && !!b && khoaDuongDan(a) === khoaDuongDan(b))
   for (const em of anhEm) {
+    const coCu = em.image.getSize()
     em.image = daVe
-    if (em.dipW !== rec.dipW || em.dipH !== rec.dipH) { em.dipW = rec.dipW; em.dipH = rec.dipH; doiCoPin(em, em.dipW, em.dipH) } // 06/11: ghim kia da cat bot -> anh moi co kich thuoc moi
-    em.dipGoc = { w: em.dipW, h: em.dipH }
+    ghimXep.doiAnh(em, coCu, daVe.getSize()) // 06/11: ghim kia da cat bot -> anh moi co kich thuoc moi; 29/12: moi tam giu ti le phong rieng
+    if (!em.dangVe) ghimXep.nhoMuc(em)
     try { if (em.win && !em.win.isDestroyed()) em.win.webContents.send('pin:data', duLieuPin(em)) } catch (err) { ghiLog('pin dong bo anh em LOI: ' + err.message) }
   }
   if (anhEm.length) ghiLog('pin ve-xong: dong bo ' + anhEm.length + ' anh ghim cung file')
@@ -2453,8 +2573,9 @@ ipcMain.on('pin:save-edit', async (e, dataUrl, chep, lop) => {
       shelfWin.webContents.send('shelf:update', { id: it.id, thumb: it.thumb, w: it.w, h: it.h, kb })
     }
   }
+  ghimXep.baoCo(rec) // 29/12: anh vua cat bot -> co luc ve lan sau tinh theo anh MOI (rec.image da doi trong apDungSuaVaoKhay)
   khayThu.capNhatNut() // 06/11 (muc 5): khay dang la nut tron thi mat nut cung doi theo anh da che
-})
+}
 
 /* 05/11: LAM DEP ANH — cua so rieng (src/lamdep/), luu FILE MOI canh anh goc, khong ghi de. */
 const lamDep = require('./lamdep-main').khoiTao({
@@ -2474,12 +2595,14 @@ ipcMain.on('pin:opacity', (e, value) => {
 })
 
 ipcMain.on('pin:drag-start', (e) => {
+  const rec = pins.get(e.sender.id); if (rec) ghimXep.keoBat(rec)
   batDauKeo(BrowserWindow.fromWebContents(e.sender), e.sender.id)
 })
 ipcMain.on('pin:drag-to', (e, tongDx, tongDy) => {
   keoDen(BrowserWindow.fromWebContents(e.sender), e.sender.id, tongDx, tongDy)
+  const rec = pins.get(e.sender.id); if (rec) ghimXep.keoDang(rec)
 })
-ipcMain.on('pin:drag-end', (e) => ketThucKeo(e.sender.id))
+ipcMain.on('pin:drag-end', (e) => { ketThucKeo(e.sender.id); const rec = pins.get(e.sender.id); if (rec) ghimXep.keoXong(rec) })
 /* 14/09: chan doan "khong ve duoc tren anh ghim" — renderer pin gui tung buoc
    (phim / vao che do ve / chuot bam roi vao dau) de doc run-log thay vi doan. */
 ipcMain.on('pin:log', (e, m) => ghiLog('[pin ' + e.sender.id + '] ' + m))
@@ -2708,7 +2831,7 @@ const khayGui = chupChac.taoGuiChac({
 ipcMain.on('shelf:da-them', (_e, id) => khayGui.daNhan(id))
 
 /** Them mot anh vao khay (goi sau khi da luu file). */
-function shelfAdd(image, filePath) {
+function shelfAdd(image, filePath, gap) { // gap = true: vao khay nhung khong bung khay ra (nem len ghim thang)
   napAnhGanNhatVaoKhay(filePath)   // truoc ensureShelf: nap anh cu, TRU anh vua chup (0.6.5)
   ensureShelf()
   const id = ++shelfSeq
@@ -2727,7 +2850,7 @@ function shelfAdd(image, filePath) {
 
   ghiLog('khay them #' + id + ' ' + (filePath ? path.basename(filePath) : '(chua luu)') + ', khay co ' + shelfItems.size)
   khayGui.gui({ id, seq: id, thumb, filePath, w: sz.width, h: sz.height, kb })
-  showShelf()
+  if (!gap) showShelf()
   canvasLamMoi() // 12/10: Canvas dang mo thi tam vua chup bay vao bang
 }
 
@@ -2762,6 +2885,7 @@ function apDungDoiTen(cu, moi, chu) {
     if (shelfWin && !shelfWin.isDestroyed()) shelfWin.webContents.send('shelf:update', { id: it.id, thumb: it.thumb, w: it.w, h: it.h, kb })
   }
   for (const rec of pins.values()) if (rec.filePath && khoaDuongDan(rec.filePath) === kc) rec.filePath = moi
+  if (banFile.has(kc)) { banFile.set(khoaDuongDan(moi), banFile.get(kc)); banFile.delete(kc) }
   if (timAnh) timAnh.chiMuc.doiTen(cu, moi, chu)
   /* 06/11 (Codex soat dot 3): lop sua (net ve + anh sach) va ban nhap tai lieu cung dang giu ten cu: chuyen sang ten moi,
      khong thi anh moi khong mo sua tiep duoc va tai lieu rot buoc + mat mo ta. */
@@ -2783,7 +2907,7 @@ const tuDatTen = tuDatTenMod.taoTuDatTen({
   ghiLog: (m) => ghiLog(m),
 })
 
-ipcMain.on('shelf:pin', async (e, id) => {
+ipcMain.on('shelf:pin', async (e, id, o) => {
   const it = shelfItems.get(id)
   if (!it) return
   let anh = anhMucKhay(it, nativeImage) // 04/10: khay chi giu anh nho -> doc lai anh goc tu file
@@ -2798,16 +2922,10 @@ ipcMain.on('shelf:pin', async (e, id) => {
     if (Notification.isSupported()) new Notification({ title: 'AiO Shot & Save', body: T('khay.anhKhongCon') }).show()
     return
   }
-  // Dat gan giua man hinh dang co con tro, xep chong nhe cho de nhin.
-  const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
-  const size = anh.getSize()
-  const scale = d.scaleFactor || 1
-  const dipW = Math.round(size.width / scale)
-  const dipH = Math.round(size.height / scale)
-  const off = (cascade++ % 6) * 24
-  const x = d.workArea.x + Math.round((d.workArea.width - dipW) / 2) + off
-  const y = d.workArea.y + Math.round((d.workArea.height - dipH) / 2) + off
-  createPinWindow(anh, x, y, dipW, dipH, it.filePath)
+  // 29/12: bay tu o anh trong khay len cuoi hang ghim o goc man (truoc: hien giua man, xep chong)
+  const kb = shelfWin && !shelfWin.isDestroyed() ? shelfWin.getBounds() : null
+  const co = kb && o && [o.x, o.y, o.w, o.h].every(Number.isFinite) && o.w > 4 && o.h > 4
+  ghimAnh(anh, it.filePath, { man: kb ? screen.getDisplayMatching(kb) : null, tu: co ? { x: kb.x + o.x, y: kb.y + o.y, w: o.w, h: o.h } : null })
 })
 
 /* KEO-THA tu KHAY ra app khac. Cung `startDrag` nhu pin, nguon la item khay. */
@@ -2863,6 +2981,7 @@ const khayThu = taoKhayThu({
   // 12/10: nguoi dung keo nut tron toi cho khac -> nho vi tri (ti le trong vung lam viec) qua cac lan mo app
   docViTriNut: () => kho.docCauHinh().viTriNut,
   luuViTriNut: (vt) => { kho.ghiCauHinh({ viTriNut: vt }) },
+  khiDoi: () => ghimXep.xepHet(220), // 29/12: khay mo ra / gap lai / nut doi cho -> hang anh ghim tranh ra hoac ve cho cu
   // dang keo / doi co khay, dang chon vung, dang quay video, dang quay Storyboard 3 giay: KHONG thu (san dien la cua so
   // trong suot phu ca man ~1 giay; phu len video luc dang quay la khung video den — so loi 0.4.15)
   banKhac: () => dragAnchors.size > 0 || resizeAnchors.size > 0 || overlayWins.length > 0 || !!ghiHinh || dangQuay,
@@ -2878,7 +2997,7 @@ ipcMain.on('shelf:drag-start', (e) => {
 ipcMain.on('shelf:drag-to', (e, tongDx, tongDy) => {
   keoDen(BrowserWindow.fromWebContents(e.sender), e.sender.id, tongDx, tongDy)
 })
-ipcMain.on('shelf:drag-end', (e) => ketThucKeo(e.sender.id))
+ipcMain.on('shelf:drag-end', (e) => { ketThucKeo(e.sender.id); ghimXep.xepHet(220) })
 // Cai dat: keo qua IPC (16/09 — app-region drag native bi nhay tren Windows, anh bao)
 ipcMain.on('settings:drag-start', (e) => batDauKeo(BrowserWindow.fromWebContents(e.sender), e.sender.id))
 ipcMain.on('settings:drag-to', (e, tongDx, tongDy) => keoDen(BrowserWindow.fromWebContents(e.sender), e.sender.id, tongDx, tongDy))
@@ -3337,16 +3456,7 @@ function xuLyLienKet(chuoi) {
 async function ghimFileTuLink(duong) {
   const img = await kho.docAnhFile(duong) // 06/11 (soat dot 3, muc 8): nativeImage khong doc duoc WebP, docAnhFile giai ma qua cua so an
   if (!img || img.isEmpty()) { ghiLog('lien-ket: ghim BO, khong doc duoc anh ' + path.basename(duong)); return }
-  const d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
-  const sc = d.scaleFactor || 1
-  const size = img.getSize()
-  let dipW = Math.round(size.width / sc), dipH = Math.round(size.height / sc)
-  const k = Math.min(1, (d.workArea.width * 0.9) / dipW, (d.workArea.height * 0.9) / dipH)
-  if (k < 1) { dipW = Math.round(dipW * k); dipH = Math.round(dipH * k) }
-  const off = (cascade++ % 6) * 24
-  const x = d.workArea.x + Math.round((d.workArea.width - dipW) / 2) + off
-  const y = d.workArea.y + Math.round((d.workArea.height - dipH) / 2) + off
-  createPinWindow(img, x, y, dipW, dipH, duong)
+  ghimAnh(img, duong)
 }
 function khoiTaoLienKet() {
   if (IS_SELFTEST || IS_DRAGTEST || IS_SHELFTEST || THU_QUAY || THU_OCR) return
@@ -4077,6 +4187,7 @@ ipcMain.on('shelf:resize-end', (e) => {
   const khayCo = Object.assign({}, kho.docCauHinh().khayCo || {}, { [kieuKhay()]: { w: b.width, h: b.height } })
   kho.ghiCauHinh({ khayCo, viTriKhay: { x: b.x, y: b.y } })
   ghiLog('khay doi co ' + kieuKhay() + ' ' + b.width + 'x' + b.height)
+  ghimXep.xepHet(220)
 })
 
 /* ── [do that] Keo khay co lam no phinh ra khong? ────────────────────────

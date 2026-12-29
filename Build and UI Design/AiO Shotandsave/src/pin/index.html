@@ -14,6 +14,8 @@
 <body>
   <div id="frame">
     <img id="img" alt="" draggable="true" data-i18n-title="ghim.goiY" />
+    <!-- 29/12: hinh ve lai bang Lanczos dung so diem man (chi khi co hien khac co that); nam tren img, khong nhan chuot -->
+    <canvas id="net" hidden></canvas>
     <!-- Lop ve khung/mui ten len anh ghim (an; bam nut but de bat). -->
     <canvas id="ve" hidden></canvas>
     <div id="bar">
@@ -125,6 +127,9 @@
       </button>
     </div>
   </div>
+  <!-- 29/12: bon goc de keo to / nho (ngoai #frame: vung bam an ca phan le trong suot) + so phan tram luc dang doi co -->
+  <i class="goc" data-goc="tl"></i><i class="goc" data-goc="tr"></i><i class="goc" data-goc="bl"></i><i class="goc" data-goc="br"></i>
+  <div id="so-co" aria-live="polite"></div>
   <script src="../sua-net.js"></script>
   <script src="../net-tay.js"></script>
   <script src="../che-thong-minh.js"></script>

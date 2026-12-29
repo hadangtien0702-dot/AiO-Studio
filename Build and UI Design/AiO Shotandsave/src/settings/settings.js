@@ -176,6 +176,7 @@ async function load() {
   datTen(s)
   chonPill(khayBox, s.khayKieu)
   chonPill(khaySoAnhBox, String(typeof s.khaySoAnh === 'number' ? s.khaySoAnh : 5))
+  datGhim(s.ghim)
   if (khayTuThuBox) chonPill(khayTuThuBox, String(s.khayTuThu === 0 ? 0 : (s.khayTuThu || 5)))   // 0 = Khong thu
   if (lamMoBox) chonPill(lamMoBox, s.lamMoKieu || 'mosaic')
   for (const k of Object.keys(quayBox)) if (quayBox[k]) chonPill(quayBox[k], s[k] ? '1' : '0')
@@ -230,6 +231,53 @@ if (tenTuDatBox) {
   const nutMD = document.getElementById('ten-mau-mac-dinh')
   nutMD.title = t('set.ten.macDinh')
   nutMD.addEventListener('click', async () => { datTen(await window.settings.setTen({ tenMau: '' })) })
+}
+
+/* ── 29/12 GHIM LEN MAN HINH: co mac dinh, goc trai / phai, khung xem truoc ──────────────────────────────────────────────
+   Khung xem truoc dung CHINH phep tinh cua app (src/xep-ghim.js) tren kich thuoc man that -> thay sao thi ghim ra vay. */
+const gXem = { co: 20, phia: 'phai', mau: [], man: { w: 1920, h: 1080, wa: { x: 0, y: 0, width: 1920, height: 1032 } } }
+const gKinh = document.querySelector('#ghim-xem .man-kinh'), gTam = document.getElementById('ghim-tam'), gCo = document.getElementById('ghim-co'), gCoSo = document.getElementById('ghim-co-so'), gPhia = document.getElementById('ghim-phia')
+function veGhimXem(dungYen) {
+  if (!gKinh || !window.XepGhim) return
+  const { man, mau } = gXem, wa = man.wa
+  const pt = (el, o) => { el.style.left = o.x / man.w * 100 + '%'; el.style.top = o.y / man.h * 100 + '%'; el.style.width = o.w / man.w * 100 + '%'; el.style.height = o.h / man.h * 100 + '%' }
+  gKinh.style.aspectRatio = man.w + ' / ' + man.h
+  const duoi = man.h - wa.y - wa.height // thanh tac vu (Windows o duoi) / thanh menu (Mac o tren)
+  pt(gKinh.querySelector('.man-day'), duoi > 0 ? { x: 0, y: man.h - duoi, w: man.w, h: duoi } : { x: 0, y: 0, w: man.w, h: Math.max(0, wa.y) })
+  const nut = { x: wa.x + wa.width - 72, y: wa.y + wa.height - 72, w: 52, h: 52 }
+  pt(gKinh.querySelector('.man-nut'), nut)
+  gKinh.querySelector('.man-cua').style.left = gXem.phia === 'trai' ? '27%' : '15%'
+  // hinh mau luon du to de theo thanh truot; hinh that nho hon co nay thi app giu co that (co ghi trong dong goi y)
+  const tiLe = [0, 1, 2].map((i) => { const m = mau[mau.length - 3 + i] || mau[i]; const r = m && mau.length >= 3 ? m.w / m.h : 16 / 9; return Math.max(1.1, Math.min(2.4, r)) })
+  const ds = tiLe.map((r) => XepGhim.coGhim(wa.width, wa.width / r, wa, gXem.co)), cho = XepGhim.xepCot(ds, wa, gXem.phia, [nut])
+  while (gTam.children.length < 3) gTam.appendChild(document.createElement('i'))
+  gTam.classList.toggle('dung', !!dungYen)
+  ds.forEach((d, i) => { const el = gTam.children[i], m = mau.length >= 3 ? mau[mau.length - 3 + i] : null; if (m) el.style.backgroundImage = 'url("' + m.thumb + '")'; pt(el, { x: cho[i].x, y: cho[i].y, w: d.w, h: d.h }) })
+  gCo.value = gXem.co; gCoSo.textContent = gXem.co + '%'
+  if (window.toTruot) window.toTruot()
+}
+function datGhim(g) { if (g) Object.assign(gXem, g); if (gPhia) chonPill(gPhia, gXem.phia); veGhimXem(true) }
+let gHen = 0
+function doiGhimCo(co) { // tam dang ghim tren man doi theo trong luc keo, nhung khong ghi file moi nhip
+  co = XepGhim.coHopLe(Number(co)); if (co === gXem.co) return
+  gXem.co = co; veGhimXem()
+  clearTimeout(gHen); gHen = setTimeout(() => { gHen = 0; window.settings.setGhim({ co: gXem.co }) }, 120)
+}
+if (gCo && window.settings.setGhim) {
+  gCo.addEventListener('input', () => doiGhimCo(gCo.value))
+  gPhia.addEventListener('click', async (e) => {
+    const b = e.target.closest('.chon-nut'); if (!b || b.classList.contains('chon')) return
+    gXem.phia = b.dataset.v; chonPill(gPhia, gXem.phia); veGhimXem()
+    await window.settings.setGhim({ phia: gXem.phia })
+  })
+  // keo thang mep tam ghim trong khung xem truoc cung doi co
+  gTam.addEventListener('pointerdown', (e) => { if (e.target === gTam || e.button) return; gTam.setPointerCapture(e.pointerId); gTam.classList.add('keo'); gTam.dataset.keo = '1'; e.preventDefault() })
+  gTam.addEventListener('pointermove', (e) => {
+    if (!gTam.dataset.keo) return
+    const r = gKinh.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * gXem.man.w, wa = gXem.man.wa
+    doiGhimCo(((gXem.phia === 'trai' ? x - wa.x : wa.x + wa.width - x) - XepGhim.LE) / wa.width * 100)
+  })
+  for (const k of ['pointerup', 'pointercancel']) gTam.addEventListener(k, () => { delete gTam.dataset.keo; gTam.classList.remove('keo') })
 }
 
 /* ── Kieu khay + So anh nap vao khay ─────────────────────────────────── */

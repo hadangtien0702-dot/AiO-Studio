@@ -49,14 +49,20 @@ window.pin.onData((data) => {
   /* 06/11 (soat dot 3, muc 2): main gui anh moi khi MOT ghim khac cung file vua luu (vi du da che). Phien ve/cat dang mo o day
      dang giu lich su Hoan tac tro ve NEN CU (chua che): Hoan tac se phuc hoi phan thong tin vua che, luu tiep se ghi de mat net che
      cua ghim kia. Nen bo han phien nay (ban chua luu), lay anh moi lam goc; net chua luu cua phien nay mat, con hon lo thong tin. */
-  if (mode === 've') { PLOG('nhan anh moi tu ghim cung file luc dang ve: bo phien ve chua luu'); thoatVe(true) }
+  if (mode === 've') { PLOG('nhan anh moi tu ghim cung file luc dang ve: bo phien ve chua luu'); thoatVe(true, true) }
   img.src = data.dataUrl
   anhDaLuu = data.dataUrl
+  banAnh = Number.isInteger(data.ban) ? data.ban : 0
+  datNetGoc(data.dataUrl)
+  frame.classList.remove('dang-co')
+  coVe = data.ve && data.ve.w > 0 && data.ve.h > 0 ? data.ve : null
   frame.style.width = data.w + 'px'
   frame.style.height = data.h + 'px'
+  dip = { w: data.w, h: data.h }
   vuaThanh()
   vuaBar()
-  dip = { w: data.w, h: data.h }
+  if (data.hieuUng && !['dap', 'no'].includes(hieuUng)) hieuUng = data.hieuUng
+  baoSanSang()
   if (data && data.lamMoKieu) curBlurType = data.lamMoKieu
   if (typeof data.veTay === 'boolean') { NetTay.dat(data.veTay); capNhatNutTay() }
   if (typeof data.luuLopSua === 'boolean') luuLopSuaBat = data.luuLopSua
@@ -72,6 +78,111 @@ if (window.pin.onUpdateConfig) {
     }
     if (data && typeof data.veTay === 'boolean') { NetTay.dat(data.veTay); capNhatNutTay() }
   })
+}
+
+/* ── 29/12 TO / NHO TREN MAN ────────────────────────────────────────────────────────────────────────────────────────────
+   Main (src/ghim-xep.js) giu co va cho; trang chi gui y muon (lan chuot, nam goc, phim) va ve lai hinh cho SAC.
+   Anh goc nam nguyen trong <img> va o main. <canvas id=net> = ban Lanczos dung so diem man, chi de NHIN, khong bao gio dem luu.
+   coVe != null = tam dang hien nho hon co that: vao ve thi phong ra co do (chu 18 px, net but moi ra dung co tren anh that). */
+let coVe = null, coHien = null, coDich = null // coHien: co hien truoc khi phong ra de ve · coDich: co main dang dua toi
+let banAnh = 0 // ban anh main gui lan cuoi: luu kem so nay, main biet minh ve tren anh cu hay moi
+let hieuUng = '', netUrl = '', netHen = 0, netNha = 0
+const netEl = document.getElementById('net'), soCoEl = document.getElementById('so-co')
+function datNetGoc(url) { netUrl = url; netEl.hidden = true; if (window.pinNet) window.pinNet.nha() }
+function veSac() {
+  clearTimeout(netHen); netHen = 0
+  const r = window.devicePixelRatio || 1, w = Math.round(dip.w * r), h = Math.round(dip.h * r)
+  const nw = img.naturalWidth, nh = img.naturalHeight
+  // dung co that thi <img> da la diem doi diem; phong qua to (> 12 trieu diem) thi de Chromium ve
+  if (!window.pinNet || mode === 've' || !nw || (Math.abs(nw - w) < 2 && Math.abs(nh - h) < 2) || w * h > 12e6 || img.src !== netUrl) { netEl.hidden = true; return false }
+  if (!window.pinNet.co()) window.pinNet.dat(netUrl)
+  clearTimeout(netNha); netNha = setTimeout(() => window.pinNet.nha(), 5000)
+  const b = window.pinNet.ve(w, h)
+  if (!b) { netEl.hidden = true; return false }
+  netEl.width = w; netEl.height = h
+  netEl.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.buffer, b.byteOffset, b.length), w, h), 0, 0)
+  netEl.style.width = w / r + 'px'; netEl.style.height = h / r + 'px'
+  netEl.hidden = false
+  return true
+}
+/** Bao main la da co hinh de hien (giai ma + ve net xong). Cua so an thi rAF dung, nen chi doi giai ma. */
+function baoSanSang() {
+  const lan = ++sanLan
+  img.decode().catch(() => {}).then(() => { if (lan !== sanLan) return; veSac(); if (window.pin.sanSang) window.pin.sanSang() })
+}
+let sanLan = 0, soCoHen = 0
+function hienSoCo(d, lau) {
+  if (!d || !(d.pt > 0)) return
+  soCoEl.textContent = d.pt + '%'
+  soCoEl.classList.add('hien'); clearTimeout(soCoHen)
+  soCoHen = setTimeout(() => soCoEl.classList.remove('hien'), lau || 700)
+}
+let tuTay = false // chi hien so phan tram khi CHINH tam nay dang duoc nguoi dung doi co (khong hien khi ca hang doi theo Cai dat)
+if (window.pin.onCo) {
+  window.pin.onHien(() => { if (hieuUng) { const k = hieuUng; hieuUng = 'x'; frame.classList.add(k); setTimeout(() => frame.classList.remove(k), 520) } })
+  window.pin.onDangCo((d) => {
+    if (mode === 've') return
+    coDich = d; coVe = d.ve && d.ve.w > 0 && d.ve.h > 0 ? d.ve : null
+    frame.classList.add('dang-co'); if (tuTay) hienSoCo(d)
+  })
+  window.pin.onNhacCo((d) => hienSoCo(d))
+  window.pin.onCo((d) => {
+    coVe = d.ve && d.ve.w > 0 && d.ve.h > 0 ? d.ve : null
+    if (mode === 've') { if (coHien) coHien = { w: d.w, h: d.h }; return } // dang ve: co hien moi chi dung khi thoat ve
+    dip = { w: d.w, h: d.h }
+    frame.style.width = d.w + 'px'; frame.style.height = d.h + 'px'
+    frame.classList.remove('dang-co')
+    if (tuTay) hienSoCo(d, 600)
+    if (!keoCo) tuTay = false
+    vuaThanh(); vuaBar()
+    netEl.hidden = true; netHen = setTimeout(veSac, 40)
+  })
+}
+/* Nam goc keo: gui TONG do lech tu diem bam (cung luat voi keo di chuyen). */
+let keoCo = null
+document.querySelectorAll('.goc').forEach((g) => g.addEventListener('mousedown', (e) => {
+  if (e.button !== 0 || mode === 've' || !window.pin.coBat) return
+  keoCo = { x: e.screenX, y: e.screenY }; tuTay = true
+  document.body.classList.add('keo-co'); document.body.style.cursor = getComputedStyle(g).cursor
+  window.pin.coBat(g.dataset.goc)
+  e.preventDefault(); e.stopPropagation()
+}))
+window.addEventListener('mousemove', (e) => { if (keoCo) window.pin.coKeo(e.screenX - keoCo.x, e.screenY - keoCo.y) })
+function thaCo() { if (!keoCo) return; keoCo = null; document.body.classList.remove('keo-co'); document.body.style.cursor = ''; window.pin.coXong() }
+window.addEventListener('mouseup', thaCo)
+window.addEventListener('blur', thaCo)
+function doiCoTay(heSo, e) {
+  if (mode === 've' || keoCo || dragging || !window.pin.coLan) return
+  tuTay = true
+  const r = frame.getBoundingClientRect()
+  window.pin.coLan(heSo, e ? (e.clientX - r.left) / r.width : .5, e ? (e.clientY - r.top) / r.height : .5)
+}
+/** Vao ve / thoat ve tren tam dang hien nho. */
+function phongDeVe() {
+  coHien = null
+  if (frame.classList.contains('dang-co') && coDich) { // vao ve giua luc cua so dang doi co: lay luon co dich
+    dip = { w: coDich.w, h: coDich.h }
+    frame.classList.remove('dang-co'); frame.style.width = dip.w + 'px'; frame.style.height = dip.h + 'px'
+  }
+  if (!window.pin.moVe || !(dip.w > 0)) return
+  coHien = { w: dip.w, h: dip.h }
+  // ti le lay tu CHINH anh dang hien: main co the chua kip biet anh vua bi cat bot
+  if (coVe) { const nw = img.naturalWidth || coVe.w, nh = img.naturalHeight || coVe.h, k = Math.min(coVe.w / nw, coVe.h / nh); dip = { w: Math.max(8, Math.round(nw * k)), h: Math.max(8, Math.round(nh * k)) } }
+  daPhong = !!coVe
+  frame.classList.remove('dang-co')
+  frame.style.width = dip.w + 'px'; frame.style.height = dip.h + 'px'
+  coVeDau = { w: dip.w, h: dip.h }
+  window.pin.moVe(dip.w, dip.h)
+}
+let coVeDau = null, daPhong = false // daPhong: lan ve nay cua so co phong ra khong (khong thi chi bao main la dang ve)
+/** giuCo = true: main vua gui anh moi, main da biet co dung -> chi bao dong. */
+function thuVe(giuCo) {
+  if (!coHien) return
+  const k = coHien.w / coVeDau.w, w = Math.max(8, Math.round(dip.w * k)), h = Math.max(8, Math.round(dip.h * k))
+  coHien = null
+  dip = { w, h }
+  if (daPhong) frame.classList.add('dang-co') // toi khi main bao 'pin:co': khung bam theo cua so dang thu lai
+  if (giuCo) window.pin.dongVe(); else window.pin.dongVe(w, h)
 }
 
 /* ── 06/11 LOP SUA: lay (truoc) cac net da ve cua anh nay + anh sach tu main (userData). Co thi luc vao ve, cac net cu hien lai,
@@ -178,6 +289,12 @@ window.addEventListener('keydown', (e) => {
     return
   }
   // Di chuyen shape bang phim mui ten (nudge)
+  // 29/12 to / nho bang phim: + va - doi co, 0 ve co mac dinh trong Cai dat
+  if (mode !== 've' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); doiCoTay(1.1); return }
+    if (e.key === '-' || e.key === '_') { e.preventDefault(); doiCoTay(1 / 1.1); return }
+    if (e.key === '0' && window.pin.coMacDinh) { e.preventDefault(); tuTay = true; window.pin.coMacDinh(); return }
+  }
   if (selectedShape && !oGoChu && mode === 've' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
     e.preventDefault()
     const step = e.shiftKey ? 10 : 1
@@ -215,9 +332,16 @@ window.addEventListener('keydown', (e) => {
   }
 })
 
-/* --- Lan chuot = chinh do mo (giu Ctrl / ⌘ de khoi nham voi cuon) --- */
+/* --- Lan chuot = to / nho (29/12); giu Ctrl / ⌘ + lan = chinh do mo --- */
 window.addEventListener('wheel', (e) => {
-  if (!e.ctrlKey && !e.metaKey) return
+  if (!e.ctrlKey && !e.metaKey) {
+    if (mode === 've' || !e.deltaY) return
+    e.preventDefault()
+    // chuot co nac gui mot su kien lon (moi nac 10 %); ban di chuot gui nhieu su kien nho (theo quang duong). So loi #23.
+    const nac = e.deltaMode !== 0 || Math.abs(e.deltaY) >= 50
+    doiCoTay(nac ? (e.deltaY < 0 ? 1.1 : 1 / 1.1) : Math.exp(-Math.max(-30, Math.min(30, e.deltaY)) * .003), e)
+    return
+  }
   e.preventDefault()
   opacity += e.deltaY < 0 ? 0.06 : -0.06
   opacity = Math.max(0.2, Math.min(1, opacity))
@@ -248,6 +372,9 @@ const nutRedoEl = document.getElementById('redo')
 /* 04/11 Anh ghim NHO: thanh xuong hang cao hon anh thi nut nam ngoai khung, khong bam duoc (do 160x100: thanh cao 220 px).
    Thu nho ca thanh tung nac toi khi vua, san 0,5 (nut 20 px). Goi khi doi che do va khi co anh. */
 function vuaThanh() {
+  frame.classList.toggle('nho', dip.w > 0 && dip.w < 380)
+  document.body.classList.toggle('xiu', dip.w > 0 && Math.min(dip.w, dip.h) < 70)
+  frame.classList.toggle('be', dip.w > 0 && (dip.w < 190 || dip.h < 120))
   const caoKhung = frame.getBoundingClientRect().height - 12
   for (const z of [1, 0.85, 0.7, 0.6, 0.5]) {
     toolbarEl.style.zoom = z === 1 ? '' : String(z)
@@ -381,6 +508,9 @@ function vaoCheDoVe() {
   shapes = []
   xoaRedo()
   dongPopups()
+  phongDeVe() // 29/12: tam dang nho thi phong ra co that roi moi ve
+  vuaThanh()
+  document.body.classList.add('ve')
   phien = { src: anhDaLuu || img.src, w: dip.w, h: dip.h }
   nenTuLop = false; nenDoi = false; nenHienTai = phien.src
   if (lopSan && luuLopSuaBat) { // mo lai sua tiep: nen = anh sach, cac net cu hien lai
@@ -408,7 +538,7 @@ function vaoCheDoVe() {
 }
 
 /* giu = true khi vua LUU xong (anh dang hien la ban moi, khong tra ve ban cu). */
-function thoatVe(giu) {
+function thoatVe(giu, giuCo) {
   huyOGoChu()
   if (cheTM) cheTM.dong()
   catXem = null; catDangKeo = null
@@ -419,6 +549,10 @@ function thoatVe(giu) {
   phien = null; nenTuLop = false; nenDoi = false
   mode = 'view'
   frame.classList.remove('dang-ve')
+  document.body.classList.remove('ve')
+  const dangPhong = !!coHien && daPhong
+  thuVe(giuCo)
+  if (!dangPhong) netHen = setTimeout(veSac, 40)
   vuaThanh()
   shapes = []
   xoaRedo()
@@ -1119,7 +1253,8 @@ function luuVe(chep, lanCho) {
     }
     img.src = dataUrl            // cua so ghim hien ban da ve ngay
     anhDaLuu = dataUrl
-    window.pin.saveEdit(dataUrl, chep === true, lop) // main: ghi de file + cap nhat thumbnail khay + luu lop sua
+    datNetGoc(dataUrl)
+    window.pin.saveEdit(dataUrl, chep === true, lop, banAnh) // main: ghi de file + cap nhat thumbnail khay + luu lop sua
     daLuu = true
   } catch (err) { /* ghep loi thi giu nguyen anh cu */ }
   thoatVe(daLuu)

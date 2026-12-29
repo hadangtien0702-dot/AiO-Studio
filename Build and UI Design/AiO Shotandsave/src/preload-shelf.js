@@ -20,7 +20,8 @@ contextBridge.exposeInMainWorld('shelf', {
   onUpdate: (cb) => ipcRenderer.on('shelf:update', (_e, item) => cb(item)),
 
   /** Ghim lai mot anh trong khay len man hinh. */
-  pin: (id) => ipcRenderer.send('shelf:pin', id),
+  /** o = o anh trong cua so khay (DIP): tam hinh bay tu do len cho ghim. */
+  pin: (id, o) => ipcRenderer.send('shelf:pin', id, o || null),
   /** Keo file .png that ra app khac (Premiere/Zalo/Mess). */
   startDrag: (id) => ipcRenderer.send('shelf:start-drag', id),
   /** Bo khoi khay (file tren dia GIU NGUYEN). */

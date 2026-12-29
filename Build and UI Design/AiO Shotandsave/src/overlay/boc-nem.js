@@ -85,7 +85,7 @@
     if (!goc || !ho || !cv || !choEl || !lungEl) return null
     // moi vung hai lop: nap (truoc manh hinh) va long (sau manh hinh). mo 0..1 co nay; an 0..1 = rut khoi man; doc = vi tri doc theo mep; c = kich thuoc (kichTui)
     const tui = {}; for (const e of choEl.querySelectorAll('[data-den]')) { const k = e.dataset.den; tui[k] = { nap: e, long: lungEl.querySelector('[data-den="' + k + '"]'), ng: CHIEU[k][0] !== 0, mo: 0, v: 0, an: 1, doc: 0, lech: 0, sang: false, a: '', b: '', c: null } }
-    let bat = true, tenAI = 'Claude', vungLam = null, henTui = 0 // vungLam: man tru thanh tac vu / thanh menu, toa do cuc bo
+    let bat = true, tenAI = 'Claude', vungLam = null, hangGhim = null, henTui = 0 // vungLam: man tru thanh tac vu / thanh menu, toa do cuc bo
     let giam = false // may dat "giam chuyen dong": to giay phang, bay ngan
     let gl = null, may = null, khongGL = false, lop2d = null, hinh = null // hinh: canvas mat to giay cua luot dang boc
     let daNap = null, henSan = 0 // daNap: canvas dang nam san trong texture
@@ -333,8 +333,10 @@
     }
     function don(giuLo) { // cat lop ve, tra man chup ve nhu cu
       if (chay) { cancelAnimationFrame(chay); chay = 0 }
-      cv.hidden = true; if (cv.width > 1) { cv.width = 1; cv.height = 1 }
-      if (lop2d) { lop2d.remove(); lop2d = null }
+      if (!(giuLo && s.den === 'ghim')) { // nem len ghim: GIU hinh nam dung cho toi khi cua so ghim that hien roi man chup moi dong
+        cv.hidden = true; if (cv.width > 1) { cv.width = 1; cv.height = 1 }
+        if (lop2d) { lop2d.remove(); lop2d = null }
+      }
       hinh = null
       anTui(giuLo && s.den !== 'ghim' && !giam)
       if (!giuLo) { ho.hidden = true; document.body.classList.remove('dang-boc') } // nem xong thi GIU lo sang toi luc man chup dong: net Che dang an, lo mo di som la chu can che hien lai
@@ -344,11 +346,19 @@
     let coCuoi = ''; const cv0 = () => coCuoi
     function dungHan() { clearTimeout(henCuu); don(false); tay.giu = false; daNem = false }
 
+    /** 29/12: cho + co cua so ghim that se hien (cung phep tinh voi main, src/xep-ghim.js) -> hinh bay toi dung do, cua so hien ra khong nhay. */
+    function choGhim(L) {
+      const X = window.XepGhim, G = hangGhim; if (!X || !G) return null
+      const wa = { x: L.x, y: L.y, width: L.w, height: L.h }, c = X.coGhim(s.w, s.h, wa, G.co), p = X.xepCot([...(G.ds || []), c], wa, G.phia, G.tranh).pop()
+      return { x: p.x, y: p.y, w: c.w, h: c.h }
+    }
     function nem(den) {
       if (daNem || (s.m !== 'boc' && s.m !== 'cam')) return
       const W = innerWidth, H = innerHeight, L = vungLam || { x: 0, y: 0, w: W, h: H }, t = tui[den], trong = tay.tui === den && !s.banPhim // trong: hinh dang nam san trong mieng tui
       s.den = den; s.m = 'nem'; s.t = 0; s.tg = giam ? .12 : trong && den !== 'ghim' ? .2 : TG_NEM; tay.giu = false; s.tu = { x: s.x, y: s.y, z: s.z, q: s.q, c: s.c, co: s.co }
-      if (den === 'ghim') { const k = Math.min(1, Math.max(Math.min(L.w * .36 / s.w, L.h * .5 / s.h), 24 / Math.min(s.w, s.h))), w = s.w * k, h = s.h * k; s.cho = { x: kep(s.x + kep(tay.vx, -1500, 1500) * .1, L.x + w / 2 + 24, L.x + L.w - w / 2 - 24), y: L.y + 28 + h / 2, co: k, q: 0 } }
+      const o = den === 'ghim' && choGhim(L)
+      if (o) s.cho = { x: o.x + o.w / 2, y: o.y + o.h / 2, co: o.w / s.w, q: 0 }
+      else if (den === 'ghim') { const k = Math.min(1, Math.max(Math.min(L.w * .36 / s.w, L.h * .5 / s.h), 24 / Math.min(s.w, s.h))), w = s.w * k, h = s.h * k; s.cho = { x: kep(s.x + kep(tay.vx, -1500, 1500) * .1, L.x + w / 2 + 24, L.x + L.w - w / 2 - 24), y: L.y + 28 + h / 2, co: k, q: 0 } }
       else { // chui han vao tui: qua mieng, khuat sau nap, ra khoi mep man
         const co = vuaTui(den), a = trong ? 0 : .06, doc = kep(t.ng ? s.y + kep(tay.vy, -1500, 1500) * a : s.x + kep(tay.vx, -1500, 1500) * a, 40, t.c.het - 40), xa = (t.ng ? s.w : s.h) * co / 2 + 18
         s.cho = { x: den === 'ai' ? W + xa : den === 'canvas' ? -xa : doc, y: den === 'khay' ? H + xa : doc, co, q: 0 }
@@ -356,6 +366,7 @@
     }
     function xongNem() {
       if (daNem) return; daNem = true; s.m = 'xong'; const c = s.cho, den = s.den
+      if (den === 'ghim') { try { if (may) veGL(); else if (lop2d) ve2D() } catch (e) { deps.log('boc: loi ve khung cuoi ' + e.message) } } // khung cuoi nam DUNG cho ghim (truoc: dung o khung ap chot)
       coCuoi = cv.width + 'x' + cv.height; don(true)
       henCuu = setTimeout(() => { deps.log('boc: qua 6 giay chua dong man chup -> tra lai'); dungHan(); s.m = 'nghi'; datCho() }, 6000)
       deps.nem(den, den === 'ghim' ? { x: c.x - s.w * c.co / 2, y: c.y - s.h * c.co / 2, w: s.w * c.co, h: s.h * c.co } : null)
@@ -390,7 +401,7 @@
       }
       if (s.m === 'nem') {
         const k = kep(s.t / s.tg, 0, 1), u = s.tu, c = s.cho, f = ra3(k)
-        if (s.den === 'ghim') { s.x = lerp(u.x, c.x, f); s.y = lerp(u.y, c.y, f); s.co = lerp(u.co, c.co, f); s.z = lerp(u.z, 10, f) + Math.sin(k * Math.PI) * 30 } else {
+        if (s.den === 'ghim') { s.x = lerp(u.x, c.x, f); s.y = lerp(u.y, c.y, f); s.co = lerp(u.co, c.co, f); s.z = lerp(u.z, 0, f) + Math.sin(k * Math.PI) * 30 } else {
           const sau = f * .35 + k * k * (1.6 - .6 * k) * .65, nhanh = ra3(k * 1.6), ng = tui[s.den].ng // thu nho va vao thang hang truoc, chui xuong sau: hinh khong bao gio rong hon mieng tui
           s.x = lerp(u.x, c.x, ng ? sau : nhanh); s.y = lerp(u.y, c.y, ng ? nhanh : sau); s.co = lerp(u.co, c.co, nhanh); s.z = lerp(u.z, 6, nhanh)
         }
@@ -468,7 +479,7 @@
       if (duoc) lamSan()
     }
     return {
-      cauHinh(d) { if (typeof d.bocNem === 'boolean') bat = d.bocNem; if (d.nemAI && d.nemAI.ten) tenAI = d.nemAI.ten; if ('vungLam' in d) vungLam = d.vungLam || null; datCho() },
+      cauHinh(d) { if (typeof d.bocNem === 'boolean') bat = d.bocNem; if (d.nemAI && d.nemAI.ten) tenAI = d.nemAI.ten; if ('ghim' in d) hangGhim = d.ghim || null; if ('vungLam' in d) vungLam = d.vungLam || null; datCho() },
       /** Vao che do ve: goc giay hien, dung san may ve luc trang ranh (khong lam cham phim chup). */
       hien() { if (s.m === 'an') { s.m = 'nghi'; daNem = false } datCho() },
       /** Bo vung chon / luot chup moi. */

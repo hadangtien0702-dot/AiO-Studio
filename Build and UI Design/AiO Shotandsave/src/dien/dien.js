@@ -6,6 +6,8 @@
         -> ve bong + cac o anh + nut, bao 'san-sang'; nhan 'chay' thi dien kieu B (xap anh), xong bao 'xong'.
      { viec: 'mo', nut: {x,y}, dich: {x,y} tam khay, mat, so }
         -> ve nut o goc, bao 'san-sang'; 'chay' = ong kinh luot toi tam khay roi bao 'toi'; 'tan' = ong kinh tan, bao 'xong'.
+     { viec: 'bay', id, anh, tu, den } -> 'bay-san-<id>'; 'bay-chay' = tam hinh bay tu o anh trong khay toi cho ghim, bao
+        'bay-toi-<id>'; 'bay-don' = xoa rieng tam do (29/12).
      { viec: 'don' } -> xoa het hinh, ve mot khung trong roi bao 'sach' (main moi an cua so).
    Moi toa do la DIP, goc (0,0) = goc tren-trai workArea cua man khay dang nam.
    Moi animation deu dua voi hen gio (trang chay nen thi `finished` khong toi) -> khong bao gio treo main.
@@ -161,16 +163,45 @@
     }
   }
 
+  /* ── 29/12 BAY · tam hinh roi khay, bay toi cho duoc ghim. Nhieu tam cung luc, moi tam mot id ─────────────────── */
+  const dangBay = new Map()
+  async function dungBay(g) {
+    const v = dat(tao('ghim-bay'), g.den)
+    v.style.backgroundImage = 'url("' + g.anh + '")'
+    const s = { x: g.tu.w / g.den.w, y: g.tu.h / g.den.h }
+    const l = { x: g.tu.x + g.tu.w / 2 - g.den.x - g.den.w / 2, y: g.tu.y + g.tu.h / 2 - g.den.y - g.den.h / 2 }
+    v.style.transform = 'translate(' + l.x + 'px,' + l.y + 'px) scale(' + s.x + ',' + s.y + ')'
+    san.append(v)
+    dangBay.set(g.id, { v, s, l })
+    await giaiMa(g.anh); await haiKhung()
+    window.dien.bao('bay-san-' + g.id)
+  }
+  async function chayBay(id) {
+    const b = dangBay.get(id); if (!b) return
+    const xa = Math.hypot(b.l.x, b.l.y), n = 30, kf = []
+    const e = (t) => 1 - Math.pow(1 - t, 3.2)
+    for (let i = 0; i <= n; i++) {
+      const p = i / n, q = e(p), qs = e(Math.min(1, p * 1.12)) // co toi truoc cho mot chut: tam hinh "dap" xuong dung khuon
+      const x = b.l.x * (1 - q), y = b.l.y * (1 - q) - Math.min(90, xa * .12) * Math.sin(Math.PI * q)
+      kf.push({ offset: p, transform: 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + (-5 * Math.sin(Math.PI * q)).toFixed(2) + 'deg) scale(' + (b.s.x + (1 - b.s.x) * qs).toFixed(4) + ',' + (b.s.y + (1 - b.s.y) * qs).toFixed(4) + ')' })
+    }
+    await chay(b.v, kf, { duration: 300 + Math.min(180, xa * .14) })
+    window.dien.bao('bay-toi-' + id)
+  }
+
   window.dien.onLenh(async (g) => {
     try {
+      if (g.viec === 'bay') { await dungBay(g); return }
+      if (g.viec === 'bay-chay') { await chayBay(g.id); return }
+      if (g.viec === 'bay-don') { const b = dangBay.get(g.id); if (b) { b.v.remove(); dangBay.delete(g.id) } return }
       if (g.viec === 'thu') await dungThu(g)
       else if (g.viec === 'mo') await dungMo(g)
       else if (g.viec === 'chay' && viec) await viec.chay()
       else if (g.viec === 'tan' && viec && viec.tan) await viec.tan()
-      else if (g.viec === 'don') { viec = null; san.textContent = ''; await haiKhung(); window.dien.bao('sach') }
+      else if (g.viec === 'don') { viec = null; dangBay.clear(); san.textContent = ''; await haiKhung(); window.dien.bao('sach') }
     } catch (err) {
       console.error('san dien loi (' + g.viec + '): ' + (err && err.message))
-      window.dien.bao(g.viec === 'thu' || g.viec === 'mo' ? 'san-sang' : 'xong') // khong de main cho het gio
+      window.dien.bao(g.viec === 'bay' ? 'bay-san-' + g.id : g.viec === 'bay-chay' ? 'bay-toi-' + g.id : g.viec === 'thu' || g.viec === 'mo' ? 'san-sang' : 'xong') // khong de main cho het gio
     }
   })
 })()

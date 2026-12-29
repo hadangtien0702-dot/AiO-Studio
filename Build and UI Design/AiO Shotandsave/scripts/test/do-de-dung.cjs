@@ -407,9 +407,9 @@ async function phanI18n() {
     kho: { docCauHinh: () => ({ hotkeyLai: '', phimCanvas: 'CommandOrControl+Alt+K', tuChepXong: false }), thuMucAnh: () => 'x' },
     app: { getVersion: () => '0.10.1' },
   }
-  new Function('thongTinTen', 'ipcMain', 'kho', 'app', 'currentHotkey', 'DEFAULT_HOTKEY', 'lang', 'CHAT_LUONG_Q', 'kieuKhay', 'giayHopLe', 'kieuLamMo', 'anNutHopLe', 'moCungMay', 'tuChepMod', 'phimLaiCauHinh', 'DEFAULT_HOTKEY_LAI', 'phimCanvasCauHinh', 'PHIM_CANVAS_MAC_DINH', 'nemAIHopLe',
+  new Function('thongTinTen', 'ipcMain', 'kho', 'app', 'currentHotkey', 'DEFAULT_HOTKEY', 'lang', 'CHAT_LUONG_Q', 'kieuKhay', 'giayHopLe', 'kieuLamMo', 'anNutHopLe', 'moCungMay', 'tuChepMod', 'phimLaiCauHinh', 'DEFAULT_HOTKEY_LAI', 'phimCanvasCauHinh', 'PHIM_CANVAS_MAC_DINH', 'nemAIHopLe', 'ghimChoCaiDat',
     maGet)(() => ({}), stub.ipcMain, stub.kho, stub.app, 'A', 'B', 'vi', { cao: 98 }, () => 'ngang', (x) => x, (x) => x, (x) => x || [], { trangThai: () => ({}) }, tuChep,
-    () => stub.kho.docCauHinh().hotkeyLai, 'DEF-LAI', () => stub.kho.docCauHinh().phimCanvas, 'DEF-CANVAS', (x) => x || 'claude')
+    () => stub.kho.docCauHinh().hotkeyLai, 'DEF-LAI', () => stub.kho.docCauHinh().phimCanvas, 'DEF-CANVAS', (x) => x || 'claude', () => ({ co: 20, phia: 'phai' }))
   const g = got ? got() : {}
   kiem('Phim phu: settings:get tra hotkeyLai (rong = tat), phimCanvas, 2 phim mac dinh va tuChepXong (tat -> false)', g.hotkeyLai === '' && g.phimCanvas === 'CommandOrControl+Alt+K' && g.defLai === 'DEF-LAI' && g.defCanvas === 'DEF-CANVAS' && g.tuChepXong === false, JSON.stringify([g.hotkeyLai, g.phimCanvas, g.defLai, g.defCanvas, g.tuChepXong]))
 }

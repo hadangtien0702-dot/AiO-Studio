@@ -384,7 +384,7 @@ async function chay() {
     await pw.loadFile(path.join(ROOT, 'src', 'pin', 'index.html'))
     pw.webContents.send('pin:data', { dataUrl: anhMau(w, h).toDataURL(), pad: 12, w, h, lamMoKieu: 'mosaic' })
     await cho(300)
-    if (hong) await pw.webContents.executeJavaScript("(() => { const b = document.getElementById('bar'); b.style.zoom = ''; document.getElementById('lam-dep').style.display = ''; 0 })()")
+    if (hong) await pw.webContents.executeJavaScript("(() => { document.getElementById('frame').classList.remove('be'); const b = document.getElementById('bar'); b.style.zoom = ''; document.getElementById('lam-dep').style.display = ''; 0 })()")
     const kqBar = await pw.webContents.executeJavaScript(`(() => {
       const f = document.getElementById('frame').getBoundingClientRect(), b = document.getElementById('bar').getBoundingClientRect()
       const n = document.getElementById('lam-dep'), hien = getComputedStyle(n).display !== 'none'
@@ -401,6 +401,7 @@ async function chay() {
     kiem('anh ghim ' + w + 'x' + h + ': thanh nam TRONG khung (zoom ' + k.z + ', nut Lam dep ' + (k.hien ? 'con' : 'an') + ')', k.trong)
     kiem('  ' + (k.hien ? 'bam nut Lam dep gui IPC pin:lam-dep (' + k.guiDuoc + ' lan)' : 'nut an dung luc thanh khong vua'), k.hien ? k.guiDuoc === 1 : (w <= 160))
   }
+  // 29/12: tam be (90x60) chi con 2 nut nen khong tran nua -> doi chung go ca lop `be`
   const kh = await doBar(90, 60, true)
   kiem('doi chung: bo vuaBar (ep zoom 1) o anh 90x60 thi thanh tran khung va bi bat', kh.trong === false)
   ipcMain.removeListener('pin:lam-dep', dem)

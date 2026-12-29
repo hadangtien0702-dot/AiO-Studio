@@ -88,7 +88,8 @@ function themO(item) {
       window.shelf.remove(item.id)
       return
     }
-    window.shelf.pin(item.id)
+    const r = img.getBoundingClientRect() // 29/12: tam hinh bay ra tu dung o nay
+    window.shelf.pin(item.id, { x: r.left, y: r.top, w: r.width, h: r.height })
   })
 
   listEl.prepend(el)
