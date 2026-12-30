@@ -4,11 +4,16 @@
 (() => {
   const goc = document.getElementById("nam"), luoi = document.getElementById("featGrid");
   if (!goc || !luoi) return;
-  /* Lấy hình và phim NGAY lúc mở trang, khi kết nối còn sống. Đo 30/12 trên trang thật từ máy nhà: để tới lúc cuộn mới lấy thì 1 trên 8 lượt
-     mất hết hình, 1 trên 4 lượt phim không chạy (kết nối chết ngầm sau khi để yên). Phim giữ trong bộ nhớ (blob), kẹt quá 12 giây thì xin lại. */
-  const giuAnh = ["ban", "giay", "cam", "pho", "phim", "tam-o", "sau-khung"].map(n => { const m = new Image(); m.src = "nam/" + n + ".webp"; return m; });
-  let phimUrl = ""; const choPhim = []; (function layPhim(lan) { const c = new AbortController(), h = setTimeout(() => c.abort(), 12000);
-    fetch("nam/phim.mp4" + (lan ? "?lai=" + lan : ""), { signal: c.signal }).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { clearTimeout(h); phimUrl = URL.createObjectURL(b.type.startsWith("video") ? b : new Blob([b], { type: "video/mp4" })); choPhim.splice(0).forEach(f => f()); }).catch(() => { clearTimeout(h); if (lan < 4) setTimeout(() => layPhim(lan + 1), 1500); }); })(0);
+  /* Lấy hình và phim MỘT lần, ngay lúc mở trang, rồi giữ trong bộ nhớ (blob): dựng lại cảnh không hỏi máy chủ nữa.
+     Đo 30/12 trên trang thật từ máy nhà: hình về đủ rồi mà trình duyệt đi hỏi lại "còn mới không" thì câu hỏi treo luôn, 8 trên 20 lượt mất hình.
+     File nào quá 5 giây chưa về thì xin song song ở kho GitHub (công khai), bản nào về trước dùng bản đó. */
+  const KHO = "https://raw.githubusercontent.com/hadangtien0702-dot/AiO-Studio/main/Website/AiO%20ShotSave%20Web/nam/", FILE = { "ban": 0, "giay": 0, "cam": 0, "pho": 0, "phim": 0, "tam-o": 0, "sau-khung": 0, "phim.mp4": 0 }, choF = {};
+  Object.keys(FILE).forEach(n => {
+    const f = n.includes(".") ? n : n + ".webp", kieu = n.includes(".") ? "video/mp4" : "image/webp"; choF[n] = [];
+    const lay = u => fetch(u).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { if (FILE[n]) return; FILE[n] = URL.createObjectURL(b.type === kieu ? b : new Blob([b], { type: kieu })); goc.style.setProperty("--nc-" + n.replace(".", "-"), "url(" + FILE[n] + ")"); choF[n].splice(0).forEach(g => g(FILE[n])); });
+    const phu = () => { if (!FILE[n]) lay(KHO + f).catch(() => {}); }; lay("nam/" + f).catch(phu); setTimeout(phu, 5000);
+  });
+  const coFile = (n, g) => { if (FILE[n]) g(FILE[n]); else choF[n].push(g); };
   const K = (...k) => k.map(x => "<kbd>" + x + "</kbd>").join(" ");
   const LOI = {
     vi: { ten: ["Thấy là chụp.", "Ghi thẳng lên hình.", "Hình động cũng giữ được.", "Chụp rồi, không lạc.", "Lấy ra dùng liền."],
@@ -41,7 +46,7 @@
   const H = (x, y, w, h) => `left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
   const oAnh = i => `background-position:${(i % 4) * 100 / 3}% ${(i >> 2) * 100}%;`;
   const oKhung = i => `background-position:${(i % 3) * 50}% ${(i / 3 | 0) * 100}%;`;
-  const img = (s, css) => `<img src="nam/${s}.webp" alt="" draggable="false" style="position:absolute;${css}">`;
+  const img = (s, css) => `<img ${FILE[s] ? `src="${FILE[s]}"` : ""} data-n="${s}" alt="" draggable="false" style="position:absolute;${css}">`;
 
   /* bộ đồ nghề của một cảnh */
   function nghe(sc) {
@@ -163,7 +168,7 @@
     { ks: [10, 12, 17, 23], den: "18 18 38", nen: "#23254a", rong: 0, cx: 905, fy: .62,
       dung(sc, V, doc) {
         const mau = E(sc, "nc-mau", "background:radial-gradient(46% 60% at 24% 22%,#ff8a4a,transparent),radial-gradient(50% 60% at 82% 80%,#3d46c9,transparent),linear-gradient(120deg,#f86820,#c23a6d 52%,#4a3bb8)");
-        const F = E(sc, "nc-phim"), tr = E(F), ph = document.createElement("video"); Object.assign(ph, { muted: true, loop: true, playsInline: true, preload: "none", poster: "nam/phim.webp" }); ph.setAttribute("muted", ""); ph.setAttribute("playsinline", ""); const gan = () => { ph.src = phimUrl; if (ph.canChay && ph.isConnected) { const p = ph.play(); if (p) p.catch(() => {}); } }; if (phimUrl) gan(); else choPhim.push(gan); tr.append(ph); sc.phim = ph;
+        const F = E(sc, "nc-phim"), tr = E(F), ph = document.createElement("video"); Object.assign(ph, { muted: true, loop: true, playsInline: true, preload: "none", }); ph.setAttribute("muted", ""); ph.setAttribute("playsinline", ""); coFile("phim", u => { ph.poster = u; }); coFile("phim.mp4", u => { ph.src = u; if (ph.canChay && ph.isConnected) { const p = ph.play(); if (p) p.catch(() => {}); } }); tr.append(ph); sc.phim = ph;
         const o = nghe(sc), tl = o.tl, vw = V.x1 - V.x0, xc = (V.x0 + V.x1) / 2;
         // 1. storyboard
         const nk = doc ? 3 : 6, kh = 14, kw = Math.min(236, (vw - (nk - 1) * kh) / nk), kc = kw * .5625, hang = doc ? 2 : 1, ky = V.y1 - 8 - hang * kc - (hang - 1) * kh, kx = xc - (nk * kw + (nk - 1) * kh) / 2;
@@ -188,7 +193,7 @@
         const chat = E(sc, "nc-chat", H(ch.x, ch.y, ch.w, ch.h) + "opacity:0", '<div class="nc-bong t" style="top:22px">' + L("hoi") + "</div>"), gw = Math.min(290, (ch.h - (doc ? 176 : 170)) / .5625), bg = E(chat, "nc-bong p", `top:${doc ? 86 : 92}px;width:${gw + 14}px;opacity:0`, '<div class="nc-hinh" style="border-radius:18px"><em>GIF</em></div>'), dy = E(chat, "nc-bong t", "bottom:18px;opacity:0", L("duyet"));
         const rr = R3[2], gx = cx + 16 + cw - 60, gy = cy + 40; tl.fromTo(chat, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: .5, ease: "power3.out" }, o.a(.1)); o.den(gx, gy, .5, .3); o.bam(.85);
         const pc = { v: 0 }; tl.to(pc, { v: 100, duration: 1, ease: "none", onStart() { on(2); }, onUpdate() { on(2); rr.textContent = pc.v > 99 ? "GIF" : Math.round(pc.v) + "%"; } }, o.a(.95));
-        const bay = E(sc, "nc-th", `width:${cw * .62}px;height:${cw * .35}px;opacity:0;z-index:50;background:url(nam/phim.webp) center/cover;box-shadow:0 0 0 4px #F86820,0 24px 40px -10px #000`), bx = cx + cw * .19, byy = cy + 90;
+        const bay = E(sc, "nc-th", `width:${cw * .62}px;height:${cw * .35}px;opacity:0;z-index:50;background:var(--nc-phim) center/cover;box-shadow:0 0 0 4px #F86820,0 24px 40px -10px #000`), bx = cx + cw * .19, byy = cy + 90;
         o.den(cx + cw / 2, cy + cc * .6, .4, 2.05); o.bam(2.45); tl.set(bay, { x: bx, y: byy, opacity: 1, scale: 1, rotation: 0 }, o.a(2.5)).to(bay, { rotation: -4, duration: .2 }, o.a(2.5)).to(bay, { x: ch.x + ch.w - 24 - gw, y: ch.y + (doc ? 92 : 98), scale: gw / (cw * .62), rotation: 0, duration: .9 }, o.a(2.7)).to(o.cur, { x: ch.x + ch.w - 24 - gw / 2, y: ch.y + (doc ? 92 : 98) + gw * .3, duration: .9 }, o.a(2.7));
         tl.set(bay, { opacity: 0 }, o.a(3.65)).set(bg, { opacity: 1 }, o.a(3.65)).fromTo(bg, { scale: .94 }, { scale: 1, duration: .35, ease: "back.out(3)" }, o.a(3.65)).fromTo(dy, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out" }, o.a(4.5)); o.an(4); o.nghi(1.4);
         tl.to([chat, the], { opacity: 0, y: 30, duration: .35, ease: "power2.in" }, tl.duration());
@@ -267,7 +272,7 @@
         if (doc) tl.to(Q, { clipPath: "inset(60px 160px 60px 400px round 36px)", duration: .4 }, o.a(1.5)); else tl.to(Q, { borderRadius: 42, duration: .4 }, o.a(1.5)).to(Q, { boxShadow: "0 80px 130px -20px rgba(20,8,2,.75)", duration: .5 }, o.a(2)); o.nghi(1.3);
         // 4. tài liệu từng bước
         o.doan(); const gw = doc ? Math.min(vw - 30, 460) : 440, gh = 508, gk = doc ? Math.min((vw - 70) / gw, (vh - 30) / gh) : Math.min(1, (vh - 16) / gh), gx = doc ? xc - gw * gk / 2 : 800 - gw * gk / 2, gy = V.y0 + (vh - gh * gk) / 2, bu = L("buoc");
-        const G = E(sc, "nc-giay", `width:${gw}px;height:${gh}px;opacity:0`, `<h5 style="left:28px;top:28px;font-size:${LG() === "vi" ? 27 : 25}px">` + L("tl") + '</h5><span class="pdf" style="opacity:0">PDF</span>' + bu.map((s, i) => `<div class="o" style="${H(28, 88 + i * 134, 210, 118)}border-radius:10px;opacity:0;background:url(nam/cam.webp) ${["22% 78%", "82% 50%", "50% 40%"][i]}/${["260%", "280%", "100%"][i]}"></div><div class="b" style="left:256px;top:${104 + i * 134}px;width:${gw - 280}px;opacity:0"><b>` + L("b") + " " + (i + 1) + "</b>" + s + "</div>").join(""));
+        const G = E(sc, "nc-giay", `width:${gw}px;height:${gh}px;opacity:0`, `<h5 style="left:28px;top:28px;font-size:${LG() === "vi" ? 27 : 25}px">` + L("tl") + '</h5><span class="pdf" style="opacity:0">PDF</span>' + bu.map((s, i) => `<div class="o" style="${H(28, 88 + i * 134, 210, 118)}border-radius:10px;opacity:0;background:var(--nc-cam) ${["22% 78%", "82% 50%", "50% 40%"][i]}/${["260%", "280%", "100%"][i]}"></div><div class="b" style="left:256px;top:${104 + i * 134}px;width:${gw - 280}px;opacity:0"><b>` + L("b") + " " + (i + 1) + "</b>" + s + "</div>").join(""));
         tl.set(G, { x: gx, y: gy, scale: gk }, 0).fromTo(G, { opacity: 0, y: gy + 60 }, { opacity: 1, y: gy, duration: .5, ease: "power3.out", immediateRender: false }, o.a(.15));
         if (doc) tl.to(Q, { opacity: 0, duration: .4 }, o.a(.2)); else tl.to(Q, { x: gx + 28 * gk, y: gy + 88 * gk, scale: 210 * gk / 1600, opacity: 0, duration: .8, ease: "power3.inOut" }, o.a(.15)).set(Q, { zIndex: 31 }, o.a(.1));
         bu.forEach((s, i) => tl.to(G.querySelectorAll(".o")[i], { opacity: 1, duration: .3 }, o.a(.8 + i * .55)).fromTo(G.querySelectorAll(".b")[i], { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: .35, ease: "power3.out" }, o.a(1 + i * .55))); tl.fromTo(G.querySelector(".pdf"), { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: .4, ease: "back.out(2.4)" }, o.a(2.8)); o.nghi(1.1);
@@ -314,7 +319,7 @@
       const { V, doc } = xep(q); q.o = q.c.dung(sc, V, doc); q.sc = sc;
       if (q.c.ve) { q.lopVe = E(sc, "nc-ve duoc"); ganVe(q); } if (q.c.mau) ganMau(q, doc);
       q.o.tl.progress(1, true).progress(0, true).eventCallback("onUpdate", () => nhip(q)).eventCallback("onComplete", () => { q.lap = gsap.timeline().to(sc, { opacity: 0, duration: .35 }, 1.2).add(() => { xoaVe(q); q.o.tl.time(0); }).to(sc, { opacity: 1, duration: .35 }).add(() => { q.lap = null; if (q.thay) q.o.tl.play(); }); });
-      setTimeout(() => sc.querySelectorAll("img").forEach(m => { if (m.isConnected && !m.naturalWidth) m.src = m.getAttribute("src").split("?")[0] + "?lai=1"; }), 9000);   // kết nối chết ngầm (đo 30/12 trên trang thật): ảnh kẹt quá 9 giây thì xin lại
+      sc.querySelectorAll("img[data-n]:not([src])").forEach(m => coFile(m.dataset.n, u => { m.src = u; }));
       nhip(q);
       if (giam.matches) { const j = Math.max(0, q.nay); toi(q, j); return; }
       if (cu > 0) q.o.tl.time(Math.min(cu, q.o.tl.duration() - .1)); if (q.thay) phat(q);
@@ -343,7 +348,7 @@
     /* ---- kính lúp đọc màu thật của ảnh ---- */
     let bang = null; const nap = new Image(); nap.onload = () => { const c = document.createElement("canvas"); c.width = 1600; c.height = 900; bang = c.getContext("2d", { willReadFrequently: true }); bang.drawImage(nap, 0, 0, 1600, 900); };
     function ganMau(q, doc) {
-      const sc = q.sc, g = sc.lup.firstChild.getContext("2d"); if (!nap.src) nap.src = "nam/cam.webp";
+      const sc = q.sc, g = sc.lup.firstChild.getContext("2d"); if (!nap.src) coFile("cam", u => { nap.src = u; });
       sc.soi = (x, y) => { if (!bang) return ""; g.imageSmoothingEnabled = false; g.drawImage(bang.canvas, x - 6, y - 6, 13, 13, 0, 0, 13, 13); const p = bang.getImageData(x, y, 1, 1).data; return "#" + [0, 1, 2].map(i => p[i].toString(16).padStart(2, "0")).join("").toUpperCase(); };
       if (doc) return; let tay = null;
       const kinh = E(sc, "nc-lup", "opacity:0;z-index:46", '<canvas width="13" height="13"></canvas>'), kg = kinh.firstChild.getContext("2d"), nhan = E(sc, "nc-cham", "left:0;top:0;opacity:0;z-index:47", "");

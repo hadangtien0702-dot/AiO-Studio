@@ -56,7 +56,7 @@
 .nc-chop{background:#fff;opacity:0;pointer-events:none;z-index:21}
 .nc-tam{z-index:30;left:0;top:0;overflow:hidden;background:#222;box-shadow:0 0 0 7px #f7f3ee,0 26px 44px -10px rgb(0 0 0/70%);transform-origin:0 0}
 .nc-tam>*{position:absolute}
-.nc-o{background:url(nam/tam-o.webp) 0 0/400% 200%}
+.nc-o{background:var(--nc-tam-o) 0 0/400% 200%}
 .nc-net{left:0;top:0;width:1600px;height:900px;overflow:visible;z-index:16;pointer-events:none}
 .nc-net path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .nc-box{z-index:16;border:5px solid #fff;border-radius:4px;filter:drop-shadow(0 2px 3px rgb(0 0 0/35%))}
@@ -85,7 +85,7 @@
 .nc-gio b{width:14px;height:14px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 5px rgb(255 59 48/24%)}
 .nc-gio span{display:flex;align-items:center;gap:9px;height:40px;padding:0 15px;border-radius:11px;background:var(--phim-nen);box-shadow:var(--phim-bong-nho);font-size:19px}
 .nc-gio span::before{content:"";width:12px;height:12px;border-radius:3px;background:currentColor}
-.nc-kh{z-index:30;overflow:hidden;border-radius:10px;background:#222 url(nam/sau-khung.webp) 0 0/300% 200%;box-shadow:0 0 0 2px rgb(255 255 255/22%),0 20px 34px -10px rgb(0 0 0/75%)}
+.nc-kh{z-index:30;overflow:hidden;border-radius:10px;background:#222 var(--nc-sau-khung) 0 0/300% 200%;box-shadow:0 0 0 2px rgb(255 255 255/22%),0 20px 34px -10px rgb(0 0 0/75%)}
 .nc-kh b{position:absolute;left:8px;top:8px;padding:0 9px;border-radius:7px;background:rgb(12 12 13/82%);font:700 17px/26px Inter,sans-serif}
 .nc-kh.nay{box-shadow:0 0 0 5px #F86820,0 20px 34px -10px rgb(0 0 0/75%)}
 .nc-vd{z-index:32;padding:16px;font:700 21px/1 Inter,sans-serif}
@@ -93,7 +93,7 @@
 .nc-ranh{display:flex;padding:4px;border-radius:12px;background:var(--ranh-nen);box-shadow:var(--ranh-bong)}
 .nc-ranh i{padding:0 13px;border-radius:9px;color:#b9b9bf;font:600 18px/34px Inter,sans-serif;font-variant-numeric:tabular-nums}
 .nc-ranh i.on{background:var(--phim-nen);box-shadow:var(--phim-bong-nho);color:#fff}
-.nc-hinh{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:16/9;background:url(nam/phim.webp) center/cover}
+.nc-hinh{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:16/9;background:var(--nc-phim) center/cover}
 .nc-hinh em{color:#fff;position:absolute;right:10px;bottom:10px;padding:0 9px;border-radius:7px;background:rgb(12 12 13/80%);font:700 17px/26px Inter,sans-serif}
 .nc-chat{z-index:31;border-radius:26px;background:#f6f4f1;color:#1b1511;box-shadow:0 34px 60px -20px rgb(0 0 0/70%);overflow:hidden}
 .nc-chat>*{position:absolute}
@@ -101,7 +101,7 @@
 .nc-bong.t{left:22px;background:#e6e1da;border-bottom-left-radius:7px}
 .nc-bong.p{right:22px;padding:7px;background:#245bdb;border-bottom-right-radius:7px}
 .nc-cat{z-index:33;display:flex;align-items:center;gap:16px;padding:12px;border-radius:20px}
-.nc-cat div{position:relative;flex:1;height:52px;border-radius:9px;overflow:hidden;background:url(nam/sau-khung.webp) 0 0/50% 200%}
+.nc-cat div{position:relative;flex:1;height:52px;border-radius:9px;overflow:hidden;background:var(--nc-sau-khung) 0 0/50% 200%}
 .nc-cat s{position:absolute;top:0;bottom:0;background:rgb(10 10 11/72%)}
 .nc-cat u{position:absolute;top:0;bottom:0;box-sizing:border-box;border:4px solid #F86820;border-width:4px 9px;border-radius:9px}
 .nc-cat .nc-nut{height:52px;padding:0 22px;font-size:20px}
