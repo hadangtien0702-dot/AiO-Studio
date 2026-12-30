@@ -4,6 +4,11 @@
 (() => {
   const goc = document.getElementById("nam"), luoi = document.getElementById("featGrid");
   if (!goc || !luoi) return;
+  /* Lấy hình và phim NGAY lúc mở trang, khi kết nối còn sống. Đo 30/12 trên trang thật từ máy nhà: để tới lúc cuộn mới lấy thì 1 trên 8 lượt
+     mất hết hình, 1 trên 4 lượt phim không chạy (kết nối chết ngầm sau khi để yên). Phim giữ trong bộ nhớ (blob), kẹt quá 12 giây thì xin lại. */
+  const giuAnh = ["ban", "giay", "cam", "pho", "phim", "tam-o", "sau-khung"].map(n => { const m = new Image(); m.src = "nam/" + n + ".webp"; return m; });
+  let phimUrl = ""; const choPhim = []; (function layPhim(lan) { const c = new AbortController(), h = setTimeout(() => c.abort(), 12000);
+    fetch("nam/phim.mp4" + (lan ? "?lai=" + lan : ""), { signal: c.signal }).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { clearTimeout(h); phimUrl = URL.createObjectURL(b.type.startsWith("video") ? b : new Blob([b], { type: "video/mp4" })); choPhim.splice(0).forEach(f => f()); }).catch(() => { clearTimeout(h); if (lan < 4) setTimeout(() => layPhim(lan + 1), 1500); }); })(0);
   const K = (...k) => k.map(x => "<kbd>" + x + "</kbd>").join(" ");
   const LOI = {
     vi: { ten: ["Thấy là chụp.", "Ghi thẳng lên hình.", "Hình động cũng giữ được.", "Chụp rồi, không lạc.", "Lấy ra dùng liền."],
@@ -158,7 +163,7 @@
     { ks: [10, 12, 17, 23], den: "18 18 38", nen: "#23254a", rong: 0, cx: 905, fy: .62,
       dung(sc, V, doc) {
         const mau = E(sc, "nc-mau", "background:radial-gradient(46% 60% at 24% 22%,#ff8a4a,transparent),radial-gradient(50% 60% at 82% 80%,#3d46c9,transparent),linear-gradient(120deg,#f86820,#c23a6d 52%,#4a3bb8)");
-        const F = E(sc, "nc-phim"), tr = E(F), ph = document.createElement("video"); Object.assign(ph, { muted: true, loop: true, playsInline: true, preload: "none", poster: "nam/phim.webp" }); ph.setAttribute("muted", ""); ph.setAttribute("playsinline", ""); ph.src = "nam/phim.mp4"; tr.append(ph); sc.phim = ph;
+        const F = E(sc, "nc-phim"), tr = E(F), ph = document.createElement("video"); Object.assign(ph, { muted: true, loop: true, playsInline: true, preload: "none", poster: "nam/phim.webp" }); ph.setAttribute("muted", ""); ph.setAttribute("playsinline", ""); const gan = () => { ph.src = phimUrl; if (ph.canChay && ph.isConnected) { const p = ph.play(); if (p) p.catch(() => {}); } }; if (phimUrl) gan(); else choPhim.push(gan); tr.append(ph); sc.phim = ph;
         const o = nghe(sc), tl = o.tl, vw = V.x1 - V.x0, xc = (V.x0 + V.x1) / 2;
         // 1. storyboard
         const nk = doc ? 3 : 6, kh = 14, kw = Math.min(236, (vw - (nk - 1) * kh) / nk), kc = kw * .5625, hang = doc ? 2 : 1, ky = V.y1 - 8 - hang * kc - (hang - 1) * kh, kx = xc - (nk * kw + (nk - 1) * kh) / 2;
@@ -305,18 +310,19 @@
     }
     function dung(i) {
       const q = T[i], cu = q.o ? q.o.tl.time() : 0; if (q.o) q.o.tl.kill(); if (q.lap) { q.lap.kill(); q.lap = null; } q.giu = 0; clearTimeout(q.hen);   // đang vẽ dở mà thẻ dựng lại thì không được giữ cờ, kẻo đứng luôn
-      const old = q.canh.firstElementChild, sc = document.createElement("div"); sc.className = "nc-sc"; if (old.phim) old.phim.pause(); old.replaceWith(sc); q.co = [q.e.clientWidth, q.e.clientHeight];
+      const old = q.canh.firstElementChild, sc = document.createElement("div"); sc.className = "nc-sc"; if (old.phim) { old.phim.canChay = false; old.phim.pause(); } old.replaceWith(sc); q.co = [q.e.clientWidth, q.e.clientHeight];
       const { V, doc } = xep(q); q.o = q.c.dung(sc, V, doc); q.sc = sc;
       if (q.c.ve) { q.lopVe = E(sc, "nc-ve duoc"); ganVe(q); } if (q.c.mau) ganMau(q, doc);
       q.o.tl.progress(1, true).progress(0, true).eventCallback("onUpdate", () => nhip(q)).eventCallback("onComplete", () => { q.lap = gsap.timeline().to(sc, { opacity: 0, duration: .35 }, 1.2).add(() => { xoaVe(q); q.o.tl.time(0); }).to(sc, { opacity: 1, duration: .35 }).add(() => { q.lap = null; if (q.thay) q.o.tl.play(); }); });
+      setTimeout(() => sc.querySelectorAll("img").forEach(m => { if (m.isConnected && !m.naturalWidth) m.src = m.getAttribute("src").split("?")[0] + "?lai=1"; }), 9000);   // kết nối chết ngầm (đo 30/12 trên trang thật): ảnh kẹt quá 9 giây thì xin lại
       nhip(q);
       if (giam.matches) { const j = Math.max(0, q.nay); toi(q, j); return; }
       if (cu > 0) q.o.tl.time(Math.min(cu, q.o.tl.duration() - .1)); if (q.thay) phat(q);
     }
     const het = (q, j) => (j < q.o.moc.length - 1 ? q.o.moc[j + 1] : q.o.tl.duration()) - .02;
     function toi(q, j) { if (giam.matches) { q.o.tl.pause(het(q, j)); nhip(q); } }
-    const phat = q => { if (!giam.matches && !q.lap && !q.giu) { if (q.o.tl.progress() >= 1) { xoaVe(q); q.o.tl.time(0); } q.o.tl.play(); } const v = q.sc && q.sc.phim; if (v && !giam.matches) { v.preload = "auto"; const p = v.play(); if (p) p.catch(() => {}); } };
-    const nghi = q => { q.o.tl.pause(); const v = q.sc && q.sc.phim; if (v) v.pause(); };
+    const phat = q => { if (!giam.matches && !q.lap && !q.giu) { if (q.o.tl.progress() >= 1) { xoaVe(q); q.o.tl.time(0); } q.o.tl.play(); } const v = q.sc && q.sc.phim; if (v && !giam.matches) { v.canChay = true; if (v.src) { v.preload = "auto"; const p = v.play(); if (p) p.catch(() => {}); } } };
+    const nghi = q => { q.o.tl.pause(); const v = q.sc && q.sc.phim; if (v) { v.canChay = false; v.pause(); } };
     function chay(i, j) { const q = T[i]; if (!q.o) dung(i); if (q.lap) { q.lap.kill(); q.lap = null; gsap.set(q.sc, { opacity: 1 }); } xoaVe(q); q.giu = 0; clearTimeout(q.hen); if (giam.matches) return toi(q, j); q.o.tl.time(q.o.moc[j] + .001).play(); nhip(q); }
 
     /* ---- khách tự vẽ lên tấm quảng cáo (chuột) ---- */
