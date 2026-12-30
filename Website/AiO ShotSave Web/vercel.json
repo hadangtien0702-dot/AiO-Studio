@@ -4,5 +4,16 @@
   "buildCommand": "echo trang-tinh-khong-dung",
   "outputDirectory": ".",
   "framework": null,
-  "ignoreCommand": "if git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . 2>/dev/null; then exit 0; else exit 1; fi"
+  "ignoreCommand": "if git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . 2>/dev/null; then exit 0; else exit 1; fi",
+  "headers": [
+    {
+      "source": "/(.*)\\.(webp|jpg|png|mp4)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ]
 }
