@@ -36,7 +36,7 @@
       ocr: "Text in selection", chep: "Copy", daChep: "Copied", bao: ["Slow", "mornings"], nho: "3 oranges, 1 lemon", tl: "Shooting the citrus table", b: "Step", buoc: ["Halve two oranges", "Cup against the light", "Shoot at 8 in the morning"], viec: "Tools" },
   };
   const LG = () => document.documentElement.lang === "vi" ? "vi" : "en", L = k => LOI[LG()][k];
-  const PHIM = { 1: "S", 16: 9, 4: 1, 15: 7, 14: 6, 7: 4, 19: "C", 22: "V", 10: "S", 12: "R", 11: 5, 20: "I" };
+  const PHIM = { 16: 9, 4: 1, 15: 7, 14: 6, 7: 4, 19: "C", 22: "V", 10: "S", 12: "R", 11: 5, 20: "I" };
   const CUR = '<svg viewBox="0 0 24 24"><path d="M4 2.5 19.5 14l-6.8 1.1-3.6 6.1z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   const LOGO = '<svg viewBox="0 0 385.89 351.31"><path fill="currentColor" d="M71.66,232.56h61.05v46.15c0,39.55-32.11,71.66-71.66,71.66H0v-46.15C0,264.67,32.11,232.56,71.66,232.56Z"/><path fill="currentColor" d="M385.89,351.31h-53.03c-96.53-2.15-100.18,5.1-136.92-40.6l-116.4-144.82c-36.73-45.7-28.47-110.09,16.24-149.27L116.47,0l269.42,351.31Z"/></svg>';
   const KINH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>';
@@ -124,10 +124,10 @@
         // 4. chụp cuộn
         o.doan(); s = o.chon(806, 332, doc ? 384 : 432, 228, .6, .6, true); const kd = 2140 * 210 / 940, dw = doc ? 168 : 210, dx = Math.min(1322, V.x1 - dw - 14), dc = 2140 * dw / 940, dy = doc ? Math.max(V.y0 + 4, 296 - dc) : Math.max(V.y0 + 6, Math.min(170, V.y1 - dc - 20));
         const dai = E(sc, "nc-tam", H(dx, dy, dw, 40) + "opacity:0;z-index:34", '<div class="nc-trang" style="height:2140px;transform-origin:0 0;transform:scale(' + dw / 940 + ')">' + TRANG + "</div>");
-        const nut = E(sc, "nc-gio nc-the", `left:${806}px;top:574px;opacity:0`, "<b></b><i style='font-style:normal'>9</i><span>" + L("xong") + "</span>");
+        const nut = E(sc, "nc-gio nc-the", `left:${doc ? 760 : 806}px;top:${doc ? 574 : 266}px;opacity:0;z-index:35`, "<b></b><i style='font-style:normal'>9</i><span>" + L("xong") + "</span>");
         tl.set(nut, { opacity: 1 }, o.a(1.35)).set(dai, { opacity: 1 }, o.a(1.4)); o.den(1030, 450, .3, 1.3);
         const cu = { v: 0 }; tl.to(cu, { v: 1, duration: 2.6, ease: "sine.inOut", onUpdate() { tr.style.transform = "translateY(" + -(2140 - 528) * cu.v + "px)"; dai.style.height = dc * (.247 + .753 * cu.v) + "px"; nut.children[1].textContent = Math.round(1100 + 3300 * cu.v).toLocaleString("en-US") + " px"; } }, o.a(1.5));
-        o.den(946, 604, .4, 4.2); o.bam(4.65); tl.to([s, nut], { opacity: 0, duration: .2 }, o.a(4.8)).to(dai, { rotation: 2.5, scale: 1.03, duration: .5, ease: "back.out(2)" }, o.a(4.8)); o.an(5); o.nghi(2);
+        o.den(doc ? 940 : 946, doc ? 608 : 294, .4, 4.2); o.bam(4.65); tl.to([s, nut], { opacity: 0, duration: .2 }, o.a(4.8)).to(dai, { rotation: 2.5, scale: 1.03, duration: .5, ease: "back.out(2)" }, o.a(4.8)); o.an(5); o.nghi(2);
         tl.fromTo(sc, { "--nc-day": 1 }, { "--nc-day": doc ? 1 : 1.07, duration: tl.duration(), ease: "sine.inOut" }, 0);
         return o;
       } },
