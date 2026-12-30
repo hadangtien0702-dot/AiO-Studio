@@ -1385,6 +1385,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
 .st-ray span{position:absolute;left:var(--p,29%);top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle,#ff7a32 0 3px,transparent 3.5px),var(--phim-nen);box-shadow:var(--phim-bong)}
 @media (max-width:520px){.st-hieu{height:34px;padding:0 10px}.st-main{padding:2px 8px 8px}.st-hang{padding:8px 11px}}
 @media (max-width:360px){.st-hang{gap:6px;padding:8px 9px;flex-wrap:wrap}.st-nhan{min-width:min-content}.st-nut{padding:0 8px}.st-phai .st-nut.icon{display:none}.st-keys kbd{min-width:24px;padding:0 6px}}
+/* 30/12 anh: "phần này nó không bị khó coi trên 1 màn hình nè em": cửa sổ dài hơn màn thì phải cuộn trang mới xem hết.
+   Nay cao vừa một màn (tối đa 640), phần thân tự cuộn tới hàng đang diễn, như cửa sổ thật 440 x 700 của app. */
+.st-visual{padding:24px}
+.st-win{display:flex;flex-direction:column;height:clamp(420px,calc(100vh - 160px),640px);height:clamp(420px,calc(100svh - 160px),640px)}
+.st-top,.st-chan-win{flex:none}
+.st-main{position:relative;flex:1;min-height:0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--md,28px)),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 var(--mt,0px),#000 calc(100% - var(--md,28px)),transparent 100%)}
+.st-chan-win{padding:7px 0 9px}
+.st-keo{position:absolute;right:4px;top:0;width:4px;border-radius:2px;background:rgb(255 255 255/18%);pointer-events:none}
+@media (min-width:900px) and (max-height:820px){.st-text > p{margin-bottom:16px}.st-ds{gap:2px}.st-ds li{padding:10px 14px}.st-ds li b{font-size:15px}.st-ds li small{font-size:14px;line-height:1.35}}
+@media (max-width:899px){.st-win{height:clamp(420px,calc(100vh - 240px),560px);height:clamp(420px,calc(100svh - 240px),560px)}}
+@media (max-width:520px){.st-visual{padding:14px 10px}}
+@media (prefers-reduced-motion:reduce){.st-main{overflow-y:auto}}
+@media (min-width:1001px){#canvas .cx-rong{max-width:min(1320px,calc((100vh - 96px)*2))}}   /* bảng Canvas cũng nằm trọn một màn khi màn thấp */
+/* sân Bóc và ném: tiêu đề và cả sân nằm trong một màn */
+@media (min-width:701px){#peel .bn-san{width:min(100%,max(620px,calc((100vh - 270px)*1.778)));width:min(100%,max(620px,calc((100svh - 270px)*1.778)));margin-left:auto;margin-right:auto}#peel{padding-top:56px;padding-bottom:64px}#peel .sec-head{margin-bottom:26px}}
 .cx-ntr{background:radial-gradient(circle at 34% 28%,#34343b,#19191c 62%);box-shadow:0 0 0 1.5px rgb(248 104 32/60%),0 8px 18px rgb(0 0 0/55%),inset 0 1px 0 rgb(255 255 255/14%)}
 </style>
 </head>
@@ -2127,7 +2143,7 @@ kbd,.kc,.pk b{background:var(--phim-nen);box-shadow:var(--phim-bong)}
           </div>
           <!-- 01/10: theo src/settings/index.html của app 0.8.0: thẻ Bản quyền, rồi 3 nhóm Chụp ảnh / Khay ảnh / Lưu ảnh.
                data-buoc = bước phim sẽ làm sáng hàng đó (0 phím tắt · 1 định dạng · 2 ảnh ghim · 3 tự thu · 4 thư mục). -->
-          <div class="st-main">
+          <div class="st-main" id="stThan">
             <div class="st-nhom st-bq">
               <b><span data-w="daKichHoat"></span> · ****-7F3A2C</b>
               <p class="st-goiy" data-w="tronDoi"></p>
@@ -2156,6 +2172,7 @@ kbd,.kc,.pk b{background:var(--phim-nen);box-shadow:var(--phim-bong)}
               <div class="st-hang" data-buoc="4"><span class="st-tm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="st-tm-chu"><b>shotandsave</b><small>…AppData\Local\shotandsave</small></span></span><span class="st-phai"><span class="st-nut" id="stMo" data-w="mo"></span><span class="st-nut" data-w="doi"></span></span></div>
             </div>
           </div>
+          <i class="st-keo" id="stKeo"></i>
           <div class="st-chan-win">AiO Shot &amp; Save</div>
         </div>
         <!-- Thư mục ảnh mở ra khi bấm "Mở thư mục": ảnh vừa chụp, tên file đúng mẫu của app (kho.js: shotandsave-YYYY-MM-DD-HHMMSS-mmm) -->
@@ -4266,6 +4283,12 @@ document.addEventListener("DOMContentLoaded", () => {
   function xepXem() { const X = window.XepGhim; if (!X) return; const d = { w: 1920 * coNay / 100, h: 1080 * coNay / 100 }; X.xepCot([d, d, d], MAN, phiaNay, [{ x: 1838, y: 998, w: 82, h: 82 }]).forEach((o, k) => { tam[k].style.cssText = "left:" + o.x / 19.2 + "%;top:" + o.y / 10.8 + "%;width:" + coNay + "%;height:" + coNay + "%"; }); }
   function datCo(p) { coNay = p; ray.style.setProperty("--p", (p - 10) / 35 * 100 + "%"); soCo.textContent = Math.round(p) + "%"; xepXem(); }
   function datPhia(v) { phiaNay = v; chonSeg(phia, v); man.querySelector("u").style.left = v === "trai" ? "35%" : "15%"; xepXem(); }
+  // 30/12: thân cửa sổ cao hơn khung → tự cuộn. cuonMoc(hàng) = chỗ cuộn để hàng đó nằm giữa; thanh cuộn mảnh và mép mờ đi theo
+  const than = document.getElementById("stThan"), thanhKeo = document.getElementById("stKeo");
+  const cuonMoc = els => { const T = than.getBoundingClientRect(), a = els[0].getBoundingClientRect(), b = els[els.length - 1].getBoundingClientRect(); return Math.max(0, Math.min(than.scrollHeight - than.clientHeight, than.scrollTop + (a.top + b.bottom) / 2 - T.top - T.height / 2)); };
+  function veKeo() { const h = than.clientHeight, H = than.scrollHeight, m = H - h; than.style.setProperty("--mt", Math.min(22, than.scrollTop) + "px"); than.style.setProperty("--md", Math.min(28, Math.max(0, m - than.scrollTop)) + "px");
+    thanhKeo.hidden = m < 4; const c = Math.max(36, h * h / H); thanhKeo.style.height = c + "px"; thanhKeo.style.transform = "translateY(" + (than.offsetTop + (m > 0 ? than.scrollTop / m * (h - c) : 0)) + "px)"; }
+  than.addEventListener("scroll", veKeo, { passive: true }); new ResizeObserver(veKeo).observe(than); veKeo();
   datCo(20); datPhia("phai");
   window.ssStRelang = () => { if (!dangChay || !keysEl.classList.contains("ghi")) veChu(langTrang()); };
 
@@ -4306,7 +4329,10 @@ document.addEventListener("DOMContentLoaded", () => {
       hang.forEach(h => h.classList.toggle("on", h.dataset.buoc === String(i)));
       langEl.classList.toggle("on", i === BUOC_LANG);
       const vach = ds[i].querySelector(".st-tien");
-      return Promise.all([giu(gsap.fromTo(vach, { scaleX: 0 }, { scaleX: 1, duration: ms / 1000, ease: "none" })), viec()]);
+      // cuộn thân cửa sổ tới hàng sắp diễn rồi con trỏ mới đi (bước ảnh ghim: lấy cả khung xem trước)
+      const nhom = i === 2 ? [man, ...hang.filter(h => h.dataset.buoc === "2")] : hang.filter(h => h.dataset.buoc === String(i)), dich = nhom.length ? cuonMoc(nhom) : 0;
+      const cu = Math.abs(dich - than.scrollTop) < 2 ? Promise.resolve() : giu(gsap.to(than, { scrollTop: dich, duration: .6, ease: "power3.inOut" }));
+      return Promise.all([giu(gsap.fromTo(vach, { scaleX: 0 }, { scaleX: 1, duration: ms / 1000, ease: "none" })), cu.then(viec)]);
     }
     async function doiNgonNgu(l) {
       const chu = win.querySelectorAll("[data-w]");
@@ -4343,7 +4369,7 @@ document.addEventListener("DOMContentLoaded", () => {
         await buoc(2, 5200, async () => {                            // 30/12: ảnh ghim, kéo to nhỏ rồi đổi góc, khung xem trước đổi theo; trả về 20 % bên phải (mặc định app)
           const num = ray.firstElementChild, o = { p: 20 };
           const keo = p => { const x0 = cx, w = ray.getBoundingClientRect().width, p0 = o.p; return giu(gsap.to(o, { p, duration: nhip(650) / 1000, ease: "power2.inOut", onUpdate() { datCo(o.p); dat(x0 + (o.p - p0) / 35 * w, cy); } })); };
-          await di(num); cur.classList.add("bam"); await keo(31); await cho(nhip(260)); await keo(20); cur.classList.remove("bam");
+          await di(num); cur.classList.add("bam"); await keo(27); await cho(nhip(260)); await keo(20); cur.classList.remove("bam");
           const t = phia.querySelector('[data-v="trai"]'), p = phia.querySelector('[data-v="phai"]');
           await di(t, 340); await bam(t); datPhia("trai"); nay(t); await cho(nhip(700));
           await di(p, 260); await bam(p); datPhia("phai"); nay(p);
