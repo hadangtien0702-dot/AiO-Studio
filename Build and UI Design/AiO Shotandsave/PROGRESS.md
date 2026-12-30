@@ -1,6 +1,14 @@
 # PROGRESS — AiO Shot & Save
 
 > **TRANG THAI HIEN TAI (phien sau doc dau tien)** — chot 2026-10-12 21:22 +0700 (/xong, may Mac)
+> - **2026-12-30 13:52 DONG GOI 0.16.1 + MO TAI DUNG THU 14 NGAY TREN WEB (LIVE). POLAR CHUA CO BAN NAY.** (Claude)
+>   Anh: "on, em dong goi roi mo tai dung thu luon di em", "van chua user nao dang ki mua do em", "anh muon mua lai duong link domain cua aioshotandshave tren vercel do em".
+>   (1) Bo cai `Release/AiO Shotandsave/win/AiO-Shot-and-Save-Setup-0.16.1.exe` 96.474.562 byte, sha256 `b015b53f...72d4`, trong asar 0.16.1 va KHONG co aioBanChu. test:banquyen 73, banchu 15, capnhat 79, capnhattai 26 dat; doimay truot 2/42 khi chay cung luc voi dong goi, chay rieng 42/42.
+>   (2) File tai cong khai: GitHub Releases, the `shotandsave-v0.16.1` (tai ve so sha256 khop). So luot tai doc bang `gh release view shotandsave-v0.16.1 --json assets`.
+>   (3) Web: nut dau trang + cuoi trang = "Dung thu 14 ngay", the `#dung-thu` duoi the gia (email + o nhan tin khong tich san). `aio-mail/api/dung-thu.js` tra link, gui thu co link cho khach, va gui mot thu "[Dung thu] ..." ve chinh Gmail gui thu de lam so (chua noi Google Sheet nhu chot 23/09). Bai do: ham 31/31, trang 55/55 o 5 kho man; live md5 khop git; mot luot that tren live tra daGui true.
+>   (4) legal.html dang hien nguyen chu "[CONTACT_EMAIL]" tren live tu 09/2026: doi thanh "tra loi thu ban da nhan", them muc dung thu. Co ten mien thi thay bang support@.
+>   CON: Polar chua dang nhap duoc trong khung trinh duyet nen nguoi MUA van nhan 0.11.2, `ban-moi.json` giu 0.11.2 (sua json chi SAU khi Polar co file 0.16.1) · chua cai thu tren may sach · trang mua aioshotandsave.com da dien san, anh tu bam Buy. Mua xong: gan vao du an `aio-shotsave`, doi WEB trong dung-thu.js.
+>   RA BAN SAU: sua PHIEN_BAN trong `Website/aio-mail/api/dung-thu.js` SAU khi release moi da co file.
 > - **2026-12-29 15:43 BAN 0.16.1: VA 4 LOI CHATGPT SOAT LUOT 3 TREN 0.16.0. DA NAP may nha 15:42:42 (app.asar md5 `82dc8898` -> `bdcb8ac1`, 154/154 file giong ma nguon, 628 file anh + 1 dai + cau hinh giong truoc). CHUA push, CHUA dong goi.** (Claude)
 >   Anh chua ghim tam nao bang 0.16.0 (run-log tu 15:35:59 chi co dong khoi dong) nen chua gap. Ca bon deu can tay nhanh hon luc may ghi file:
 >   (1) dang ghi net che ma Ctrl+C thi clipboard lay anh CHUA che; nay dung ban vua ve (`rec.anhCho`), keo file ra app khac luc do thi bo qua cu keo. (2) Tam co lop sua cu, luu roi vao ve lai ngay va luu tiep: mat net vua luu; nay bo lop cu ngay khi luu, main doi ghi xong moi tra lop.
