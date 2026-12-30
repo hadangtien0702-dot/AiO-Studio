@@ -53,6 +53,29 @@ img,svg{display:block}
 .skip:focus{left:8px}
 :focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:6px}
 
+/* ===== Dung thu 14 ngay (30/12): the rieng ngay duoi the gia. Tien to dt-. ===== */
+#dung-thu{scroll-margin-top:120px}
+.dt{max-width:560px;margin:24px auto 0;padding:28px 32px;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.dt h3{margin:0 0 6px;font-size:22px;line-height:1.25;letter-spacing:-.01em}
+.dt p{margin:0;color:var(--ink-2)}
+.dt-hang{display:flex;gap:10px;margin:18px 0 12px}
+.dt-hang input{flex:1;min-width:0;min-height:52px;padding:0 16px;border:0;border-radius:14px;background:var(--bg-soft);color:var(--ink);font:500 16px/1 Inter,sans-serif;box-shadow:inset 0 0 0 1px var(--line-strong)}
+.dt-hang input::placeholder{color:var(--ink-3)}
+.dt-hang input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px #d92d20}
+.dt-hang .btn{min-height:52px;white-space:nowrap}
+.dt-hang .btn[disabled]{opacity:.65;cursor:default}
+.dt-tin{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--ink-2);cursor:pointer}
+.dt-tin input{flex:none;width:20px;height:20px;margin:0;accent-color:#F86820}
+.dt .dt-nho{margin-top:10px;font-size:14px;color:var(--ink-3)}
+.dt .dt-loi{margin-top:10px;font-size:14px;font-weight:600;color:#b42318}
+:root[data-theme="dark"] .dt .dt-loi{color:#ff9b8f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dt .dt-loi{color:#ff9b8f}}
+.dt [hidden]{display:none}
+.dt-bay{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.dt ol{margin:14px 0;padding-left:22px;line-height:1.75}
+.dt a{color:var(--brand-ink)}
+@media (max-width:520px){.dt{padding:24px 20px}.dt-hang{flex-direction:column}.dt-hang input{flex:none;width:100%}.dt-hang .btn{width:100%}}
+
 /* ===== Nút ===== */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:14px;
   font:700 16px/1 Inter,sans-serif;text-decoration:none;cursor:pointer;border:0;transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease}
@@ -1357,7 +1380,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
           <div class="hk-o hk-trong-o" id="hkO7"></div><div class="hk-o hk-trong-o" id="hkO8"></div>
         </div>
       </div>
-      <div class="hk-cta"><a class="hk-c1" href="#checkout" data-i="heroBuy">Get Shot &amp; Save</a><a class="hk-c2" href="#features" data-i="heroSee">See what it does</a></div>
+      <div class="hk-cta"><a class="hk-c1" href="#dung-thu" data-i="heroThu">Try free for 14 days</a><a class="hk-c2" href="#features" data-i="heroSee">See what it does</a></div>
     </div>
     <div class="hk-dien" id="hkDien" aria-hidden="true"></div>
   </section>
@@ -2047,6 +2070,28 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border-radius:5px;backgrou
           <p class="price-foot" data-i="priceFoot">Prices in USD. Taxes may apply at checkout.</p>
         </div>
       </div>
+
+      <!-- 30/12: ban dung thu. Khach de lai email -> aio-mail/api/dung-thu tra link + gui thu kem link (de xem bang dien thoai van tai duoc tren may tinh) -->
+      <div class="dt" id="dung-thu" data-hien>
+        <form id="dtForm" novalidate>
+          <h3 data-i="dtT">Try it free for 14 days</h3>
+          <p data-i="dtP">Every feature is open. No card needed.</p>
+          <div class="dt-hang">
+            <input type="email" id="dtEmail" name="email" autocomplete="email" inputmode="email" maxlength="200" required placeholder="you@email.com" aria-label="Your email" data-i-aria="dtE" aria-describedby="dtLoi">
+            <button class="btn btn-main" type="submit" id="dtNut" data-i="dtB">Get the trial</button>
+          </div>
+          <label class="dt-tin"><input type="checkbox" id="dtTin"><span data-i="dtN">Email me when a new version comes out</span></label>
+          <span class="dt-bay" aria-hidden="true"><input type="text" id="dtWeb2" name="web2" tabindex="-1" autocomplete="off"></span>
+          <p class="dt-loi" id="dtLoi" role="alert" hidden></p>
+          <p class="dt-nho" data-i="dtS">For Windows 10/11. We also email you the download link.</p>
+        </form>
+        <div id="dtXong" role="status" hidden>
+          <h3 id="dtXT"></h3>
+          <p id="dtXP"></p>
+          <ol><li data-i="dt1">Open the file you downloaded.</li><li data-i="dt2">If Windows asks, click "More info", then "Run anyway".</li><li data-i-html="dt3">Press <kbd>Ctrl + Shift + S</kbd> to take your first shot.</li></ol>
+          <p class="dt-nho"><a id="dtLai" href="#dung-thu" data-i="dtL">Download again</a></p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -2058,6 +2103,7 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border-radius:5px;backgrou
         <details><summary data-i="q2">Do I pay again for new versions?</summary><p data-i="a2">No. Every new version is free for the license you already own.</p></details>
         <details><summary data-i="q3">How many computers can I use it on?</summary><p data-i="a3">One. Changing computers? Press Deactivate on this computer in Settings on the old one, then activate the same key on the new one.</p></details>
         <details><summary data-i="q4">Does it work on Mac?</summary><p data-i="a4">Yes, as a beta for Apple Silicon and Intel Macs. The first time you open it, macOS may ask you to confirm in System Settings → Privacy &amp; Security → Open Anyway.</p></details>
+        <details><summary data-i="q5">What happens after the 14-day trial?</summary><p data-i="a5">The app stops taking shots until you enter a license key. Everything you saved stays in the folder on your computer.</p></details>
       </div>
     </div>
   </section>
@@ -2066,7 +2112,7 @@ kbd{display:inline-block;min-width:20px;padding:0 5px;border-radius:5px;backgrou
     <div class="wrap" data-hien>
       <h2 data-i-html="endTitle">Your next idea.<br>Don't let it slip away.</h2>
       <p class="end-sub" data-i="featSub">Built by a video editor who saves hundreds of ideas a week.</p>
-      <a class="btn btn-main" href="#checkout" data-i="endBtn">Get Shot &amp; Save</a>
+      <a class="btn btn-main" href="#dung-thu" data-i="heroThu">Try free for 14 days</a>
     </div>
   </section>
 </main>
@@ -2129,6 +2175,10 @@ const T = {
     q2:"Có bản mới tôi có phải trả thêm không?", a2:"Không. Mọi phiên bản mới đều miễn phí với bản quyền bạn đã mua.",
     q3:"Dùng được trên mấy máy?", a3:"Một máy. Đổi máy thì ở máy cũ bấm Huỷ kích hoạt trên máy này trong Cài đặt, rồi kích hoạt đúng mã đó ở máy mới.",
     q4:"Có chạy trên Mac không?", a4:"Có. Bản thử nghiệm chạy trên Mac chip Apple và Intel. Lần đầu mở, macOS có thể yêu cầu bạn xác nhận tại Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Vẫn mở.",
+    dtT:"Dùng thử miễn phí 14 ngày", dtP:"Mở đủ mọi tính năng, không cần thẻ.", dtE:"Email của bạn", dtB:"Nhận bản dùng thử", dtN:"Báo tôi khi có phiên bản mới",
+    dtS:"Dành cho Windows 10/11. Link tải cũng được gửi vào email của bạn.", dt1:"Mở file vừa tải về.", dt2:"Windows hỏi thì bấm \"More info\", rồi \"Run anyway\".", dt3:"Bấm <kbd>Ctrl + Shift + S</kbd> để chụp tấm đầu tiên.", dtL:"Tải lại",
+    heroThu:"Dùng thử 14 ngày",
+    q5:"Hết 14 ngày dùng thử thì sao?", a5:"App ngừng chụp cho tới khi bạn nhập mã bản quyền. Ảnh đã lưu vẫn nằm nguyên trong thư mục trên máy bạn.",
     endTitle:"Ý tưởng tiếp theo,<br>đừng để trôi mất.", endBtn:"Mua Shot & Save",
     footRight:"Dành cho editor, designer và bất kỳ ai thường xuyên chụp màn hình.", fRefund:"Hoàn tiền", fTerms:"Điều khoản", fPrivacy:"Quyền riêng tư",
     toast:"Sắp mở bán. Chúng tôi đang hoàn tất cổng thanh toán.",
@@ -2148,6 +2198,10 @@ Object.assign(T.vi, { aSo:"Đánh số bước 1, 2, 3 (6), xem bên dưới", a
   aUndo:"Hoàn tác (Ctrl+Z)", aCancel:"Huỷ (Esc)", aExit:"Thoát (Esc)", aDone:"Xong (Enter)", aClear:"Dọn khay",
   themeToDark:"Chuyển sang nền tối", khTitle:"Kéo thả vào mọi ứng dụng", ldNhan:"Vì sao có Shot & Save", ldT:"Ý tưởng hay,", ldTa:"rồi lại đi đâu mất", ldTb:"giờ ở một nơi duy nhất", ldD1:"Thứ 2", ldD2:"Thứ 3", ldD3:"Thứ 4", ldD4:"Thứ 5", ldD5:"Thứ 6", ldY1:"Bảng <wbr>màu", ldY2:"Chuyển <wbr>cảnh", ldY3:"Kiểu <wbr>chữ", ldY4:"Bố <wbr>cục", ldY5:"Đoạn <wbr>code", ldOff:"Mỗi thứ một nơi", ldOn:"Có khay giữ", ldGoi:"Thử đi: gạt công tắc", ldN1:"Tab đang mở", ldN2:"Thư mục Downloads", ldN3:"Ảnh màn hình", ldN4:"Ghi chú", ldN5:"Tự nhắn cho mình", ld1:"Mỗi lần có project mới, mình lại đi tìm ý tưởng. Mỗi ngày lại gặp một ý tưởng hay.", ld2:"Dùng xong cho project đang làm, rồi nó lại “đi đâu mất”.", ld3:"Mỗi ý tưởng là một công tắc kích hoạt não bộ. Mình làm Media Creative hơn 5 năm, hãy để mình giúp bạn giữ hết vào một nơi duy nhất.", ktGoi:"Thử đi: kéo một ảnh thả vào app bất kỳ", kgGoi:"Thử đi: kéo một góc của khay", kgAnh:"ảnh", kgTitle:'Khay <span class="kg-gian">co giãn</span><br class="kg-xd"> theo ý bạn', khSub:"Ảnh vừa chụp nằm sẵn trong khay. Bạn kéo thẳng vào Zalo, Teams, Premiere hay Figma, không cần mở thư mục tìm file.", khTeam:"Nhóm hậu kỳ", khT1:"Em gửi anh chỗ bị lệch màu nhé?", khT2:"Đây anh", khTReply:"Thấy rồi, để anh sửa", khClip:"anh-chup.png", rsNgang:"Ngang", rsDoc:"Dọc", rsTitle:"Khay co giãn theo ý bạn", rsSub:"Kéo góc bất kỳ để mở rộng khay: thêm hàng, thêm cột, ảnh vẫn sắc nét. Bạn có thể đặt khay nằm ngang dưới màn hình hoặc dựng dọc bên cạnh.", khZName:"Khách hàng", khZ1:"Em gửi bản nháp thumbnail nhé?", khZ2:"Gửi anh đây", khZReply:"Ổn rồi, duyệt nhé!", khMName:"Chị Linh", khMs1:"Lỗi hiện ở chỗ nào em?", khMs2:"Chỗ này chị", khMsReply:"À thấy rồi, cảm ơn em", khLayer:"anh-chup", khPsL1:"Tiêu đề", khPsL2:"Nền", khFigFrame:"Thumbnail", khFigL1:"Thumbnail", khFigL2:"Tiêu đề", khName:"Nhóm dựng phim", khOnline:"Đang hoạt động", khM1:"Gửi anh biểu đồ tuần này nhé?", khM2:"Em gửi liền", khType:"Nhắn tin", khReply:"Nhận rồi, cảm ơn em!", demoAuto:"Đang tự chạy · Bấm để tự thử", themeToLight:"Chuyển sang nền sáng" });
 T.en.themeToLight = "Switch to light mode";
+Object.assign(T.en, { dtLoiE:"That email does not look right. Please check it.", dtLoiM:"Could not reach the download server. Please try again.", dtXTai:"Your download is starting", dtXThu:"Open it on your PC",
+  dtXPTai:"We also sent the link to your email.", dtXPTai0:"If nothing happens, use Download again below.", dtXPThu:"Shot & Save runs on Windows. We sent the link to your email, open it on your PC.", dtXPThu0:"Shot & Save runs on Windows. Open this page on your PC to download it." });
+Object.assign(T.vi, { dtLoiE:"Email này có vẻ chưa đúng, bạn xem lại nhé.", dtLoiM:"Chưa kết nối được máy chủ tải. Bạn thử lại nhé.", dtXTai:"Đang tải về máy bạn", dtXThu:"Mở trên máy tính nhé",
+  dtXPTai:"Link tải cũng đã được gửi vào email của bạn.", dtXPTai0:"Nếu chưa thấy tải, bạn bấm Tải lại bên dưới.", dtXPThu:"Shot & Save chạy trên Windows. Link tải đã gửi vào email, bạn mở thư trên máy tính nhé.", dtXPThu0:"Shot & Save chạy trên Windows. Bạn mở trang này trên máy tính để tải nhé." });
 T.en.toast = "Coming soon. Checkout is being set up.";
 Object.assign(T.en, { khReply:"Got it, thanks!", khName:"Edit team", khOnline:"Online", khM1:"Can you send this week's chart?", khM2:"One sec", khType:"Message", khTeam:"Post team", khT1:"Can you show me the color issue?", khT2:"Here you go", khTReply:"Got it, fixing now", khClip:"shot.png", khZName:"Client", khZ1:"Can you send the thumbnail draft?", khZ2:"Sending now", khZReply:"Looks good, approved!", khMName:"Linh", khMs1:"Where does the error show up?", khMs2:"Right here", khMsReply:"Ah, I see it. Thanks!", khLayer:"shot", khPsL1:"Title", khPsL2:"Background", khFigFrame:"Thumbnail", khFigL1:"Thumbnail", khFigL2:"Title", demoAuto:"Auto demo · Click to try it yourself", demoChart:"Revenue by week", demoSaved:"Saved to the shelf. Click it to pin it on screen.", demoPinIt:"Pin this shot", demoPinned:"Pinned shot",
   demoCopy:"Copy", demoClose:"Close", demoCopied:"Copied. Paste it anywhere.", demoCopyNo:"This browser can't copy images." });
@@ -2199,6 +2253,7 @@ function setLang(l){
   if (window.ssCvRelang) window.ssCvRelang();
   if (window.ssRapRelang) window.ssRapRelang();
   if (window.ssHkRelang) window.ssHkRelang();
+  if (window.ssDtRelang) window.ssDtRelang();
 }
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 let saved = null;
@@ -2217,6 +2272,41 @@ document.getElementById("buy").addEventListener("click", e => {
   // 24/09 anh: chưa có link Polar thì bấm Mua mở trang XEM THỬ luồng mua (ghi rõ DEMO, không thu thông tin thanh toán)
   e.currentTarget.href = "checkout-demo.html";
 });
+
+// ---- Dung thu 14 ngay (30/12) ----
+(() => {
+  const CONG = "https://aio-mail.vercel.app/api/dung-thu";
+  const g = id => document.getElementById(id), f = g("dtForm"), o = g("dtEmail"), nut = g("dtNut"), loi = g("dtLoi");
+  const laWin = /Windows NT/.test(navigator.userAgent);
+  let khoaLoi = "", kq = null;
+  function ve() {
+    loi.hidden = !khoaLoi; loi.textContent = khoaLoi ? window.ssT(khoaLoi) : "";
+    o.setAttribute("aria-invalid", String(khoaLoi === "dtLoiE"));
+    if (!kq) return;
+    g("dtXT").textContent = window.ssT(kq.tai ? "dtXTai" : "dtXThu");
+    g("dtXP").textContent = window.ssT(kq.tai ? (kq.daGui ? "dtXPTai" : "dtXPTai0") : (kq.daGui ? "dtXPThu" : "dtXPThu0"));
+  }
+  window.ssDtRelang = ve;
+  o.addEventListener("input", () => { if (khoaLoi) { khoaLoi = ""; ve(); } });
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (nut.disabled) return;
+    const email = o.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { khoaLoi = "dtLoiE"; ve(); o.focus(); return; }
+    nut.disabled = true; khoaLoi = "";
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 15000);
+    try {
+      const r = await fetch(CONG, { method: "POST", headers: { "Content-Type": "application/json" }, signal: ac.signal,
+        body: JSON.stringify({ email, tin: g("dtTin").checked, ng: lang, web2: g("dtWeb2").value }) });
+      const j = await r.json();
+      if (!r.ok || !j.url) { khoaLoi = j.loi === "email-sai" ? "dtLoiE" : "dtLoiM"; return; }
+      kq = { tai: laWin, daGui: !!j.daGui };
+      g("dtLai").href = j.url; g("dtLai").hidden = !laWin; f.hidden = true; g("dtXong").hidden = false;
+      if (laWin) location.href = j.url;
+    } catch (_) { khoaLoi = "dtLoiM"; }
+    finally { clearTimeout(t); nut.disabled = false; ve(); }
+  });
+})();
 
 // ---- Sáng / tối: mặc định theo máy khách, bấm nút thì ghi nhớ lựa chọn ----
 const themeBtn = document.getElementById("theme");
