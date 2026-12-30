@@ -152,6 +152,6 @@
   Promise.all(HINH).then((h) => { coCu = W() + 'x' + H()
     for (const [i, k] of [[1, .42], [2, .4], [0, .42], [2, .62]]) if (h[i]) { const c = document.createElement('canvas'); c.width = 260; c.height = 163; const s = h[i].naturalWidth * .34; c.getContext('2d').drawImage(h[i], (h[i].naturalWidth - s) * k, h[i].naturalHeight * .25, s, s * .627, 0, 0, 260, 163); mini.push(c.toDataURL('image/jpeg', .84)) }
     veKhay(); const o = document.querySelectorAll('.b-tam i'); o[0].style.backgroundImage = `url(${mini[1]})`; o[1].style.backgroundImage = `url(${mini[2]})`
-    baoHang(); $('boc-goc').classList.add('moi-goi'); moCanh(0) })
+    baoHang(); $('boc-goc').classList.add('moi-goi'); moCanh(0); try { parent.postMessage({ ssBocSan: true }, location.origin) } catch (e) {} })
   window.ssBoc = { B, ghim, nay: () => nay, dem: () => dem, san: () => san, buoc: () => buoc, vung: () => vung, epDien: () => { thay = true; chayMai() } } // chi de do
 })()

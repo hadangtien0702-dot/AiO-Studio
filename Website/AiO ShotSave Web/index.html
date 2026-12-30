@@ -2415,7 +2415,10 @@ document.getElementById("buy").addEventListener("click", e => {
   const o = document.getElementById("bnSan"); let f = null;
   function co() { if (!f) return; const w = o.clientWidth, h = o.clientHeight, L = w >= 1000 ? w : w > 560 ? 1000 : 640, k = w / L; f.style.width = L + "px"; f.style.height = Math.round(h / k) + "px"; f.style.transform = k === 1 ? "none" : "scale(" + k + ")"; }
   window.ssBnRelang = () => { if (f && f.contentWindow) f.contentWindow.postMessage({ ssLang: document.documentElement.lang }, location.origin); if (f) f.title = document.documentElement.lang === "vi" ? "Bản chạy thử Bóc và ném" : "Peel and throw, try it here"; };
-  const nap = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; nap.disconnect(); f = document.createElement("iframe"); f.src = "boc/index.html"; f.addEventListener("load", () => window.ssBnRelang()); co(); o.append(f); window.ssBnRelang(); }, { rootMargin: "400px 0px" });
+  const nap = new IntersectionObserver(e => { if (!e[0].isIntersecting) return; nap.disconnect(); f = document.createElement("iframe"); f.src = "boc/index.html"; f.addEventListener("load", () => window.ssBnRelang()); co(); o.append(f); window.ssBnRelang();
+    // 30/12: vài phút đầu sau khi lên bản mới, máy chủ có lúc nhận yêu cầu mà không trả lời (đo: 5/14 lượt treo) -> 7 giây chưa thấy sân khấu báo xong thì tải lại, tối đa 2 lần
+    let xong = false, lan = 0; addEventListener("message", e => { if (e.source === f.contentWindow && e.data && e.data.ssBocSan) xong = true; });
+    const kiem = () => { if (xong || lan >= 2) return; lan++; f.src = "boc/index.html?lai=" + lan; setTimeout(kiem, 7000); }; setTimeout(kiem, 7000); }, { rootMargin: "400px 0px" });
   nap.observe(o); new ResizeObserver(co).observe(o);
 })();
 
