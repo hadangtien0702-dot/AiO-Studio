@@ -46,6 +46,8 @@
   .nc-k{flex:1;min-width:0;height:48px;padding:0;justify-content:center}.nc-k span{display:none}.nc-k svg{width:21px;height:21px}.nc-k i{left:10px;right:10px}
   .nc-mo b{font-size:16.5px}.nc-mo span{font-size:15px}
 }
+/* màn thấp (điện thoại cầm ngang): thẻ cao hơn màn, dính vào thì hàng nút nằm ngoài màn mãi → cho cuộn thường */
+@media (max-height:560px){.nc{position:relative;top:auto}}
 /* ---- đồ nghề trong cảnh (chép hình dáng từ app) ---- */
 .nc-sc>*{position:absolute}
 .nc-sel{z-index:20;border:2px solid #F86820;box-shadow:0 0 0 3000px rgb(0 0 0/44%);pointer-events:none}

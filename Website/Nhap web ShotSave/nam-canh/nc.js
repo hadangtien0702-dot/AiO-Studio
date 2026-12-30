@@ -53,7 +53,7 @@
     const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.inOut" } });
     const cur = E(sc, "nc-cur", "opacity:0", CUR); let t0 = 0;
     const o = {
-      tl, cur, moc: [],
+      tl, cur, moc: [], dep: [],   // dep = lúc cảnh của đoạn đó đã đủ hình, trước khi dọn sang đoạn sau
       doan() { t0 = tl.duration(); o.moc.push(t0); return t0; },
       get t() { return t0; },
       a: x => t0 + x,
@@ -61,7 +61,7 @@
       hien(at, x, y) { if (x != null) tl.set(cur, { x, y }, t0 + at); tl.to(cur, { opacity: 1, duration: .18 }, t0 + at); return o; },
       an(at) { tl.to(cur, { opacity: 0, duration: .18 }, t0 + at); return o; },
       bam(at) { tl.to(cur, { scale: .8, duration: .09, transformOrigin: "20% 10%" }, t0 + at).to(cur, { scale: 1, duration: .14 }, t0 + at + .1); return o; },
-      nghi(d) { tl.to({}, { duration: d }, tl.duration()); return o; },
+      nghi(d) { tl.to({}, { duration: d }, tl.duration()); o.dep[o.moc.length - 1] = tl.duration(); return o; },
       /* khung chọn: kéo từ (x,y) tới w,h ; trả về phần tử */
       chon(x, y, w, h, d, at, giu) {
         const s = E(sc, "nc-sel", H(x, y, 0, 0) + "opacity:0", "<em></em>"), em = s.firstChild, ve = () => { em.textContent = Math.round(parseFloat(s.style.width) * 2.06) + " × " + Math.round(parseFloat(s.style.height) * 2.06); };
@@ -168,7 +168,7 @@
     { ks: [10, 12, 17, 23], den: "18 18 38", nen: "#23254a", rong: 0, cx: 905, fy: .62,
       dung(sc, V, doc) {
         const mau = E(sc, "nc-mau", "background:radial-gradient(46% 60% at 24% 22%,#ff8a4a,transparent),radial-gradient(50% 60% at 82% 80%,#3d46c9,transparent),linear-gradient(120deg,#f86820,#c23a6d 52%,#4a3bb8)");
-        const F = E(sc, "nc-phim"), tr = E(F), ph = document.createElement("video"); Object.assign(ph, { muted: true, loop: true, playsInline: true, preload: "none", }); ph.setAttribute("muted", ""); ph.setAttribute("playsinline", ""); coFile("phim", u => { ph.poster = u; }); coFile("phim.mp4", u => { ph.src = u; if (ph.canChay && ph.isConnected) { const p = ph.play(); if (p) p.catch(() => {}); } }); tr.append(ph); sc.phim = ph;
+        const F = E(sc, "nc-phim"), tr = E(F), ph = document.createElement("video"); Object.assign(ph, { muted: true, loop: true, playsInline: true, preload: "none", }); ph.setAttribute("muted", ""); ph.setAttribute("playsinline", ""); coFile("phim", u => { ph.poster = u; }); ph.addEventListener("error", () => { if (ph.src.startsWith("blob:") && ph.isConnected) { ph.src = "nam/phim.mp4"; if (ph.canChay) { const p = ph.play(); if (p) p.catch(() => {}); } } }); coFile("phim.mp4", u => { ph.src = u; ph.preload = "auto"; if (ph.canChay && ph.isConnected) { const p = ph.play(); if (p) p.catch(() => {}); } }); tr.append(ph); sc.phim = ph;
         const o = nghe(sc), tl = o.tl, vw = V.x1 - V.x0, xc = (V.x0 + V.x1) / 2;
         // 1. storyboard
         const nk = doc ? 3 : 6, kh = 14, kw = Math.min(236, (vw - (nk - 1) * kh) / nk), kc = kw * .5625, hang = doc ? 2 : 1, ky = V.y1 - 8 - hang * kc - (hang - 1) * kh, kx = xc - (nk * kw + (nk - 1) * kh) / 2;
@@ -192,7 +192,7 @@
         o.doan(); const on = n => R3.forEach((e, i) => e.classList.toggle("on", i === n)), ch = doc ? { w: cw, h: Math.min(360, V.y1 - cy - cc - 24), x: cx, y: cy + cc + 18 } : { w: 470, h: 430, x: cx - 530, y: (V.y0 + V.y1) / 2 - 215 };
         const chat = E(sc, "nc-chat", H(ch.x, ch.y, ch.w, ch.h) + "opacity:0", '<div class="nc-bong t" style="top:22px">' + L("hoi") + "</div>"), gw = Math.min(290, (ch.h - (doc ? 176 : 170)) / .5625), bg = E(chat, "nc-bong p", `top:${doc ? 86 : 92}px;width:${gw + 14}px;opacity:0`, '<div class="nc-hinh" style="border-radius:18px"><em>GIF</em></div>'), dy = E(chat, "nc-bong t", "bottom:18px;opacity:0", L("duyet"));
         const rr = R3[2], gx = cx + 16 + cw - 60, gy = cy + 40; tl.fromTo(chat, { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: .5, ease: "power3.out" }, o.a(.1)); o.den(gx, gy, .5, .3); o.bam(.85);
-        const pc = { v: 0 }; tl.to(pc, { v: 100, duration: 1, ease: "none", onStart() { on(2); }, onUpdate() { on(2); rr.textContent = pc.v > 99 ? "GIF" : Math.round(pc.v) + "%"; } }, o.a(.95));
+        const pc = { v: 0 }; tl.to(pc, { v: 100, duration: 1, ease: "none", onUpdate() { on(pc.v > 0 ? 2 : 0); rr.textContent = pc.v > 0 && pc.v < 99 ? Math.round(pc.v) + "%" : "GIF"; } }, o.a(.95));
         const bay = E(sc, "nc-th", `width:${cw * .62}px;height:${cw * .35}px;opacity:0;z-index:50;background:var(--nc-phim) center/cover;box-shadow:0 0 0 4px #F86820,0 24px 40px -10px #000`), bx = cx + cw * .19, byy = cy + 90;
         o.den(cx + cw / 2, cy + cc * .6, .4, 2.05); o.bam(2.45); tl.set(bay, { x: bx, y: byy, opacity: 1, scale: 1, rotation: 0 }, o.a(2.5)).to(bay, { rotation: -4, duration: .2 }, o.a(2.5)).to(bay, { x: ch.x + ch.w - 24 - gw, y: ch.y + (doc ? 92 : 98), scale: gw / (cw * .62), rotation: 0, duration: .9 }, o.a(2.7)).to(o.cur, { x: ch.x + ch.w - 24 - gw / 2, y: ch.y + (doc ? 92 : 98) + gw * .3, duration: .9 }, o.a(2.7));
         tl.set(bay, { opacity: 0 }, o.a(3.65)).set(bg, { opacity: 1 }, o.a(3.65)).fromTo(bg, { scale: .94 }, { scale: 1, duration: .35, ease: "back.out(3)" }, o.a(3.65)).fromTo(dy, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out" }, o.a(4.5)); o.an(4); o.nghi(1.4);
@@ -292,7 +292,7 @@
     const T = CANH.map((c, ci) => {
       const e = document.createElement("article"); e.className = "nc"; e.style.background = c.nen; e.style.setProperty("--nc-den", c.den);
       e.innerHTML = '<div class="nc-canh" aria-hidden="true"><div class="nc-sc"></div></div><div class="nc-tren"><h3></h3><div class="nc-mo" aria-live="off"><b></b><span></span></div></div><div class="nc-ban" role="group"></div>' + (c.ve || c.mau ? '<div class="nc-moi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 4 7 17 2.5-7.5L21 11z"/></svg><span></span></div>' : "");
-      const ban = e.querySelector(".nc-ban"); const nut = c.ks.map((k, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "nc-k"; b.innerHTML = icon(k) + "<span></span>" + (PHIM[k] ? "<kbd>" + PHIM[k] + "</kbd>" : "") + "<i></i>"; b.addEventListener("click", () => chay(ci, i)); ban.append(b); return b; });
+      const ban = e.querySelector(".nc-ban"); const nut = c.ks.map((k, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "nc-k"; b.innerHTML = icon(k) + "<span></span>" + (PHIM[k] ? "<kbd>" + PHIM[k] + "</kbd>" : "") + "<i></i>"; b.addEventListener("click", () => xem(k)); b.addEventListener("focus", () => { if (b.matches(":focus-visible")) toiThe(ci); }); ban.append(b); return b; });
       goc.append(e);
       return { c, e, nut, canh: e.querySelector(".nc-canh"), h: e.querySelector("h3"), mo: e.querySelector(".nc-mo"), moi: e.querySelector(".nc-moi span"), nay: -1, o: null, co: [0, 0], thay: false };
     });
@@ -315,16 +315,16 @@
     }
     function dung(i) {
       const q = T[i], cu = q.o ? q.o.tl.time() : 0; if (q.o) q.o.tl.kill(); if (q.lap) { q.lap.kill(); q.lap = null; } q.giu = 0; clearTimeout(q.hen);   // đang vẽ dở mà thẻ dựng lại thì không được giữ cờ, kẻo đứng luôn
-      const old = q.canh.firstElementChild, sc = document.createElement("div"); sc.className = "nc-sc"; if (old.phim) { old.phim.canChay = false; old.phim.pause(); } old.replaceWith(sc); q.co = [q.e.clientWidth, q.e.clientHeight];
-      const { V, doc } = xep(q); q.o = q.c.dung(sc, V, doc); q.sc = sc;
+      const old = q.canh.firstElementChild, sc = document.createElement("div"); sc.className = "nc-sc"; if (old.phim) { old.phim.canChay = false; old.phim.pause(); old.phim.removeAttribute("src"); old.phim.load(); } old.replaceWith(sc); q.co = [q.e.clientWidth, q.e.clientHeight];
+      const giuNay = Math.max(0, q.nay), { V, doc } = xep(q); q.o = q.c.dung(sc, V, doc); q.sc = sc;
       if (q.c.ve) { q.lopVe = E(sc, "nc-ve duoc"); ganVe(q); } if (q.c.mau) ganMau(q, doc);
       q.o.tl.progress(1, true).progress(0, true).eventCallback("onUpdate", () => nhip(q)).eventCallback("onComplete", () => { q.lap = gsap.timeline().to(sc, { opacity: 0, duration: .35 }, 1.2).add(() => { xoaVe(q); q.o.tl.time(0); }).to(sc, { opacity: 1, duration: .35 }).add(() => { q.lap = null; if (q.thay) q.o.tl.play(); }); });
       sc.querySelectorAll("img[data-n]:not([src])").forEach(m => coFile(m.dataset.n, u => { m.src = u; }));
       nhip(q);
-      if (giam.matches) { const j = Math.max(0, q.nay); toi(q, j); return; }
+      if (giam.matches) { toi(q, giuNay); return; }
       if (cu > 0) q.o.tl.time(Math.min(cu, q.o.tl.duration() - .1)); if (q.thay) phat(q);
     }
-    const het = (q, j) => (j < q.o.moc.length - 1 ? q.o.moc[j + 1] : q.o.tl.duration()) - .02;
+    const het = (q, j) => q.o.dep[j] - .02;
     function toi(q, j) { if (giam.matches) { q.o.tl.pause(het(q, j)); nhip(q); } }
     const phat = q => { if (!giam.matches && !q.lap && !q.giu) { if (q.o.tl.progress() >= 1) { xoaVe(q); q.o.tl.time(0); } q.o.tl.play(); } const v = q.sc && q.sc.phim; if (v && !giam.matches) { v.canChay = true; if (v.src) { v.preload = "auto"; const p = v.play(); if (p) p.catch(() => {}); } } };
     const nghi = q => { q.o.tl.pause(); const v = q.sc && q.sc.phim; if (v) { v.canChay = false; v.pause(); } };
@@ -349,24 +349,24 @@
     let bang = null; const nap = new Image(); nap.onload = () => { const c = document.createElement("canvas"); c.width = 1600; c.height = 900; bang = c.getContext("2d", { willReadFrequently: true }); bang.drawImage(nap, 0, 0, 1600, 900); };
     function ganMau(q, doc) {
       const sc = q.sc, g = sc.lup.firstChild.getContext("2d"); if (!nap.src) coFile("cam", u => { nap.src = u; });
-      sc.soi = (x, y) => { if (!bang) return ""; g.imageSmoothingEnabled = false; g.drawImage(bang.canvas, x - 6, y - 6, 13, 13, 0, 0, 13, 13); const p = bang.getImageData(x, y, 1, 1).data; return "#" + [0, 1, 2].map(i => p[i].toString(16).padStart(2, "0")).join("").toUpperCase(); };
-      if (doc) return; let tay = null;
+      sc.soi = (x, y) => { if (!bang) return ""; g.imageSmoothingEnabled = false; x = Math.max(6, Math.min(1592, x)); y = Math.max(6, Math.min(892, y)); g.drawImage(bang.canvas, x - 6, y - 6, 13, 13, 0, 0, 13, 13); const p = bang.getImageData(x, y, 1, 1).data; return "#" + [0, 1, 2].map(i => p[i].toString(16).padStart(2, "0")).join("").toUpperCase(); };
+      q.canh.onpointermove = q.canh.onpointerleave = null; if (doc) return; let tay = null;
       const kinh = E(sc, "nc-lup", "opacity:0;z-index:46", '<canvas width="13" height="13"></canvas>'), kg = kinh.firstChild.getContext("2d"), nhan = E(sc, "nc-cham", "left:0;top:0;opacity:0;z-index:47", "");
-      q.canh.onpointermove = ev => { if (ev.pointerType === "touch" || q.c.ks[q.nay] !== 20 || !bang || q.sc !== sc) { if (tay) { tay = null; gsap.set([kinh, nhan], { opacity: 0 }); } return; } const p = diem(q, ev); if (!tay) { q.o.tl.pause(); q.giu = 1; gsap.set([sc.lup, q.o.cur], { opacity: 0 }); } tay = 1; kg.imageSmoothingEnabled = false; kg.drawImage(bang.canvas, p.x - 6, p.y - 6, 13, 13, 0, 0, 13, 13); nhan.textContent = sc.soi(Math.max(0, Math.min(1599, p.x)), Math.max(0, Math.min(899, p.y))); gsap.set(kinh, { x: p.x, y: p.y, opacity: 1 }); gsap.set(nhan, { x: p.x + 88, y: p.y - 18, opacity: 1 }); clearTimeout(q.hen); q.hen = setTimeout(roi, 6000); };
-      const roi = () => { if (!tay) return; tay = null; gsap.set([kinh, nhan], { opacity: 0 }); q.giu = 0; clearTimeout(q.hen); if (q.o && q.thay) phat(q); }; q.canh.onpointerleave = roi;
+      q.canh.onpointermove = ev => { if (ev.pointerType === "touch" || q.c.ks[q.nay] !== 20 || !bang || q.sc !== sc) { roi(); return; } const p = diem(q, ev); if (!tay) { q.o.tl.pause(); q.giu = 1; gsap.set([sc.lup, q.o.cur], { opacity: 0 }); } tay = 1; kg.imageSmoothingEnabled = false; kg.drawImage(bang.canvas, Math.max(0, Math.min(1586, p.x - 6)), Math.max(0, Math.min(886, p.y - 6)), 13, 13, 0, 0, 13, 13); nhan.textContent = sc.soi(Math.max(0, Math.min(1599, p.x)), Math.max(0, Math.min(899, p.y))); gsap.set(kinh, { x: p.x, y: p.y, opacity: 1 }); gsap.set(nhan, { x: p.x + 88, y: p.y - 18, opacity: 1 }); clearTimeout(q.hen); q.hen = setTimeout(roi, 6000); };
+      function roi() { if (!tay) return; tay = null; gsap.set([kinh, nhan], { opacity: 0 }); q.giu = 0; clearTimeout(q.hen); if (q.o && q.thay) phat(q); } q.canh.onpointerleave = roi;
     }
 
     /* ---- cuộn: thẻ nào chiếm giữa màn thì diễn; thẻ bị thẻ sau đè lên thì lùi và tối dần ---- */
-    let hen = 0; const LE = 76;
+    let hen = 0; const LE = 76, dinhDuoc = () => getComputedStyle(T[0].e).position === "sticky";
     function cuon() {
-      hen = 0; const hh = innerHeight, r = T.map(q => q.e.offsetHeight ? q.e.getBoundingClientRect().top : 0), cao = T[0].e.offsetHeight;
+      hen = 0; const hh = innerHeight, dd = dinhDuoc(), r = T.map(q => q.e.offsetHeight ? q.e.getBoundingClientRect().top : 0), cao = T[0].e.offsetHeight;
       T.forEach((q, i) => {
-        const sau = i < T.length - 1 ? r[i + 1] : 1e6, p = Math.max(0, Math.min(1, 1 - (sau - LE) / cao)), k = giam.matches ? 0 : p;
+        const sau = i < T.length - 1 ? r[i + 1] : 1e6, p = dd ? Math.max(0, Math.min(1, 1 - (sau - LE) / cao)) : 0, k = giam.matches ? 0 : p;
         if (q.lui !== k) { q.lui = k; q.e.style.transform = k ? `scale(${1 - k * .055})` : ""; q.e.style.setProperty("--nc-toi", (k * 62).toFixed(1) + "%"); }
         const gan = r[i] < hh * 1.6 && r[i] + cao > -hh * .6, thay = r[i] < hh * .5 && r[i] + cao * .5 > 0 && sau > hh * .5;
         if (gan && !q.o) dung(i);
         if (thay !== q.thay) { q.thay = thay; if (q.o) { if (thay) phat(q); else nghi(q); } }
-        const kin = p >= .999; if (q.kin !== kin) { q.kin = kin; q.e.style.visibility = kin ? "hidden" : ""; }
+        const kin = p >= .999; if (q.kin !== kin) { q.kin = kin; q.canh.style.visibility = kin ? "hidden" : ""; }
       });
     }
     const goi = () => { if (!hen) hen = requestAnimationFrame(cuon); };
@@ -374,10 +374,12 @@
     let hr = 0; new ResizeObserver(() => { clearTimeout(hr); hr = setTimeout(() => { T.forEach((q, i) => { if (q.o && (Math.abs(q.e.clientWidth - q.co[0]) > 2 || Math.abs(q.e.clientHeight - q.co[1]) > 2)) dung(i); }); goi(); }, 180); }).observe(goc);
     const dinh = i => goc.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(goc).paddingTop) || 0) + i * (T[0].e.offsetHeight + parseFloat(getComputedStyle(T[1].e).marginTop)) - LE;
     const tim = k => { const i = CANH.findIndex(c => c.ks.includes(k)); return [i, CANH[i].ks.indexOf(k)]; };
-    function xem(k) { const [i, j] = tim(k); const y = dinh(i); if (Math.abs(y - scrollY) > 4) scrollTo({ top: y, behavior: giam.matches ? "instant" : "smooth" }); chay(i, j); if (!T[i].thay) nghi(T[i]); }
+    function xem(k) { const [i, j] = tim(k); toiThe(i); chay(i, j); if (T[i].thay) phat(T[i]); else nghi(T[i]); }
+    /* thẻ còn khuất hay mới ló một phần thì cuộn cho nó vào đúng chỗ; đang xem rồi thì để yên */
+    function toiThe(i) { const y = dinh(i); if (dinhDuoc() ? Math.abs(y - scrollY) > T[0].e.offsetHeight * .3 : !T[i].thay) scrollTo({ top: y, behavior: giam.matches ? "instant" : "smooth" }); }
     /* phím thật: chỉ khi phần này đang chiếm giữa màn */
     const MA = { Digit1: 4, Digit2: 4, Digit3: 4, Digit4: 7, Digit5: 11, Digit6: 14, Digit7: 15, Digit8: 15, Digit9: 16, KeyC: 19, KeyV: 22, KeyX: 22, KeyS: 10, KeyR: 12, KeyI: 20, KeyM: 20 };
-    addEventListener("keydown", e => { if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "") || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const r = goc.getBoundingClientRect(); if (r.top > innerHeight * .5 || r.bottom < innerHeight * .5) return; const k = MA[e.code.replace("Numpad", "Digit")]; if (!k) return; e.preventDefault(); xem(k); });
+    addEventListener("keydown", e => { if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "") || (document.activeElement && document.activeElement.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return; const r = goc.getBoundingClientRect(); if (r.top > innerHeight * .5 || r.bottom < innerHeight * .5) return; const k = MA[e.code.replace("Numpad", "Digit")]; if (!k) return; e.preventDefault(); xem(k); });
     const CU = [1, 5, 4, 7, 8, 6, 3, 2, 9, 11, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24];   // số thứ tự cảnh của rạp cũ → tính năng
     window.ssRapToi = i => xem(CU[i]);
     window.ssRapRelang = () => { chu(); T.forEach((q, i) => { if (q.o) dung(i); }); };
