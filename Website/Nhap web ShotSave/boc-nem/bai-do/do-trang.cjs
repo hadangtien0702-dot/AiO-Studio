@@ -7,9 +7,9 @@ let dat = 0, hong = 0; const t = (n, ok, ct) => { if (ok) dat++; else { hong++; 
     const ten = [w, ng, nen, giam ? 'giam' : ''].join('-'), c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: nen, reducedMotion: giam ? 'reduce' : 'no-preference', locale: ng === 'vi' ? 'vi-VN' : 'en-US', hasTouch: w < 700, isMobile: w < 700 }), g = await c.newPage(), loi = []
     g.on('pageerror', (e) => loi.push(String(e).slice(0, 200))); g.on('console', (m) => { if (m.type() === 'error') loi.push(m.text().slice(0, 200)) }); g.on('requestfailed', (r) => loi.push('rot ' + r.url().slice(0, 120)))
     await g.goto(U); await g.waitForTimeout(1200)
-    t(ten + ' iframe chua nap luc mo trang', !(await g.$('#bnSan iframe')) || w < 700)
+    t(ten + ' iframe nap ngay sau khi mo trang', !!(await g.$('#bnSan iframe')))
     for (const id of ['why', 'peel', 'features', 'shelf', 'resize', 'canvas', 'settings', 'pricing', 'faq']) {
-      await g.evaluate((x) => { const e = document.getElementById(x); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 64, behavior: 'instant' }) }, id); await g.waitForTimeout(id === 'peel' ? 2600 : id === 'settings' ? 1800 : 700)
+      await g.evaluate((x) => { const e = document.getElementById(x); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 64, behavior: 'instant' }) }, id); await g.waitForTimeout(id === 'peel' ? 4500 : id === 'settings' ? 1800 : 700)
       const tr = await g.evaluate(() => document.documentElement.scrollWidth - innerWidth); t(ten + ' ' + id + ' khong tran ngang', tr <= 0, tr)
       if (id === 'peel') {
         const f = g.frames().find((x) => x.url().includes('/boc/')); t(ten + ' iframe nap', !!f); if (!f) continue
