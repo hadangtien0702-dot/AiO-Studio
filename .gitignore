@@ -45,6 +45,7 @@ out/
 *.aegraphic
 *.prproj
 *.mp4
+!Website/AiO ShotSave Web/nam/*.mp4
 *.wav
 *.mp3
 *.prin
