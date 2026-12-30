@@ -1,6 +1,11 @@
 # PROGRESS — AiO Shot & Save
 
 > **TRANG THAI HIEN TAI (phien sau doc dau tien)** — chot 2026-10-12 21:22 +0700 (/xong, may Mac)
+> - **2026-12-30 14:57 WEB: TINH NANG 0.12 TOI 0.16 + GIAO DIEN MOI DA LEN TRANG BAN.** (Claude) Anh: "cap nhat cac tinh nang moi va UI moi len website di em".
+>   (1) Section moi `#peel` "Boc ra, roi nem di" ngay sau phan Vi sao: iframe `Website/AiO ShotSave Web/boc/` chay DUNG `boc-nem.js`, `boc-nem.css`, `xep-ghim.js`, `phim.css` cua app (app sua thi chay `node "Website/Nhap web ShotSave/boc-nem/chep.mjs"`). Khach tu boc va nem ve 4 huong; nem len la tam ghim xep cot, lan chuot to nho; khong ai cham thi tu dien.
+>   (2) Rap 24 canh: canh 7 Ghim viet lai (3 tam xep cot, to nho giu net), canh 11 Storyboard ket bang phong chieu. (3) Cua so Cai dat: Boc va nem + nhom Ghim len man hinh co khung xem truoc, tinh bang `xep-ghim.js`. (4) Ao mat phim cho moi khung minh hoa.
+>   DO: nem 4 huong + tu dien 28/28, 7 kho man 116/116, 24 canh 54/54, form dung thu 55/55, ngon tay gia lap dat; ChatGPT soat 9 loi, sua het, bai rieng 8/8. CHUA: iPhone / Safari that, may khong co WebGL chi do duong 2D cua app.
+>   Hinh nen: 2 tam tu dung bang Blender + 1 anh AI da co o dau trang (Google Flow het luot hom nay).
 > - **2026-12-30 13:52 DONG GOI 0.16.1 + MO TAI DUNG THU 14 NGAY TREN WEB (LIVE). POLAR CHUA CO BAN NAY.** (Claude)
 >   Anh: "on, em dong goi roi mo tai dung thu luon di em", "van chua user nao dang ki mua do em", "anh muon mua lai duong link domain cua aioshotandshave tren vercel do em".
 >   (1) Bo cai `Release/AiO Shotandsave/win/AiO-Shot-and-Save-Setup-0.16.1.exe` 96.474.562 byte, sha256 `b015b53f...72d4`, trong asar 0.16.1 va KHONG co aioBanChu. test:banquyen 73, banchu 15, capnhat 79, capnhattai 26 dat; doimay truot 2/42 khi chay cung luc voi dong goi, chay rieng 42/42.

@@ -1,0 +1,91 @@
+/* BOC VA NEM (28/12/2026): goc giay gap, lo cam sau manh hinh vua boc, bon hinh thang bat hinh o 4 mep man (29/12). Logic: boc-nem.js.
+   Thu tu lop: anh dong bang < lo (4) < net ve #ve (5) < goc giay (14) < long hinh thang (19) < manh hinh (20) < nap (21). */
+#boc-goc[hidden], #boc-ho[hidden], #boc-gl[hidden], #boc-lung[hidden], #boc-cho[hidden] { display: none !important; }
+
+/* Goc giay: nua duoi phai = lo sang cam, nua tren trai = mat sau to giay lat len */
+#boc-goc {
+  position: fixed; z-index: 14; border: 0; padding: 0; border-radius: 7px 0 0 0; cursor: grab; touch-action: none;
+  background: linear-gradient(to top left, #ff8a3d 0%, #d9500c 34%, #8f2f04 49.4%, #5b5248 50%, #fffaf2 58%, #ece5da 72%, #cfc7ba 100%);
+  filter: drop-shadow(-2px -2px 3px rgb(0 0 0 / 50%));
+  transform-origin: 100% 100%; transition: transform 170ms cubic-bezier(.2, .8, .3, 1.25);
+  animation: boc-he 520ms cubic-bezier(.2, .8, .3, 1) backwards;
+}
+#boc-goc::before { content: ""; position: absolute; inset: -10px 0 0 -10px; } /* vung bam rong hon hinh; canh ngoai chua cho tay nam doi co */
+#boc-goc:hover { transform: scale(1.42); }
+#boc-goc:active { cursor: grabbing; }
+@keyframes boc-he { 0% { transform: scale(0); } 55% { transform: scale(1.5); } 100% { transform: scale(1); } }
+
+/* Lo sau manh hinh: hoc sau, den cam hat tu mep vao */
+#boc-ho {
+  position: fixed; z-index: 4; border-radius: 2px; pointer-events: none;
+  background: radial-gradient(120% 95% at 50% 64%, rgb(255 134 54 / 62%), rgb(214 76 12 / 30%) 46%, transparent 78%), linear-gradient(180deg, #3b1204, #7d2b07 70%, #a13c0c) #6d2506;
+  box-shadow: inset 0 0 0 1px rgb(255 206 166 / 70%), inset 0 0 40px rgb(255 138 58 / 90%), inset 0 18px 26px rgb(20 4 0 / 66%), inset 13px 0 20px rgb(20 4 0 / 36%), 0 0 34px rgb(255 112 30 / 50%);
+  animation: boc-ho 160ms ease backwards;
+}
+@keyframes boc-ho { from { opacity: 0; } }
+
+#boc-gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 20; pointer-events: none; }
+#boc-2d { position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none; border-radius: 6px; box-shadow: 0 26px 60px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 30%); will-change: transform; }
+
+/* Dang boc: cac thu quanh khung nhuong cho, net ve da nam tren manh hinh */
+body.dang-boc { cursor: grabbing; }
+body.dang-boc #toolbar, body.dang-boc #hint, body.dang-boc #ve, body.dang-boc #sel > *, body.dang-boc #boc-goc, body.dang-boc #ocr-bang, body.dang-boc #hut-kinh, body.dang-boc #hut-bang, body.dang-boc #thuoc-lop { visibility: hidden; }
+body.dang-boc #sel { border-color: transparent; }
+
+/* ── Bon HINH THANG o bon mep (29/12, anh ve tay): day rong o mep man, mui hep chia vao giua. Nap (.boc-tui) nam truoc manh hinh, long (.boc-long) nam sau: hinh chui vao giua hai lop.
+   Net hinh do boc-nem.js tinh theo co man (veThang), vi tri dat bang transform (datTui); o day chi co mau. Phan du 90 ngoai man de luc bat nay khong ho mep. */
+#boc-lung, #boc-cho { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#boc-lung { z-index: 19; }
+#boc-cho { z-index: 21; }
+.boc-tui, .boc-long { position: absolute; will-change: transform; color: var(--text-1); }
+#boc-cho [data-den="khay"], #boc-lung [data-den="khay"] { left: 0; top: 100%; }
+#boc-cho [data-den="ghim"], #boc-lung [data-den="ghim"] { left: 0; bottom: 100%; }
+#boc-cho [data-den="canvas"], #boc-lung [data-den="canvas"] { top: 0; right: 100%; }
+#boc-cho [data-den="ai"], #boc-lung [data-den="ai"] { top: 0; left: 100%; }
+.boc-tui > .hinh, .boc-long > .hinh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hinh path { fill: none; stroke: none; }
+.hinh .bong { stroke: rgb(0 0 0 / 26%); stroke-width: 9px; stroke-linejoin: round; }
+.hinh .vien { stroke: rgb(255 255 255 / 20%); stroke-width: 1.5px; transition: stroke 90ms ease; }
+.hinh .sang { opacity: 0; transition: opacity 100ms ease; }
+.hinh .quang { stroke: rgb(255 112 30 / 30%); stroke-width: 20px; stroke-linejoin: round; }
+.nham > .hinh .sang { opacity: 1; }
+.nham > .hinh .vien { stroke: rgb(255 226 200 / 85%); }
+/* nap: mat phim toi nhu cac tam noi khac cua app; dang bat thi sang cam. Duong chi khau cho biet day la cho bo hinh vao */
+.boc-tui .m1 { stop-color: #3a3a3d; stop-opacity: .97; } .boc-tui .m2 { stop-color: #262628; stop-opacity: .97; } .boc-tui .m3 { stop-color: #1a1a1b; stop-opacity: .97; }
+.boc-tui .s1 { stop-color: #ee5f14; } .boc-tui .s2 { stop-color: #dc4f0a; } .boc-tui .s3 { stop-color: #c94406; }
+.hinh .chi { stroke: rgb(255 255 255 / 17%); stroke-width: 1.6px; stroke-dasharray: 7 6; stroke-linecap: round; transition: stroke 90ms ease; }
+.nham > .hinh .chi { stroke: rgb(255 255 255 / 58%); }
+/* long: cung chat voi lo cam cho vua boc hinh ra, mieng toi, cang vao sau cang sang */
+.boc-long .m1 { stop-color: #2a0d03; } .boc-long .m2 { stop-color: #7a2a07; } .boc-long .m3 { stop-color: #c2500f; }
+.boc-long .s1 { stop-color: #8a3009; } .boc-long .s2 { stop-color: #f0691c; } .boc-long .s3 { stop-color: #ff9a4d; }
+
+/* Hai hang chu (luc cho / luc bat) chong len nhau, hang nao tu can giua hang do; chi doi do mo va transform: khong xep lai chu giua luc dang keo */
+.boc-tui .hang { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 11px; white-space: nowrap; transition: opacity 90ms ease, transform 190ms cubic-bezier(.2, .8, .3, 1.3); }
+.boc-tui .hang svg { width: 26px; height: 26px; flex: none; }
+.boc-tui .hang span { font: 600 16px/1.25 var(--font-ui); }
+.boc-tui .hang i { font-style: normal; }
+.boc-tui .hang.bat { opacity: 0; color: #fff; }
+.boc-tui .hang.bat svg { width: 30px; height: 30px; }
+.boc-tui .hang.bat span { font-weight: 700; font-size: 18px; text-shadow: 0 1px 1px rgb(110 34 0 / 55%); }
+.boc-tui.nham .hang.nghi { opacity: 0; }
+.boc-tui.nham .hang.bat { opacity: 1; }
+/* chu nam giua phan nap dang tho ra: --nghi luc cho, --mo luc bat (px, do boc-nem.js dat) */
+.boc-tui { --nhich: calc((var(--mo) - var(--nghi)) / 2); }
+.boc-tui[data-den="khay"] .hang { left: 0; right: 0; top: 0; height: var(--nghi); }
+.boc-tui[data-den="ghim"] .hang { left: 0; right: 0; bottom: 0; height: var(--nghi); }
+.boc-tui[data-den="khay"].nham .hang { transform: translateY(var(--nhich)); }
+.boc-tui[data-den="ghim"].nham .hang { transform: translateY(calc(-1 * var(--nhich))); }
+/* hai vung ben: icon tren, chu duoi, xuong dong */
+.boc-tui[data-den="canvas"] .hang, .boc-tui[data-den="ai"] .hang { top: 0; bottom: 0; width: var(--nghi); flex-direction: column; gap: 10px; }
+.boc-tui[data-den="canvas"] .hang { right: 0; }
+.boc-tui[data-den="ai"] .hang { left: 0; }
+.boc-tui[data-den="canvas"].nham .hang { transform: translateX(calc(-1 * var(--nhich))); }
+.boc-tui[data-den="ai"].nham .hang { transform: translateX(var(--nhich)); }
+.boc-tui[data-den="canvas"] .hang span, .boc-tui[data-den="ai"] .hang span { white-space: normal; text-align: center; max-width: calc(100% - 26px); }
+.boc-tui[data-den="ai"] .hang i { display: block; margin-top: 3px; }
+.boc-tui[data-den="ai"] .hang.nghi i { font-weight: 500; font-size: 13px; color: var(--text-2); }
+@media (max-width: 1400px), (max-height: 800px) { .boc-tui .hang span { font-size: 14px; } .boc-tui .hang.bat span { font-size: 16px; } .boc-tui[data-den="ai"] .hang.nghi i { font-size: 12px; } }
+
+/* Nem xong: hinh thang ngam hinh rut khoi man (vong ve da dung, CSS tu chay not) */
+#boc-cho.thu > *, #boc-lung.thu > * { transition: transform 150ms cubic-bezier(.5, 0, .9, .5); }
+@media (prefers-reduced-motion: reduce) { #boc-goc, #boc-ho { animation: none; transition: none; } .boc-tui *, .boc-long * { transition: none !important; } }

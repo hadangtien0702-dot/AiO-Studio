@@ -1,0 +1,3 @@
+import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize } from 'node:path'
+const G = 'D:/Production/AiO Studio/Website/AiO ShotSave Web', L = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.json': 'application/json' }
+http.createServer(async (q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; try { const b = await readFile(join(G, normalize(p))); s.writeHead(200, { 'Content-Type': L[extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); s.end(b) } catch { s.writeHead(404); s.end() } }).listen(8138, '127.0.0.1')

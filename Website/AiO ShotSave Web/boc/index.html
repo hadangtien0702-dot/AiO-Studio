@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Peel and throw</title>
+<!-- 30/12/2026 SAN KHAU "BOC VA NEM" cua trang ban hang. Nam trong iframe vi boc-nem.js cua app coi ca cua so la man hinh.
+     boc-nem.js, boc-nem.css, xep-ghim.js, phim.css = CHEP NGUYEN VAN tu app, khong sua o day: app doi thi chep lai
+     (`node "Website/Nhap web ShotSave/boc-nem/chep.mjs"`; them `kiem` de chi so). San khau rieng cua web: san.css + san.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="phim.css"><link rel="stylesheet" href="boc-nem.css"><link rel="stylesheet" href="san.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="i-aio1" d="M71.66,232.56h61.05v46.15c0,39.55-32.11,71.66-71.66,71.66H0v-46.15C0,264.67,32.11,232.56,71.66,232.56Z"/><path id="i-aio2" d="M385.89,351.31h-53.03c-96.53-2.15-100.18,5.1-136.92-40.6l-116.4-144.82c-36.73-45.7-28.47-110.09,16.24-149.27L116.47,0l269.42,351.31Z"/>
+</defs></svg>
+<div id="man" aria-hidden="true"><canvas id="nen-a"></canvas><canvas id="nen-b"></canvas></div>
+<div id="toi" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="sel" aria-hidden="true"><span class="sz" id="sz"></span><b></b><b></b><b></b><b></b></div>
+<div id="toolbar" aria-hidden="true">
+  <span><svg viewBox="0 0 24 24"><path d="M4 4l6.5 16 2.4-6.6L19.5 11z"/></svg><sup>V</sup></span>
+  <span class="on"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1.5"/></svg><sup>1</sup></span>
+  <span><svg viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></svg><sup>2</sup></span>
+  <span><svg viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><sup>3</sup></span>
+  <span class="rong"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h8M7 12h10M7 16h6"/></svg><sup>5</sup></span>
+  <span class="rong"><svg viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg><sup>7</sup></span>
+  <span class="rong"><svg viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg><sup>R</sup></span>
+  <span class="xong"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+</div>
+<div id="ghim"></div>
+<div id="khay" aria-hidden="true"><div class="k-dau"><svg viewBox="0 0 385.89 351.31"><use href="#i-aio1"/><use href="#i-aio2"/></svg><b data-c="khay"></b><em id="k-dem">4</em></div><div class="k-ds" id="k-ds"></div></div>
+<div id="nut" aria-hidden="true"><i id="nut-mat"></i><b id="nut-so">4</b></div>
+<div id="bang" aria-hidden="true"><div class="b-khung"><span class="b-tai" data-c="khung"></span></div><div class="b-tam t1"><i></i></div><div class="b-tam t2"><i></i></div><div class="b-tam moi"><i></i></div></div>
+<div id="ai" aria-hidden="true"><div class="a-dau"><i></i><i></i><i></i><span>Claude</span><em data-c="vd"></em></div><div class="a-than"><p class="a-hoi"></p><p class="a-dap"></p></div><div class="a-o"><i class="a-hinh"></i><span class="a-san" data-c="daChep"></span><span class="a-go"></span><kbd id="a-phim"></kbd></div></div>
+<div id="boc-ho" aria-hidden="true" hidden></div>
+<button id="boc-goc" type="button" hidden></button>
+<div id="boc-lung" aria-hidden="true" hidden><div class="boc-long" data-den="khay"></div><div class="boc-long" data-den="ghim"></div><div class="boc-long" data-den="canvas"></div><div class="boc-long" data-den="ai"></div></div>
+  <canvas id="boc-gl" width="1" height="1" aria-hidden="true" hidden></canvas>
+  <div id="boc-cho" aria-hidden="true" hidden>
+    <div class="boc-tui" data-den="khay"><div class="hang nghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g id="boc-i-khay"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></g></svg><span data-i18n="overlay.bocKhay"></span></div><div class="hang bat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#boc-i-khay"/></svg><span data-i18n="overlay.thaKhay"></span></div></div>
+    <div class="boc-tui" data-den="ghim"><div class="hang nghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g id="boc-i-ghim"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g></svg><span data-i18n="overlay.bocGhim"></span></div><div class="hang bat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#boc-i-ghim"/></svg><span data-i18n="overlay.thaGhim"></span></div></div>
+    <div class="boc-tui" data-den="canvas"><div class="hang nghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g id="boc-i-canvas"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></g></svg><span data-i18n="overlay.bocCanvas"></span></div><div class="hang bat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#boc-i-canvas"/></svg><span data-i18n="overlay.thaCanvas"></span></div></div>
+    <div class="boc-tui" data-den="ai"><div class="hang nghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g id="boc-i-ai"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8.5 11.5h7M8.5 14.8h4.4"/></g></svg><span></span></div><div class="hang bat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#boc-i-ai"/></svg><span></span></div></div>
+  </div>
+<div id="tro" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2.5 19.5 14l-6.8 1.1-3.6 6.1z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+<div id="goi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V12m0-.5a1.5 1.5 0 0 1 3 0V13m0-.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2c-2.5 0-3.6-1-5-3l-2.8-4.6a1.5 1.5 0 0 1 2.6-1.5L8 15"/></svg><span data-c="goi"></span></div>
+<script src="xep-ghim.js"></script><script src="boc-nem.js"></script><script src="san.js"></script>
+</body>
+</html>
